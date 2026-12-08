@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Heal With You 白い病室の30日間</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: やさしく少し切ない、白衣と夕焼けの恋。
+   IDEA: 入院中の病室の窓。時間帯で光が変わり、ナースコールで物語が動く。
+   PICTURE: 背景（病室・屋上・中庭）＋ナースの立ち絵。画像が無い時は自前の絵で表示。
+   COLOUR and TYPE: 白衣の白・ローズ#d94c74・深い緑青#0f5c5a。Zen Maru Gothic＋見出しKlee One。
+   LAYOUT: スマホ縦の9:16の画面。上に日付と回復度、下にメッセージ窓と行動ボタン。 */
+:root{color-scheme:light dark;--bg:light-dark(#efe7e4,#1b1416);--ink:#2a2023;--rose:#d94c74;--teal:#0f5c5a;--paper:#fffaf8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic",system-ui,sans-serif;display:flex;justify-content:center;align-items:center;overflow:hidden}
+button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#game{position:relative;width:min(100vw,calc(100dvh*9/16));height:100dvh;overflow:hidden;background:#000;border-radius:0;box-shadow:0 20px 60px #0006}
+#bg{position:absolute;inset:0;background-size:cover;background-position:center;transition:background .6s}
+#bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#char{position:absolute;left:50%;bottom:22%;height:72%;transform:translateX(-50%);transition:opacity .35s;opacity:0;pointer-events:none}
+#char.on{opacity:1}
+#char img{height:100%;width:auto;display:block;filter:drop-shadow(0 10px 18px #0005)}
+#top{position:absolute;top:0;left:0;right:0;display:flex;gap:6px;align-items:center;padding:10px 10px 18px;background:linear-gradient(#000a,#0000);color:#fff;font-size:13px;z-index:5}
+#top .d{font-weight:700;font-size:15px}
+#top .pill{background:#ffffff26;border-radius:99px;padding:2px 9px;white-space:nowrap}
+#top .sp{flex:1}
+#menuBtn{background:#ffffffde;color:var(--ink);border:0;border-radius:10px;padding:6px 12px;font-weight:700;min-height:36px}
+#cg{position:absolute;inset:0;z-index:3;display:none;background:#000}
+#cg.on{display:block}
+#cg img{width:100%;height:100%;object-fit:cover}
+#cg .fb{position:absolute;inset:0}
+#cg .ttl{position:absolute;top:56px;left:12px;background:#0008;color:#fff;font-size:12px;padding:3px 10px;border-radius:99px}
+#box{position:absolute;left:10px;right:10px;bottom:10px;z-index:6;background:#fffaf8f2;border:2px solid #fff;outline:1px solid #d94c7455;border-radius:16px;padding:14px 16px 16px;min-height:22%;box-shadow:0 8px 24px #0004;display:none;color:var(--ink)}
+#box.on{display:block}
+#box .nm{position:absolute;top:-15px;left:14px;background:var(--rose);color:#fff;font-weight:700;padding:2px 14px;border-radius:99px;font-size:15px;display:none}
+#box .nm.on{display:block}
+#box .tx{font-size:16px;line-height:1.75;white-space:pre-wrap;min-height:4.5em}
+#box .nx{position:absolute;right:14px;bottom:8px;color:var(--rose);font-size:12px;animation:bob 1s infinite}
+@keyframes bob{50%{transform:translateY(3px)}}
+#acts{position:absolute;left:10px;right:10px;bottom:10px;z-index:7;display:none;flex-direction:column;gap:8px;max-height:62%;overflow:auto;padding-top:4px}
+#acts.on{display:flex}
+#acts .hd{color:#fff;text-shadow:0 1px 4px #000;font-size:14px;padding:0 4px}
+.btn{background:#fffaf8f0;color:var(--ink);border:2px solid #fff;outline:1px solid #d94c7444;border-radius:14px;padding:11px 14px;text-align:left;min-height:48px;font-weight:700;display:flex;gap:10px;align-items:center;box-shadow:0 4px 12px #0003}
+.btn small{font-weight:500;color:#7a6a6e;margin-left:auto;font-size:12px;text-align:right}
+.btn:hover,.btn:focus-visible{outline:2px solid var(--rose)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:var(--rose);color:#fff;border-color:#f6b8c9}
+.btn.pri small{color:#ffe3ea}
+.ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#f4dde4;color:var(--rose);flex:none;font-size:14px}
+.ic.im{width:40px;height:40px;border-radius:11px;background-size:cover;background-position:center;box-shadow:0 0 0 2px #fff,0 2px 6px #0003}
+.ic.face{background-size:300%;background-position:50% 4%;background-color:#fbe9ee}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#panel{position:absolute;inset:0;z-index:20;background:#1b1416ee;color:#fff;display:none;flex-direction:column;padding:16px;overflow:auto}
+#panel.on{display:flex}
+#panel h2{font-family:"Klee One",serif;font-size:24px;margin:4px 0 12px}
+#panel .close{position:sticky;top:0;align-self:flex-end;background:#fff;color:var(--ink);border:0;border-radius:10px;padding:6px 14px;font-weight:700;min-height:40px;z-index:2}
+.hcard{background:#ffffff12;border-radius:14px;padding:12px;margin-bottom:10px;display:flex;gap:12px}
+.hcard .fc{width:64px;height:64px;border-radius:12px;overflow:hidden;flex:none;background:#fff2}
+.hcard .fc img{width:100%;height:auto;margin-top:-6px}
+.bar{height:8px;background:#ffffff22;border-radius:9px;overflow:hidden;margin:6px 0 2px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#f49ab3,var(--rose))}
+.tag{display:inline-block;font-size:12px;background:var(--rose);border-radius:99px;padding:0 8px;margin-left:6px}
+.gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.gal button{aspect-ratio:9/16;border:0;border-radius:8px;overflow:hidden;background:#ffffff14;color:#fff9;font-size:11px;padding:0;position:relative}
+.gal button img{width:100%;height:100%;object-fit:cover}
+.gal button span{position:absolute;left:0;right:0;bottom:0;background:#000a;padding:2px 4px;color:#fff}
+.files{font-size:13px;line-height:1.7;background:#0006;border-radius:10px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+.pbtn{background:#ffffff1c;color:#fff;border:1px solid #ffffff33;border-radius:12px;padding:10px 12px;min-height:44px;text-align:left;margin-bottom:8px;width:100%}
+.pbtn.on{background:var(--rose);border-color:var(--rose)}
+#title{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;justify-content:flex-end;padding:20px;background:#2a1a22 url('img/bg/room_day.webp') center/cover;overflow:hidden}
+#title::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#5a183055 0%,#0000 30%,#0000 48%,#3a0f20cc 78%,#2a0a18f2 100%)}
+#title.kv{background-position:center top}
+#title.kv .cast{display:none}
+#title .cast{position:absolute;left:0;right:0;top:18%;height:64%;pointer-events:none}
+#title .cast img{position:absolute;bottom:0;height:100%;filter:drop-shadow(0 10px 16px #0006);animation:rise .9s ease-out both}
+#title .cast img:nth-child(1){left:-2%;height:92%;bottom:7%;animation-delay:.2s}
+#title .cast img:nth-child(2){right:-2%;height:92%;bottom:7%;animation-delay:.3s}
+#title .cast img:nth-child(3){left:-24%;height:84%;animation-delay:.05s}
+#title .cast img:nth-child(4){right:-24%;height:84%;animation-delay:.12s}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+#title .logo{position:absolute;top:7.5%;left:0;right:0;text-align:center}
+#title .logo h1{margin:0}
+#title .logo p.sub{margin:4px 0 0}
+#title .menu{position:relative;background:#ffffff1f;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid #ffffff40;border-radius:18px;padding:12px}
+#title .imgsel{display:flex;align-items:center;gap:6px;margin-bottom:8px;position:relative}#title .imgsel span{color:#fff;font-size:14px;margin-right:4px}#title .imgsel button{flex:1;border:2px solid #fff;background:#ffffff33;color:#fff;font:inherit;font-size:14px;font-weight:700;border-radius:99px;padding:6px 8px;min-height:36px;cursor:pointer}#title .imgsel button.on{background:#fff;color:var(--rose)}
+#title .bgm{position:absolute;top:12px;right:12px;z-index:2;border:0;border-radius:99px;background:#ffffffd9;color:var(--rose);font-weight:700;padding:6px 12px;min-height:36px}
+#title h1{font-family:"Klee One",serif;color:#fff;font-size:clamp(38px,11vw,52px);line-height:1.05;margin:0;text-shadow:0 2px 0 #d94c74,0 4px 18px #5a1830cc;position:relative;letter-spacing:.02em}
+#title p.sub{color:#fff;font-size:15px;position:relative;text-shadow:0 2px 8px #5a1830}
+#title .btn{margin-top:8px;position:relative}
+#title input{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid #fff;width:100%;margin-top:6px}
+#phone{position:absolute;inset:0;z-index:12;display:none;flex-direction:column;background:#f1ebf2}
+#phone.on{display:flex}
+.ph-hd{display:flex;align-items:center;gap:10px;padding:12px;background:#fff;box-shadow:0 2px 8px #0001;color:var(--ink)}
+.ph-hd button{border:0;background:#f4dde4;color:var(--rose);border-radius:10px;min-width:44px;min-height:40px;font-weight:700}
+.ph-face{width:38px;height:38px;border-radius:50%;background:#fbe9ee 50% 4%/300% no-repeat;flex:none}
+.ph-log{flex:1;overflow:auto;display:flex;flex-direction:column;padding:12px 12px 6px}
+.bb{max-width:78%;padding:9px 13px;border-radius:18px;margin:4px 0;font-size:15px;line-height:1.55;color:var(--ink);word-break:break-word}
+.bb.her{background:#fff;align-self:flex-start;border-bottom-left-radius:5px;box-shadow:0 1px 2px #0001}
+.bb.me{background:#ffd3df;align-self:flex-end;border-bottom-right-radius:5px}
+.bb.sys{align-self:center;background:none;color:#8a7a80;font-size:12px}
+.ph-ch{display:flex;flex-direction:column;gap:8px;padding:10px 12px 14px;background:#fff}
+.ph-ch button{border:1px solid #f0c9d5;background:#fff8fa;border-radius:14px;padding:10px 12px;min-height:44px;text-align:left;font-weight:700;color:var(--ink)}
+.ph-in{display:flex;gap:8px}.ph-in textarea{flex:1;font:inherit;font-size:16px;border:1px solid #f0c9d5;border-radius:14px;padding:10px;resize:none;min-height:46px;max-height:120px}
+.ph-in button{min-width:64px;background:var(--rose)!important;color:#fff!important;border:0!important;text-align:center!important}
+.bb.photo{padding:4px;cursor:zoom-in}.bb.photo img{display:block;width:180px;max-width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:14px}
+#viewer{z-index:60}
+.bb.typing{color:#b8a8ae;letter-spacing:2px}
+.ph-item{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;background:#fff;border:0;text-align:left;margin-bottom:8px;width:100%;color:var(--ink)}
+.ph-item .dot{margin-left:auto;background:var(--rose);color:#fff;border-radius:99px;font-size:12px;padding:1px 8px}
+#viewer{position:absolute;inset:0;z-index:40;background:#000;display:none;align-items:center;justify-content:center;cursor:zoom-out}
+#viewer.on{display:flex}
+#viewer img{width:100%;height:100%;object-fit:contain}
+#toast{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:#fff;color:var(--rose);font-weight:700;border-radius:99px;padding:4px 14px;font-size:14px;z-index:15;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1}
+.note{font-size:12px;color:#ffffffb3;margin:6px 0 10px}
+</style>
+
+<div id="game">
+  <div id="bg"></div>
+  <div id="char"><img alt=""></div>
+  <div id="cg"></div>
+  <div id="top" hidden>
+    <span class="d" id="tDate"></span><span class="pill" id="tSlot"></span>
+    <span class="sp"></span><span class="pill" id="tRec"></span><span class="pill" id="tMoney"></span>
+    <button id="menuBtn">メニュー</button>
+  </div>
+  <div id="toast"></div>
+  <div id="box"><div class="nm"></div><div class="tx"></div><div class="nx">▼</div></div>
+  <div id="acts"></div>
+  <div id="panel"></div>
+  <div id="viewer" role="dialog" aria-label="画像を表示"><img alt=""></div>
+  <div id="phone"><div class="ph-hd"><button id="phBack">‹ 戻る</button><span class="ph-face" id="phFace"></span><b id="phName">スマホ</b></div><div class="ph-log" id="phLog"></div><div class="ph-ch" id="phCh"></div></div>
+  <div id="title">
+    <button class="bgm" id="bgmBtn">♪ BGM</button>
+    <div class="cast"><img src="img/kaori/normal.webp" alt=""><img src="img/mio/normal.webp" alt=""><img src="img/makoto/normal.webp" alt=""><img src="img/yuzu/normal.webp" alt=""></div>
+    <div class="logo"><h1>Heal With You</h1><p class="sub">～白い病室の30日間～</p></div>
+    <div class="menu" id="tBtns"></div>
+  </div>
+</div>
+
+<script>
+{
+/* ========== データ ========== */
+const SLOTS=[{n:'朝',t:'7:00'},{n:'昼',t:'12:00'},{n:'夕方',t:'16:00'},{n:'夜',t:'20:00'},{n:'深夜',t:'0:00'}];
+const STAGES=['知り合い','友達','気になる人','特別な人','恋人','スペシャル'];
+const EXPR=['normal','smile','laugh','shy','sad','angry','surprise','love'];
+const WEEK='日月火水木金土';
+const START=new Date(2026,11,6); // 12/6 入院
+const LAST=30;
+
+const H={
+ kaori:{name:'白石 香',d:'香',age:28,job:'外科医（主治医）',prof:'若くして外科のエースと呼ばれる女医。厳しいけれど、誰より患者を見ている年上のお姉さん。',
+  hair:'#3b2433',eye:'#8a3b5e',uni:'#ffffff',acc:'#8e2c4f',style:'long',cap:false,doc:true,
+  likes:['仕事の話','食べ物の話'],hates:['病院の噂'],gifts:['缶コーヒー','ハンドクリーム'],
+  greet:[[['「回診よ。……傷の具合は順調ね。よし」','normal'],['「{p}くん、ちゃんとご飯食べた？　残したら主治医命令で怒るわよ」','normal']],
+   [['「あら{p}くん、呼んだ？　ちょうど手術が終わったところよ」','smile'],['「レントゲン、きれいにくっついてきてるわ。頑張ってる証拠」','smile']],
+   [['「……また呼んだの？　まったく、しょうがない子ね」','shy'],['「回診の最後はいつもここにしてるの。……内緒よ？」','smile']],
+   [['「{p}くんの顔を見ると、なんだかほっとするのよね」','shy'],['「主治医が患者さんを贔屓しちゃダメなのに……困ったわ」','shy']],
+   [['「来たわよ、{p}。……病院では『くん』を付けなきゃね」','love'],['「当直中なのに会いたくなるなんて、医者失格ね」','love']],
+   [['「退院したら毎日は診てあげられないのね。……ちゃんと会いに来なさいよ」','love']]],
+  bye:['「さ、医局に戻るわ。安静にしてるのよ」','smile'],
+  good:[['「あら、わかってるじゃない」','smile'],['「ふふ、その話なら一晩でも付き合えるわ」','laugh']],
+  norm:[['「へえ、そうなの」','normal'],['「ふうん。……続けて？」','normal']],
+  bad:[['「……その話はやめましょう」','sad'],['「患者さんはそんなこと気にしなくていいの」','angry']],
+  gGood:['「これ、私の好きなもの……覚えててくれたの？」','surprise'],gNorm:['「気を遣わなくていいのに。でも、ありがとう」','smile'],
+  touch:{nade:['「ちょ、ちょっと……私、あなたの主治医なのよ？」','shy'],hand:['「……手、あったかいわね。脈は……少し速いかしら」','shy'],lean:['「肩、貸してあげる。誰か来るまでね」','love'],hug:['「もう……甘えん坊なんだから」','love'],kiss:['「……ん。当直中なのに、ばか」','love']},
+  ng:['「こら。そういうのは完治してから」','angry'],
+  dates:[{loc:'屋上',bg:'rooftop_eve',slots:[2],rec:50,cg:'sunset',t:'屋上の夕焼け',lines:[['','屋上の扉を開けると、街が茜色に染まっていた。'],['h','「ここ、私のお気に入りなの。手術のあと、こっそり来るのよ」','smile'],['h','「……{p}くんを連れてきたのは、特別だからね」','shy']]},
+   {loc:'談話室',bg:'lounge',slots:[1,2,3],rec:10,cg:'coffee',t:'談話室で一息',lines:[['','自販機の缶コーヒーを、白衣の香先生が二本買ってきた。'],['h','「休憩中の先生は、ただのコーヒー好きのお姉さんよ」','laugh'],['h','「……こういう時間、久しぶりかも」','smile']]}],
+  ev:{key:'overtime',slot:3,st:2,t:'医局の灯り',bg:'station',lines:[['','消灯後、医局の灯りがまだ点いていた。'],['h','「{p}くん？　……見つかっちゃった。カルテと論文がたまってて」','surprise'],['h','「ねえ、少しだけここにいて。ひとりだと眠くなるの」','shy'],['','ペンの音だけが響く夜。たまに目が合うと、香先生は照れたように笑った。']]},
+  bath:[['','夕方、入浴介助の時間。浴室の扉が開くと、白衣を脱いで袖をまくった香先生が立っていた。'],['h','「看護師さんが手いっぱいでね。今日は主治医が特別に担当よ」','smile'],['h','「ギプスはビニールで保護して……はい、背中流すわね」','normal'],['','背中をすべるスポンジ。鏡越しに、先生の頬が少し赤いのが見えた。'],['h','「……な、何見てるの。前は自分で洗いなさい」','shy']],
+  yakin:[['','……夢うつつの中、誰かの気配がした。'],['h','「……ふふ、よく寝てる。当直の夜は、ここに来るのが楽しみなの」','love'],['h','「無防備な寝顔。……おやすみ、{p}」','love'],['','額にそっと触れる、ひんやりとやさしい指先。目を開けると、白衣の香が慌てて顔をそむけた。'],['h','「お、起こしちゃった？　……巡回よ、巡回」','shy']],
+  lap:[['h','「……眠れないの？　しょうがないわね」','smile'],['','ベッドの端に腰かけた香が、ぽんぽんと自分の膝を叩いた。'],['h','「ほら、ここ。……主治医の特別処方よ」','love'],['','白衣越しのぬくもり。見上げると、月明かりの中で香がやさしく微笑んでいた。'],['h','「朝の回診まで、こうしててあげる。……おやすみ、{p}」','love']],
+  wipe:[['','ベッドの横で、香先生が湯気の立つタオルを絞っていた。'],['h','「まだお風呂は無理ね。今日は体を拭いてあげる」','normal'],['h','「はい、パジャマの上、脱いで。……医者に照れてどうするの」','smile'],['','熱いタオルが背中をすべる。先生の手つきは驚くほどやさしい。'],['h','「……私の方が照れてるなんて、言わないでよ」','shy']],
+  wet:[['','手を伸ばしたはずみで、シャワーヘッドが跳ねた。'],['h','「きゃっ……！　ちょ、ちょっと、止めて！」','surprise'],['','頭からお湯をかぶった香先生が、濡れた髪をかき上げてじとっとこちらを睨む。'],['h','「……主治医をびしょ濡れにするなんて、いい度胸ね。着替え、取ってくるわ」','angry']],
+  foam:[['','ボディソープを押しすぎて、浴室じゅうが泡だらけに。'],['h','「ちょっと、どれだけ出したの！？　……前が見えないじゃない」','surprise'],['','泡まみれの先生が、こらえきれずに吹き出した。'],['h','「ふふっ……もう、子どもみたい。……楽しいけど」','laugh']],
+  xhug:[['','消灯後の静かな病棟。窓の外では、雪が音もなく降り続いている。'],['h','「……ねえ。今夜くらい、主治医じゃなくてもいいわよね」','shy'],['','ケーキの皿を置いた香先生が、そっと腕を回してきた。白衣から、ほのかに甘い匂いがする。'],['h','「メリークリスマス、{p}。……来年も、その先も、一緒にいて」','love']],
+  heart:[['','目を覚ました手を、香がそっと取った。'],['h','「……ねえ。主治医なのに、自分のことは診られないの」','shy'],['','導かれた手のひらが、白衣の胸元、心臓の上にそっと重なる。'],['h','「……ドキドキしてるの、わかる？　原因は、あなたよ」','love']],
+  meet:[['','……白い天井。消毒液の匂い。'],['h','「気がついた？　ここは星見台総合病院。あなた、自転車を避けて転んで、右足を骨折したのよ」','normal'],['h','「手術は成功。私は白石香、あなたの主治医よ」','smile'],['h','「退院は1月4日の予定。それまでしっかり診てあげるから、覚悟しなさい？」','laugh']],
+  confess:[['h','「……ねえ{p}くん。少し、真面目な話をしてもいい？」','sad'],['h','「医者が患者さんを好きになるなんて、絶対ダメだって思ってた」','sad'],['h','「でも、あなたの回診が一日の楽しみになってるの」','shy'],['h','「退院しても、そばにいさせて。……あなたのことが、好き」','love']],
+  xmas:[['h','「メリークリスマス。当直組へのケーキ、一切れだけ持ってきちゃった」','smile'],['h','「……共犯ね。誰にも言っちゃダメよ」','love']],
+  newyear:[['h','「あけましておめでとう。お正月の当直も悪くないでしょ？」','smile'],['h','「今年もよろしくね、{p}くん」','shy']],
+  end:[['','1月4日、退院の朝。病院の玄関前で、私服の香先生が待っていた。'],['h','「今日はお休みを取ったの。……見送りくらい、させなさい」','smile'],['h','「もう『患者さん』じゃないのね。なんだか不思議」','shy'],['h','「これからは主治医じゃなくて、恋人として、あなたを見てるから」','love'],['','差し出された手を握る。冬の空は、驚くほど青かった。']]},
+ makoto:{name:'桜井 真琴',d:'真琴',age:26,job:'外科病棟 看護師・幼馴染',prof:'隣の家で一緒に育った幼馴染。看護師4年目。明るくて世話焼きだけど、ちょっとドジ。',
+  hair:'#b98252',eye:'#9a5a2a',uni:'#f7a8bf',acc:'#e0607f',style:'bob',cap:true,
+  likes:['食べ物の話','趣味の話'],hates:['仕事の話'],gifts:['プリン','花束'],
+  greet:[[['「{p}くん、検温だよ。……もう、なんで入院なんかしてるの」','angry'],['「おばさんから『よろしくね』って電話きたよ。まったく……」','normal']],
+   [['「{p}くん、呼んだ？　わたし全力で来たよ！」','laugh'],['「えへへ、今日は先輩に褒められたの！」','smile']],
+   [['「{p}くんの病室にいると、昔みたいで落ち着くなぁ」','smile'],['「……ナースコール、わたしの勤務のときだけ鳴る気がする」','shy']],
+   [['「{p}くん、わたしのこと待ってた？　……なーんて」','shy'],['「小さい頃みたいに、ずっと一緒にいられたらいいのに」','shy']],
+   [['「{p}くん！　会いたかった、えへへ」','love'],['「幼馴染から彼女になるの、ちょっとくすぐったいね」','love']],
+   [['「退院したら、昔遊んだ公園に行こうね！　約束だよ？」','love']]],
+  bye:['「あっ、先輩に呼ばれてる！　またすぐ来るね！」','laugh'],
+  good:[['「わかる〜！　{p}くんとは昔から話が合うよね」','laugh'],['「その話、もっと聞きたい！」','smile']],
+  norm:[['「へぇ〜、そうなんだ」','normal'],['「ふーん。{p}くんっぽいね」','smile']],
+  bad:[['「うぅ……その話は今日の失敗を思い出しちゃう……」','sad'],['「仕事の話はやめようよぉ……」','sad']],
+  gGood:['「えっ、覚えててくれたの！？　うれしい〜！　大事にするね！」','laugh'],gNorm:['「わぁ、ありがとう！」','smile'],
+  touch:{nade:['「ちょ、子ども扱いしないでよ〜。……もうちょっとだけなら、いいけど」','shy'],hand:['「手つなぐの、小学生のとき以来だね……なんか、全然ちがう」','shy'],lean:['「……このまま、時間止まればいいのに」','love'],hug:['「ぎゅー……！　{p}くん、大きくなったね」','love'],kiss:['「……っ！　ずっと、こうしたかったんだよ？」','love']},
+  ng:['「ひゃっ！？　だ、ダメだよ、幼馴染だからって！」','surprise'],
+  dates:[{loc:'中庭',bg:'garden',slots:[0,1,2],rec:30,cg:'garden',t:'中庭の散歩',lines:[['','車椅子を押してもらって、冬の中庭へ。'],['h','「見て、山茶花！　昔、{p}くんちの庭にも咲いてたよね」','laugh'],['h','「……{p}くんと来たかったんだ、ここ」','shy']]},
+   {loc:'売店',bg:'shop',slots:[1,2],rec:20,cg:'shop',t:'売店でおやつ',lines:[['','売店のプリンを、真琴が真剣な顔で見比べている。'],['h','「とろけるやつと固いやつ……選べない！」','sad'],['h','「昔みたいに半分こしよ！　それなら両方食べられるもん」','laugh']]}],
+  ev:{key:'clumsy',slot:0,st:1,t:'朝の大惨事',bg:'room_day',lines:[['h','「おはよー！　朝ごはん持ってきたよ……わぁぁっ！」','surprise'],['','トレイが宙を舞い、真琴がベッドに倒れ込んできた。'],['h','「ご、ごめん！　顔、近っ……！」','shy'],['h','「い、今のは事故！　ノーカンだからね！」','shy']]},
+  bath:[['h','「入浴介助でーす！　……って、{p}くんか。あはは、なんか照れるね」','shy'],['h','「小さい頃、一緒にお風呂入ったの覚えてる？　……今のは忘れて！」','shy'],['','袖をまくった真琴が、ごしごしと背中を洗ってくれる。'],['h','「背中、大きくなったなぁ……。はい、お湯かけるよー！」','laugh']],
+  yakin:[['','……ぼんやりと、誰かに覗き込まれている気がする。'],['h','「（小声）{p}くん、寝てる……？　今日の夜勤、わたしなんだよ」','love'],['h','「えへへ、寝顔かわいい。小さい頃と一緒だ」','love'],['','そっと毛布をかけ直してくれる手。目を開けると、真琴が「しーっ」と指を立てて笑った。'],['h','「起きちゃった？　……もうちょっとだけ、ここにいていい？」','shy']],
+  lap:[['h','「目、覚めちゃった？　じゃあ……昔みたいに、ね？」','shy'],['','真琴がベッドに腰かけて、膝をぽんと叩く。'],['h','「小さい頃、お昼寝のときよくこうしてあげたよね。覚えてる？」','smile'],['','頭をなでる手がくすぐったい。見上げた真琴の顔は、真っ赤だった。'],['h','「……あの頃より、ずっとドキドキするけど」','love']],
+  wipe:[['h','「体拭きの時間でーす！　お湯、ちょうどいい温度にしてきたよ」','laugh'],['h','「ほら、背中向けて。……{p}くんの背中を拭く日が来るなんてね」','shy'],['','ほかほかのタオルで、腕から背中まで丁寧に拭いてくれる。'],['h','「はい、おしまい！　……なんでわたしの方が顔赤いんだろ」','shy']],
+  wet:[['','うっかりシャワーの向きを変えてしまった。'],['h','「ひゃああっ！？　……あ、あったかいけど！」','surprise'],['h','「もー！　ナース服びしょびしょ！　{p}くんのばか〜！」','angry'],['','濡れたボブの毛先からしずくを垂らしながら、真琴は笑い出した。']],
+  foam:[['','泡立てすぎたスポンジから、もこもこの泡があふれ出した。'],['h','「わっ、泡すごっ！　……えいっ、お返し！」','laugh'],['','顔に泡をつけられた。気づけば、ふたりとも泡まみれだ。'],['h','「あはは！　昔、お風呂でこうやって遊んだよね！」','laugh']],
+  xhug:[['','飾り付けの灯りだけがまたたく、聖夜の病室。'],['h','「ねえ{p}くん、プレゼント……まだ渡してなかったね」','shy'],['','サンタ帽の真琴が、思いきり抱きついてきた。'],['h','「わたしが、プレゼント！　……なんてね。でも、ちょっとだけ本気だよ」','love']],
+  heart:[['h','「ねえ{p}くん、ちょっと手かして」','shy'],['','真琴が手を取り、自分の胸元、心臓の上にそっと当てた。とくん、とくんと早い鼓動が伝わってくる。'],['h','「……ドキドキしてるの、わかる？　小さい頃から、ずっとこうなんだよ」','love']],
+  meet:[['h','「失礼しまーす！　検温に……え？」','surprise'],['','名札には「桜井真琴」。隣の家で育った、幼馴染の顔がそこにあった。'],['h','「{p}くん！？　骨折して運ばれてきた患者さんって、{p}くんだったの！？」','surprise'],['h','「もう、心配させないでよ……。この病棟の新人看護師、わたしだから。しっかりお世話してあげる！」','laugh']],
+  confess:[['h','「{p}くん……わたし、ずっと言えなかったことがあるの」','sad'],['h','「看護師になったのもね、小さい頃{p}くんがケガしたとき、何もできなかったからなんだ」','sad'],['h','「ただの幼馴染のままでいいって思ってた。でも、もう無理みたい」','shy'],['h','「好き。ずっと前から好きだったの。……わたしの、カレシになって」','love']],
+  xmas:[['h','「じゃーん！　サンタ帽！　病棟の飾り付け、わたし担当なんだよ」','laugh'],['h','「子どもの頃みたいに、一緒にクリスマスだね」','shy']],
+  newyear:[['h','「あけおめ！　売店でおもち買ってきたよ、一緒に食べよ！」','laugh'],['h','「毎年一緒に初詣行ってたのに、今年は病院だね。……来年は行こうね」','shy']],
+  end:[['','1月4日、退院の朝。玄関を出ると、私服の真琴が息を切らして走ってきた。'],['h','「間に合ったぁ……！　夜勤明けで、着替えて飛んできたよ！」','laugh'],['h','「帰り道、一緒だね。……家、隣だもんね」','smile'],['h','「でも今日からは、幼馴染じゃなくて彼女として隣にいるから」','shy'],['h','「えへへ。これからもずっと、よろしくね！」','love']]},
+ mio:{name:'神楽 澪',d:'澪',age:24,job:'夜勤専従看護師',prof:'夜の病棟を守るクールな人。口数は少ないけど、患者のことはよく見ている。',
+  hair:'#1c2238',eye:'#3c5a9a',uni:'#c9bde8',acc:'#7d6bb3',style:'straight',cap:false,
+  likes:['天気の話','趣味の話'],hates:['恋愛の話'],gifts:['文庫本','ホットココア'],
+  greet:[[['「……巡回です。眠れないんですか」','normal'],['「夜更かしは回復を遅らせますよ」','normal']],
+   [['「また起きてたんですね、{p}さん。……少しだけなら」','smile'],['「今夜は星がきれいですよ。窓、開けますか」','smile']],
+   [['「……あなたの病室だけ、巡回が長くなってしまう」','shy'],['「呼ばれる気がして、来てしまいました」','normal']],
+   [['「{p}さんと話す夜が、いつの間にか楽しみになってました」','shy'],['「……今の、聞かなかったことにしてください」','shy']],
+   [['「{p}。……ふたりのときは、こう呼んでもいい？」','love'],['「夜勤も、あなたがいると短く感じる」','love']],
+   [['「朝が来るのが、少しだけ惜しいの」','love']]],
+  bye:['「では、巡回に戻ります。……おやすみなさい」','normal'],
+  good:[['「……ええ。私も、そう思います」','smile'],['「意外ですね。あなたとは趣味が合うみたい」','smile']],
+  norm:[['「……そうですか」','normal'],['「ふうん」','normal']],
+  bad:[['「……そういう話は、苦手です」','angry'],['「答える義務はないと思いますが」','angry']],
+  gGood:['「……これ、読みたかった本。どうして分かったんですか」','surprise'],gNorm:['「受け取っておきます。……ありがとう」','smile'],
+  touch:{nade:['「……子ども扱い、しないでください」','shy'],hand:['「……冷たいでしょう、私の手。……温めて」','shy'],lean:['「……少しだけ、こうしていても？」','love'],hug:['「……あなたは、あったかいね」','love'],kiss:['「……ん。夜勤明けまで、覚えておく」','love']},
+  ng:['「……距離感、おかしくないですか」','angry'],
+  dates:[{loc:'屋上',bg:'rooftop_night',slots:[3,4],rec:50,cg:'moon',t:'屋上の月',lines:[['','冷たい夜風。見上げると、大きな月が出ていた。'],['h','「夜勤の休憩、いつもここで月を見るんです」','normal'],['h','「誰かと見るのは、初めて」','shy']]},
+   {loc:'談話室',bg:'lounge_night',slots:[4],rec:10,cg:'lounge',t:'深夜の談話室',lines:[['','誰もいない深夜の談話室。澪さんがココアを淹れてくれた。'],['h','「眠れない夜は、甘いものに限ります」','smile'],['h','「……私も、本当はよく眠れないの。だから夜勤なんです」','sad']]}],
+  ev:{key:'nap',slot:4,st:2,t:'仮眠室の寝顔',bg:'station',lines:[['','ナースステーションをのぞくと、澪さんがデスクで眠っていた。'],['','毛布をそっと肩にかけると、小さく名前を呼ばれた気がした。'],['h','「……{p}、さん……？　あ、私……寝てました？」','surprise'],['h','「……毛布、ありがとう。今のは見なかったことに」','shy']]},
+  bath:[['h','「入浴介助です。……転ぶと危ないので、座ったままで」','normal'],['','淡々とした手つき。でも、お湯の温度を何度も確かめてくれている。'],['h','「熱くないですか。……そうですか」','smile'],['h','「……背中、意外と広いんですね。いえ、なんでもないです」','shy']],
+  yakin:[['','……月明かりの中、懐中電灯の光がやわらかく揺れた。'],['h','「……眠ってる。よかった」','love'],['h','「あなたの寝息を聞いていると、夜が少しも怖くない」','love'],['','髪をなでる手の感触。目を開けると、澪がすぐ近くで微笑んでいた。'],['h','「……起こした？　ごめん。もう少しだけ、見ていてもいい？」','shy']],
+  lap:[['h','「……もう一度、眠れそう？」','normal'],['','少し迷ってから、澪はベッドの端に座り、そっと膝を差し出した。'],['h','「……どうぞ。枕より、少し硬いかもしれないけど」','shy'],['','髪をすく指先が、ゆっくりと夜をほどいていく。'],['h','「あなたが眠るまで、ここにいる。……朝まででも」','love']],
+  wipe:[['h','「清拭します。寒くないように、手早く済ませますね」','normal'],['','手際よく、でもタオルが熱すぎないよう何度も確かめてくれる。'],['h','「……傷のまわり、痛くないですか」','smile'],['h','「……はい、終わりです。今夜は、よく眠れると思います」','shy']],
+  wet:[['','手がすべって、シャワーが澪さんを直撃した。'],['h','「…………」','surprise'],['','濡れた前髪から、ぽたぽたとしずくが落ちる。'],['h','「……わざとじゃないなら、許します。……さすがに驚きました」','laugh']],
+  foam:[['','泡を手に取って、澪さんの鼻先にちょんとつけてみた。'],['h','「……何をするんですか」','angry'],['','無言で泡を集めた澪さんが、こちらの頭にこんもりと乗せてくる。'],['h','「仕返しです。……似合ってますよ」','laugh']],
+  xhug:[['','雪明かりが差し込む、夜の廊下。ツリーの灯りが静かにまたたいている。'],['h','「……プレゼント、受け取ってくれてありがとう」','smile'],['','小さく息をついた澪さんが、ためらいがちに胸に額を寄せてくる。'],['h','「……今年のクリスマスは、寒くない。あなたのおかげ」','love']],
+  heart:[['h','「……手、貸して」','normal'],['','冷たい指先が手を包み、そのまま澪の胸元、心臓の上へと導く。静かな表情とは裏腹に、鼓動は驚くほど速い。'],['h','「……ドキドキしてるの、わかる？　顔に出ないだけ、なの」','love']],
+  meet:[['','眠れずに天井を眺めていると、懐中電灯の明かりが差し込んだ。'],['h','「……まだ起きてたんですか」','normal'],['h','「夜勤の神楽です。痛み止め、必要なら言ってください」','normal'],['h','「眠れないなら、少しだけ話し相手になります。……少しだけ」','smile']],
+  confess:[['h','「……{p}。今夜は、巡回じゃなくて会いに来たの」','sad'],['h','「夜はずっとひとりで平気だと思ってた」','sad'],['h','「でも今は、あなたがいない夜を想像したくない」','shy'],['h','「好き。……朝が来ても、隣にいて」','love']],
+  xmas:[['h','「クリスマスの夜勤は、毎年静かで寂しいんです」','sad'],['h','「でも今年は……あなたがいるから。メリークリスマス」','love']],
+  newyear:[['h','「年越しの瞬間、病棟の窓から花火が見えたんです」','smile'],['h','「……来年は、一緒に見られたらいいですね」','shy']],
+  end:[['','1月4日、退院の朝。夜勤明けの澪さんが、玄関の柱にもたれていた。'],['h','「……寝てないです。待ってたので」','shy'],['h','「今日から、夜だけじゃなくて朝も昼も、あなたに会える」','smile'],['h','「……私、ちゃんと朝型になれるかな」','laugh'],['','ふたりで見上げた朝日は、どんな星空よりまぶしかった。']]},
+ yuzu:{name:'朝比奈 柚子',d:'柚子',age:22,job:'小児科 新人看護師（応援）',prof:'小児科から応援に来る新人。茶髪のゆるいツインテールに赤いヘアピン、いつも笑顔のおっとり系。子どもと甘いものが大好き。',
+  hair:'#a8703f',eye:'#b8741e',uni:'#8fd8c2',acc:'#3f9f86',style:'twin',cap:true,
+  likes:['恋愛の話','食べ物の話'],hates:['病院の噂'],gifts:['マカロン','ぬいぐるみ'],
+  greet:[[['「こんにちは〜。痛いところ、ないですか？」','smile'],['「飴ちゃん、いります？　小児科ではみんな喜ぶんですよ〜」','smile']],
+   [['「{p}くん、来ましたよ〜。今日もえらいえらい」','laugh'],['「ふふ、{p}くんって放っておけない人ですね〜」','smile']],
+   [['「……放っておけないって、そういう意味じゃなかったかも」','shy'],['「応援の日、ちょっと楽しみになってるんです」','smile']],
+   [['「{p}くんの前だと、看護師さんでいられなくなっちゃう」','shy'],['「小児科の子たちに『恋してる顔』って言われちゃいました〜」','shy']],
+   [['「{p}くん、ぎゅってしてもいいですか？　……だめ？」','love'],['「えへへ、恋人さんのお見舞いなら毎日来ちゃいます」','love']],
+   [['「退院したら、手作りケーキ焼いてあげますね〜」','love']]],
+  bye:['「小児科に戻らなきゃ〜。またね、{p}くん」','smile'],
+  good:[['「わぁ、その話だいすきです〜！」','laugh'],['「ふふ、{p}くんってわかってますね〜」','smile']],
+  norm:[['「そうなんですね〜」','normal'],['「ふむふむ〜」','smile']],
+  bad:[['「ひぃっ……こ、怖い話はやめてください〜！」','surprise'],['「今夜トイレ行けなくなっちゃいます……」','sad']],
+  gGood:['「きゃ〜！　これ大好きなんです！　{p}くん、天才！」','laugh'],gNorm:['「ありがとうございます〜。うれしいな」','smile'],
+  touch:{nade:['「えへへ……撫でられるの、好きかもです〜」','shy'],hand:['「おててつなぐの、小児科じゃ毎日ですけど……{p}くんとだと違いますね」','shy'],lean:['「……ぽかぽかしますね〜」','love'],hug:['「ぎゅ〜。……もう少しだけ」','love'],kiss:['「……えへへ。甘い味、しました？」','love']},
+  ng:['「め、ですよ〜？　そういうのは仲良くなってから」','angry'],
+  dates:[{loc:'中庭',bg:'garden',slots:[1,2],rec:30,cg:'garden',t:'中庭のベンチ',lines:[['','日だまりのベンチで、柚子さんが手作りのお菓子を広げた。'],['h','「はい、あ〜ん。……ふふ、冗談じゃないですよ？」','laugh'],['h','「こうしてると、看護師なの忘れちゃいそう」','shy']]},
+   {loc:'小児病棟',bg:'kids',slots:[1,2],rec:40,cg:'kids',t:'小児病棟のお手伝い',lines:[['','小児病棟のプレイルーム。子どもたちに囲まれて、絵本を読むことになった。'],['h','「みんな〜、このお兄さんは柚子先生のお友達です〜」','laugh'],['','「えー、カレシでしょー！」という声に、柚子さんは真っ赤になった。'],['h','「ち、違います〜！　……まだ」','shy']]}],
+  ev:{key:'cookie',slot:1,st:1,t:'手作りクッキー',bg:'room_day',lines:[['h','「{p}くん、これ……昨日焼いたんです〜」','smile'],['','可愛い袋に、くまの形のクッキーが入っていた。'],['h','「小児科の子たちの分のついでで……って言うのは、うそです」','shy'],['h','「{p}くんのために焼きました。……食べてくれます？」','love']]},
+  bath:[['h','「お風呂の時間ですよ〜。小児科ではアヒルさん浮かべるんですけど、いります？」','laugh'],['','柚子さんが鼻歌まじりに、一生懸命シャワーを当ててくれる。'],['h','「わっ、湯気で前髪がぺったんこです〜」','surprise'],['h','「……あんまり見ないでくださいね？　えへへ」','shy']],
+  yakin:[['','……ふわりと甘い匂いがして、意識が浮かび上がる。'],['h','「（小声）夜勤なんて久しぶりです〜。{p}くん、ぐっすりですね」','love'],['h','「寝顔、こっそり見に来ちゃいました。……ないしょですよ？」','love'],['','ベッドの縁に頬杖をつく気配。目を開けると、柚子が真っ赤になって固まっていた。'],['h','「わわっ、起きてました！？　……お、おやすみなさい〜！」','surprise']],
+  lap:[['h','「あっ、そうだ！　小児科で評判の、とっておきがあるんです〜」','laugh'],['','柚子はベッドに座ると、膝をぽんぽんと叩いて手招きした。'],['h','「はい、どうぞ〜。柚子特製、膝枕です」','love'],['','小さな手が、子守唄みたいなリズムで頭をなでる。'],['h','「……{p}くん専用ですからね。ほかの子には、ないしょです」','love']],
+  wipe:[['h','「体拭きますね〜。小児科で鍛えた、ほかほかタオル術です！」','laugh'],['','柚子さんが一生懸命タオルを絞り、小さな手で背中を丁寧に拭いてくれた。'],['h','「{p}くんの背中、大きくて拭きがいがあります〜」','smile'],['h','「……あ、あの、前は自分でお願いしますね！？」','surprise']],
+  wet:[['','手がすべって、シャワーのお湯が柚子さんにかかってしまった。'],['h','「ひゃっ……！」','surprise'],['','しずくの落ちる前髪を指で押さえながら、柚子さんは小さく笑った。'],['h','「……びしょびしょになっちゃいました。{p}くん、あんまり見ちゃだめですよ？」','shy']],
+  foam:[['','柚子さんが張り切って、ボディソープを押し続ける。'],['h','「小児科で人気の、泡あわモンスターです〜！」','laugh'],['','気づけば柚子さんのほうが、泡のかたまりに埋もれていた。'],['h','「……あれ？　私のほうがモンスターになっちゃいました〜」','shy']],
+  xhug:[['','ツリーの灯りがきらめく、聖夜の病室。'],['h','「ケーキ、おいしかったですか？　……よかった〜」','laugh'],['','柚子さんが、ぎゅっと抱きついてくる。サンタ帽が、ちょこんと胸に当たった。'],['h','「メリークリスマス、{p}くん。……今夜は、もう少しこのままで」','love']],
+  heart:[['h','「{p}くん、ないしょの診察です〜」','shy'],['','柚子さんが手を両手で包み、自分の胸元、心臓の上に当てた。早鐘のような鼓動が伝わってくる。'],['h','「……ドキドキしてるの、わかります？　えへへ、{p}くんのせいですよ」','love']],
+  meet:[['h','「こんにちは〜。小児科から応援に来ました、朝比奈柚子です」','smile'],['h','「わぁ、大人の患者さんって新鮮です〜」','laugh'],['h','「痛いところないですか？　あ、飴ちゃんいります？　いちご味ですよ〜」','smile']],
+  confess:[['h','「{p}くん……今日は、看護師さんのふりはやめますね」','sad'],['h','「最初は、ほっとけない患者さんだなって思ってたんです」','smile'],['h','「でも今は、私の方が{p}くんに会いたくてたまらないの」','shy'],['h','「好きです。……私を、{p}くんの恋人にしてください」','love']],
+  xmas:[['h','「メリークリスマス〜！　小児科の子たちとケーキ作ったんです」','laugh'],['h','「一番かわいくできた一切れ、{p}くんにあげますね」','love']],
+  newyear:[['h','「あけましておめでとうございます〜。振袖、着たかったなぁ」','smile'],['h','「来年は{p}くんと初詣、行きたいです」','shy']],
+  end:[['','1月4日、退院の朝。柚子さんが大きな紙袋を抱えて待っていた。'],['h','「退院おめでとう〜！　約束のケーキ、焼いてきちゃいました」','laugh'],['h','「これからは看護師さんじゃなくて、彼女として甘やかしますからね〜」','love'],['h','「覚悟してください？　ふふっ」','laugh'],['','甘い香りと、冬の陽だまり。新しい毎日が始まる。']]}
+};
+/* 深い会話：c=[選択肢,親密度,返事,次の展開] */
+const CONV={
+kaori:[
+{k:'k1',st:0,t:'手術のこと',a:[['h','「手術、怖かった？　……正直に言っていいのよ」','normal']],c:[
+ ['「正直、ちょっと怖かったです」',8,[['h','「そう。怖いって言える人は、ちゃんと治るの。……私が保証する」','smile']]],
+ ['「先生がいたから平気でした」',12,[['h','「……ふふ、口がうまいわね。でも、悪い気はしないわ」','shy']]],
+ ['「全然覚えてないです」',3,[['h','「麻酔が効いてたものね。……覚えてなくていいわ、あんなの」','laugh']]]]},
+{k:'k2',st:0,t:'病院食',a:[['h','「病院食、残してるって看護師さんから聞いたわよ」','angry']],c:[
+ ['「味が薄くて……」',5,[['h','「塩分控えめも治療のうち。……退院したら、おいしいお店教えてあげるから」','smile']]],
+ ['「明日からちゃんと食べます」',10,[['h','「よろしい。素直な患者さんは好きよ」','smile']]],
+ ['「先生の手料理なら食べます」',6,[['h','「……私、料理は全然ダメなの。病院食の方がマシよ」','shy']],{a:[['h','「……笑わないの？」','shy']],c:[
+   ['「意外で、かわいいです」',12,[['h','「か、かわいいって……年上をからかわないの」','shy']]],
+   ['「一緒に練習しましょう」',10,[['h','「……じゃあ退院したら、味見役お願いしようかしら」','smile']]]]}]]},
+{k:'k3',st:1,t:'医者になった理由',a:[['h','「どうして外科医に、って？　……そうね、少しだけ話してあげる」','normal'],['h','「父が町医者だったの。夜中でも患者さんが来たら、起きて診察に行く人だった」','smile']],c:[
+ ['「かっこいいお父さんですね」',10,[['h','「ええ。……でも、そのせいで家族の時間はほとんどなかった」','sad']],{a:[['h','「だから医者にだけはならないって思ってたのに。結局、同じ道」','sad']],c:[
+   ['「お父さんに憧れてたんですね」',14,[['h','「……そうね。それを認めるのに、十年かかったわ」','smile']]],
+   ['「後悔してますか？」',10,[['h','「してない。あなたみたいに、元気になって帰っていく顔を見られるから」','smile']]]]}],
+ ['「大変な仕事ですよね」',6,[['h','「大変よ。でも、大変じゃない仕事なんてないでしょう？」','normal']]]]},
+{k:'k4',st:1,t:'休日の過ごし方',a:[['h','「休みの日？　……寝てるわ。一日中」','normal']],c:[
+ ['「もったいない！」',6,[['h','「じゃあ、どう過ごせっていうのよ」','angry']],{a:[],c:[
+   ['「一緒に出かけましょう」',12,[['h','「……退院してから言いなさい。考えておくわ」','shy']]],
+   ['「映画とかどうですか」',8,[['h','「映画……最後に観たの、研修医の頃かも。おすすめ、教えて」','smile']]]]}],
+ ['「疲れてるんですね」',10,[['h','「……ありがと。そう言ってくれる人、あんまりいないのよ」','smile']]],
+ ['「僕も寝るの好きです」',4,[['h','「患者さんは寝るのが仕事よ。いっぱい寝なさい」','laugh']]]]},
+{k:'k5',st:2,t:'疲れた顔',a:[['h','「……今日、少し疲れてるの。顔に出てた？」','sad'],['h','「助けられなかった患者さんのこと、何年経っても夢に見るのよ」','sad']],c:[
+ ['「話してください。聞きます」',14,[['h','「……ありがとう。でも今日は、聞いてくれるって言葉だけで十分」','smile']],{a:[['h','「ねえ。少しだけ、ここにいてもいい？」','shy']],c:[
+   ['「好きなだけどうぞ」',12,[['h','「……ばか。そういうの、ずるいわよ」','love']]],
+   ['「先生も休んでください」',8,[['h','「……患者さんに心配されるなんて、主治医失格ね」','smile']]]]}],
+ ['「先生は悪くないです」',8,[['h','「そう言ってもらえると、少しだけ楽になる」','smile']]],
+ ['「元気出してください！」',4,[['h','「……ふふ。患者さんに元気をもらうなんてね」','laugh']]]]},
+{k:'k6',st:3,t:'呼び方',a:[['h','「ねえ。……病院の外では、香って呼んでくれる？」','shy']],c:[
+ ['「……香さん」',12,[['h','「さん、はいらない。……でも、今はそれでいいわ」','love']]],
+ ['「香」',16,[['h','「……っ。ずるい。心臓に悪いわ」','love']]],
+ ['「先生は先生です」',2,[['h','「……そう。真面目なのね」','sad']]]]}],
+makoto:[
+{k:'m1',st:0,t:'秘密基地',a:[['h','「ねえ覚えてる？　小学生のとき、裏山に作った秘密基地」','laugh']],c:[
+ ['「覚えてるよ、雨で崩れたやつ」',10,[['h','「そうそう！　二人でずぶ濡れになって、おばさんに怒られて」','laugh']],{a:[['h','「……あのとき、{p}くんが傘貸してくれたんだよ。自分は濡れてるのに」','shy']],c:[
+   ['「そうだっけ？」',5,[['h','「もー、覚えてないの！？　わたしはずっと覚えてたのに」','angry']]],
+   ['「真琴が風邪ひいたら困るし」',14,[['h','「……そういうとこ、昔から変わんないね」','love']]]]}],
+ ['「なんだっけ？」',2,[['h','「えー！　忘れたの！？　ひどい〜」','sad']]]]},
+{k:'m2',st:0,t:'看護師の真琴',a:[['h','「わたしが看護師やってるの、意外だった？」','normal']],c:[
+ ['「すごく意外」',5,[['h','「ひどっ！　……まあ、昔はドジだったもんね。今もだけど」','laugh']]],
+ ['「真琴らしいと思う」',12,[['h','「えへへ……そう言ってくれるの、{p}くんだけだよ」','shy']]],
+ ['「ナース服、似合ってるよ」',10,[['h','「なっ……急に何言うの！　……ありがと」','shy']]]]},
+{k:'m3',st:1,t:'先輩に怒られた',a:[['h','「……ねえ、ちょっとだけ愚痴っていい？」','sad'],['h','「今日、先輩に怒られちゃった。点滴の準備が遅いって」','sad']],c:[
+ ['「何があったの？」',12,[['h','「ほかの患者さんの話、長く聞いちゃって。……でも、それも大事だと思うんだよね」','normal']],{a:[['h','「……わたし、間違ってるかな」','sad']],c:[
+   ['「間違ってないよ」',14,[['h','「……うん。{p}くんにそう言ってもらえたら、明日もがんばれる」','love']]],
+   ['「両方できるようになればいい」',10,[['h','「……そっか。そうだよね。がんばる！」','laugh']]]]}],
+ ['「真琴なら大丈夫」',8,[['h','「……根拠ないじゃん。でも、ちょっと元気出た」','smile']]],
+ ['「先輩、厳しいね」',4,[['h','「でもね、それだけ患者さんのこと考えてるんだよ」','normal']]]]},
+{k:'m4',st:1,t:'地元の話',a:[['h','「おじさんとおばさん、元気？　最近会ってないなぁ」','smile']],c:[
+ ['「真琴に会いたがってたよ」',10,[['h','「ほんと？　じゃあ退院したら、久しぶりに遊びに行こうかな」','smile']]],
+ ['「元気すぎるくらい」',6,[['h','「あはは、おばさん相変わらずなんだ」','laugh']]],
+ ['「真琴の家は？」',8,[['h','「うちも元気。{p}くんが入院したって言ったら、すっごく心配してたよ」','normal']]]]},
+{k:'m5',st:2,t:'小さい頃の約束',a:[['h','「……ねえ。小さい頃にした約束、覚えてる？」','shy']],c:[
+ ['「大きくなったら結婚しよう、ってやつ？」',14,[['h','「……っ！　覚えてたの！？」','surprise']],{a:[['h','「子どもの約束だって、わかってるよ。でも……」','shy']],c:[
+   ['「今でも有効だよ」',16,[['h','「……ばか。そんなこと言われたら、本気にしちゃうよ」','love']]],
+   ['「懐かしいね」',3,[['h','「……うん。懐かしい、ね」','sad']]]]}],
+ ['「どんな約束？」',2,[['h','「……ううん、なんでもない！　忘れて！」','sad']]]]},
+{k:'m6',st:3,t:'ふたりの関係',a:[['h','「わたしたちって、なんなんだろうね。幼馴染？　家族みたいなもの？」','normal']],c:[
+ ['「それ以上だと思ってる」',16,[['h','「……それ以上、って。ずるいよ、そういう言い方」','love']]],
+ ['「大事な幼馴染」',6,[['h','「……大事、か。うん、今はそれでいいや」','smile']]],
+ ['「家族みたいなもの」',2,[['h','「……家族、かぁ」','sad']]]]}],
+mio:[
+{k:'o1',st:0,t:'夜勤のこと',a:[['h','「……夜勤って、静かでいいんです。人と話さなくて済むので」','normal']],c:[
+ ['「でも今、話してますね」',10,[['h','「……あなたは、例外です。たぶん」','shy']]],
+ ['「寂しくないですか？」',8,[['h','「……慣れました。慣れた、つもりです」','sad']]],
+ ['「邪魔してすみません」',4,[['h','「……別に、邪魔とは言ってません」','normal']]]]},
+{k:'o2',st:0,t:'冬の星座',a:[['h','「今夜は、オリオン座がよく見えます。……三つ星の名前、知ってますか」','normal']],c:[
+ ['「知らないです」',8,[['h','「アルニタク、アルニラム、ミンタカ。……覚えなくていいです。ただの独り言」','smile']],{a:[],c:[
+   ['「もっと聞きたいです」',12,[['h','「……物好きですね。じゃあ明日の夜は、カシオペア座の話を」','smile']]],
+   ['「詳しいんですね」',8,[['h','「子どもの頃、眠れない夜はずっと空を見てたので」','normal']]]]}],
+ ['「星、好きなんですか？」',10,[['h','「……好き、です。夜の中で、一番うるさくないものだから」','smile']]]]},
+{k:'o3',st:1,t:'眠れない理由',a:[['h','「……私、昔から眠るのが苦手なんです」','normal'],['h','「目を閉じると、いろんなことを考えてしまって」','sad']],c:[
+ ['「どんなことを？」',12,[['h','「……母も看護師で、夜はいつもいなかった。ひとりの夜が長かったんです」','sad']],{a:[['h','「だから夜勤なら、ひとりの夜も仕事になるって……変ですよね」','sad']],c:[
+   ['「変じゃないです」',14,[['h','「……そう言ってくれた人、初めてです」','shy']]],
+   ['「今は、ひとりじゃないですよ」',16,[['h','「……っ。……そう、ですね」','love']]]]}],
+ ['「羊を数えるといいですよ」',2,[['h','「……三千匹まで数えたことがあります」','normal']]]]},
+{k:'o4',st:1,t:'読んでいる本',a:[['h','「……今読んでる本、ですか。ミステリーです」','normal']],c:[
+ ['「犯人教えてください」',2,[['h','「……最低ですね」','angry']]],
+ ['「おすすめ、貸してください」',12,[['h','「……いいですよ。明日持ってきます。感想、聞かせてください」','smile']]],
+ ['「ちょっと意外です」',6,[['h','「恋愛小説を読んでると思いました？」','normal']],{a:[],c:[
+   ['「ちょっと思いました」',6,[['h','「……たまには、読みます。たまには」','shy']]],
+   ['「ミステリー、似合ってます」',8,[['h','「……どういう意味ですか、それ」','smile']]]]}]]},
+{k:'o5',st:2,t:'最近の笑顔',a:[['h','「同僚に言われたんです。最近、よく笑うようになったって」','shy']],c:[
+ ['「澪さんの笑顔、好きです」',15,[['h','「……やめてください。顔が熱くなります」','love']]],
+ ['「何かいいことがあったんですか？」',10,[['h','「……さあ。あなたが一番わかってると思いますけど」','shy']]],
+ ['「気のせいでは」',2,[['h','「……そうかもしれません」','normal']]]]},
+{k:'o6',st:3,t:'夜明け',a:[['h','「……夜明けって、嫌いだったんです。夜勤が終わって、ひとりの朝が来るから」','sad']],c:[
+ ['「今は？」',12,[['h','「……今は、少しだけ待ち遠しいです。あなたに、おはようを言えるから」','love']]],
+ ['「これからは一緒に朝ごはんを」',16,[['h','「……それ、プロポーズみたいですよ」','love']]],
+ ['「早く寝ましょう」',3,[['h','「……現実的ですね」','normal']]]]}],
+yuzu:[
+{k:'y1',st:0,t:'小児科の子どもたち',a:[['h','「小児科の子たち、みんな元気いっぱいなんですよ〜」','laugh']],c:[
+ ['「子ども、好きなんですね」',10,[['h','「大好きです！　……実は私も、小さい頃に長く入院してたんですよ」','smile']],{a:[['h','「そのときの看護師さんが優しくて、私もああなりたいって思ったんです」','smile']],c:[
+   ['「夢を叶えたんですね」',14,[['h','「えへへ……まだ見習いですけどね。でも、うれしいです」','shy']]],
+   ['「今はもう元気なんですか？」',10,[['h','「はい、すっかり！　だから今度は、私が元気をあげる番です」','laugh']]]]}],
+ ['「大変そうですね」',5,[['h','「大変ですよ〜。でも、笑ってくれたら全部吹き飛びます」','laugh']]]]},
+{k:'y2',st:0,t:'好きなスイーツ',a:[['h','「好きなスイーツ、なんですか？　私はシュークリームです！」','laugh']],c:[
+ ['「プリン」',8,[['h','「プリンもいいですね〜！　固め派ですか、とろとろ派ですか？」','smile']]],
+ ['「甘いものは苦手で……」',2,[['h','「えぇ〜っ、人生の半分損してますよ〜！」','surprise']]],
+ ['「柚子さんの手作り」',12,[['h','「も、もう〜！　上手ですね……今度、焼いてきます」','shy']]]]},
+{k:'y3',st:1,t:'赤いヘアピン',a:[['h','「このヘアピン、気づいてました？　赤いの」','smile']],c:[
+ ['「かわいいなって思ってました」',12,[['h','「えへへ、うれしい〜！　実はこれ、お守りなんです」','laugh']],{a:[['h','「入院してたとき、看護師さんがくれたんです。がんばったご褒美って」','smile']],c:[
+   ['「大事にしてるんですね」',12,[['h','「はい。……{p}くんにも、何かお守りあげたいな」','shy']]],
+   ['「ずっと似合ってますよ」',10,[['h','「……ずっと、って。えへへ」','shy']]]]}],
+ ['「今気づきました」',3,[['h','「えぇ〜、ひどいです〜」','sad']]]]},
+{k:'y4',st:1,t:'注射の失敗談',a:[['h','「今日ね、小児科で注射のとき、私の方が泣きそうになっちゃって」','shy']],c:[
+ ['「優しいんですね」',10,[['h','「ちがいます、ただの泣き虫です〜」','shy']]],
+ ['「子どもは泣かなかったんですか？」',8,[['h','「その子が『先生がんばって』って言ってくれて……逆に励まされちゃいました」','laugh']],{a:[],c:[
+   ['「いいチームですね」',10,[['h','「えへへ、そうなんです！　最高のチームです」','laugh']]],
+   ['「僕も応援してます」',12,[['h','「……{p}くんに応援されたら、もう泣きません！」','smile']]]]}],
+ ['「看護師失格では」',1,[['h','「うぅ……わかってます〜」','sad']]]]},
+{k:'y5',st:2,t:'応援の終わり',a:[['h','「……応援の期間、もうすぐ終わっちゃうんです」','sad'],['h','「そしたら、{p}くんの病棟には来られなくなっちゃう」','sad']],c:[
+ ['「寂しいです」',12,[['h','「……私も。すっごく寂しいです」','sad']],{a:[['h','「……ねえ、{p}くん。退院しても、会ってくれますか？」','shy']],c:[
+   ['「もちろん」',16,[['h','「……約束ですよ？　指切り、しましょ」','love']]],
+   ['「考えておきます」',3,[['h','「……うぅ、考えなくていいです〜」','sad']]]]}],
+ ['「小児科に会いに行きます」',14,[['h','「えっ、大人の患者さんが小児科に！？　……でも、うれしい」','laugh']]],
+ ['「仕方ないですね」',2,[['h','「……そう、ですよね」','sad']]]]},
+{k:'y6',st:3,t:'いつもの笑顔の裏',a:[['h','「私、いつもニコニコしてるでしょう？　……本当は、すごく緊張してるんです。{p}くんの前だと」','shy']],c:[
+ ['「僕もです」',16,[['h','「……ほんとですか？　えへへ、おそろいですね」','love']]],
+ ['「全然そう見えません」',8,[['h','「隠すの上手なんです。……でも、もう隠さなくていいですか？」','shy']]],
+ ['「どうして？」',6,[['h','「……それ、言わせるんですか〜？」','shy']]]]}]
+};
+/* スマホのメッセージ：m=彼女の吹き出し, c=[返信,親密度,彼女の返事] */
+const TEL={kaori:['h','「……これ、私の連絡先。病状のことで何かあったら……それ以外でも、まあ、いいわ」','shy'],
+ makoto:['h','「そういえば連絡先、子どもの頃の家の電話しか知らないね。交換しよ！」','laugh'],
+ mio:['h','「……夜、眠れないときは。メッセージなら、返せます」','shy'],
+ yuzu:['h','「{p}くん、連絡先交換しませんか〜？　かわいいスタンプ送りますね！」','laugh']};
+const MSG={
+kaori:[
+{k:'ka1',st:1,m:['お疲れさま。ちゃんと寝てる？','当直明けで、やっと帰ってきたところ'],c:[['先生こそお疲れさまです',10,['ありがと。患者さんに労われるの、悪くないわね']],['眠れなくて起きてました',6,['こら。主治医命令よ、すぐ寝なさい','……でも、返事くれてうれしい']],['当直ってどんな感じですか？',8,['ひたすら呼ばれて、ひたすら走る。……今度、ゆっくり話してあげる']]]},
+{k:'ka2',st:1,m:['今日のお昼、カップ麺だったわ','医者の不養生ってやつね'],c:[['ちゃんと食べてください！',10,['……はい。患者さんに怒られるなんてね']],['僕は病院食でした',6,['ふふ、あなたの方がよっぽど健康的ね']],['退院したら何か作ります',12,['あら。……じゃあ、楽しみにしておくわ']]]},
+{k:'ka3',st:2,m:['ねえ、起きてる？','……なんでもない。声が聞きたくなっただけ、とかじゃないから'],c:[['起きてますよ、香先生',12,['……そう。じゃあ、少しだけ付き合って']],['声、聞きたかったんですね',14,['ち、違うって言ってるでしょ','……ばか']],['おやすみなさい',3,['……ええ。おやすみ']]]},
+{k:'ka4',st:3,m:['今、病院の屋上。星がきれい','あなたの病室の窓、ここから見えるのよ'],c:[['窓から手、振ってます',16,['……見えた。ふふ、ばかみたい','でも、すごくうれしい']],['寒くないですか？',10,['寒い。だから早く戻るわ。……あなたの顔、見てから']],['僕も見に行きたいです',12,['退院したら、一緒に来ましょう。約束よ']]]}],
+makoto:[
+{k:'ma1',st:1,m:['おつかれー！🍵','今日ね、師長さんにほめられた！'],c:[['すごいじゃん！',12,['えへへ、でしょでしょ！','{p}くんに一番に言いたかったんだ']],['何したの？',8,['患者さんの話、ちゃんと聞けてるって。この前の愚痴、聞いてくれてありがとね']],['明日は雨かな',3,['ひどーい！']]]},
+{k:'ma2',st:1,m:['見て見て、実家のタマ！🐈','{p}くんのこと覚えてるかな'],c:[['タマ、まだ元気なんだ',12,['そう！　もうおばあちゃんだけどね','退院したら会いに来てよ']],['かわいい',8,['でしょ！　飼い主に似て！']],['猫より犬派',3,['えー、タマに失礼だよ！']]]},
+{k:'ma3',st:2,m:['ねえ、今なにしてる？','……今日、病棟で{p}くんの名前が呼ばれるたびに、ドキッとしちゃった'],c:[['なんでドキッとするの？',12,['な、なんでって……','わかってるくせに！']],['僕も真琴の声がするとうれしい',16,['……っ','ずるい。スマホ見てにやけてるの、家族に見られた']],['仕事に集中しなよ',4,['うぅ、正論……']]]},
+{k:'ma4',st:3,m:['昔のアルバム見てたら、ふたりの写真ばっかり出てきた📷','{p}くんの隣にいるわたし、全部笑ってる'],c:[['これからも隣にいてよ',16,['……うん。ずっと、隣にいる','約束ね']],['僕も笑ってる？',10,['うん。たまにへの字だけど（笑）']],['恥ずかしい写真もある？',6,['あるよ〜。泣き虫だった頃のとか！']]]}],
+mio:[
+{k:'mi1',st:1,m:['……起きてますか','夜勤の休憩中です'],c:[['起きてますよ',10,['……そうですか。少しだけ、話し相手を']],['澪さんこそ休めてますか？',12,['……ちゃんと休んでます。今、あなたと話しているので']],['眠いです',4,['……では、おやすみなさい']]]},
+{k:'mi2',st:1,m:['今夜は流星群が見えるそうです','病室の窓から、北東の空を'],c:[['見てみます',12,['……見えましたか','私は今、ひとつ見ました。願い事は、秘密です']],['一緒に見たいです',14,['……屋上は寒いですよ','でも、考えておきます']],['眠いので明日で',3,['……流星群は今夜だけです']]]},
+{k:'mi3',st:2,m:['朝です','夜勤、終わりました。……おはようございます'],c:[['おはようございます。お疲れさま',12,['……おはよう、って返ってくるの、いいですね']],['これから寝るんですか？',8,['はい。……あなたの夢を見たら、文句を言います']],['朝ごはん、食べました？',10,['まだです。……今度、一緒に食べてくれますか']]]},
+{k:'mi4',st:3,m:['……今、何を考えていると思いますか'],c:[['僕のこと？',16,['……正解です','あなたのことばかり、考えています']],['夜勤のこと',4,['……はずれです']],['星のこと',8,['……半分正解。もう半分は、あなたのことです']]]}],
+yuzu:[
+{k:'yu1',st:1,m:['{p}くーん！🍰','今日、小児科でクッキー焼いたんです！'],c:[['いいな、食べたい',12,['じゃあ明日、こっそり持っていきますね〜！']],['子どもたち喜んだ？',10,['大喜びでした！　私が一番食べちゃったのは内緒です']],['太りますよ',2,['ひどいです〜！']]]},
+{k:'yu2',st:1,m:['見てください、この子の絵！','「ゆずせんせい」だって〜😭💕'],c:[['柚子さんにそっくり',12,['えへへ、ヘアピンもちゃんと赤いんですよ〜']],['慕われてますね',10,['うれしいです。……{p}くんも、私のこと描いてくれます？']],['上手ですね',6,['ですよね！　将来は画家さんかな〜']]]},
+{k:'yu3',st:2,m:['{p}くん……','今日ちょっと失敗しちゃって。「元気出して」って言ってもらえますか？'],c:[['元気出して。柚子さんならできる',14,['……えへへ。言ってもらえた','もう大丈夫です！　{p}くん効果、すごいです']],['何があったの？',10,['注射でちょっと手間取っちゃって……でも、話したら楽になりました']],['明日があるよ',8,['……そうですね！　明日、がんばります']]]},
+{k:'yu4',st:3,m:['今日ね、子どもに「ゆずせんせい、恋してるでしょ」って言われちゃいました','……バレてますかね？'],c:[['相手は誰？',10,['……わかってるくせに〜']],['バレてもいいよ',16,['……じゃあ、隠すのやめます','{p}くんのこと、大好きです']],['子どもは鋭いですね',6,['ほんとに〜。ドキドキしちゃいました']]]}]};
+const MS=[['hand',2,'手を握る',['','帰り際、ふいに手が触れた。……どちらからともなく、指先を握る。']],['lean',3,'寄り添う',['','気づけば、ベッドの横に座った彼女の肩が、そっと寄りかかってきた。']]];
+const IDS=Object.keys(H);
+const TOPICS={'仕事の話':'「病院のお仕事って、やっぱり大変ですか？」','趣味の話':'「休みの日って何してるんですか？」','食べ物の話':'「退院したら何を食べようか考えてて」','恋愛の話':'「……彼氏とか、いるんですか？」','病院の噂':'「この病院、夜に出るって噂ありません？」','天気の話':'「今日は窓の外、いい天気ですね」'};
+const SHOP=[['缶コーヒー',150],['プリン',200],['ホットココア',150],['マカロン',600],['文庫本',700],['ハンドクリーム',800],['ぬいぐるみ',1500],['花束',2000]];
+const TOUCH=[['nade','頭をなでる',1,null],['hand','手を握る',2,'hand'],['lean','寄り添う',3,'lean'],['hug','ハグする',4,'hug'],['kiss','キスする',4,'kiss']];
+const BGS={room_day:'linear-gradient(180deg,#cfe7ef 0 34%,#f6f1ea 34% 70%,#e7ddd2 70%)',room_eve:'linear-gradient(180deg,#f7b28a 0 34%,#f0dccd 34% 70%,#d9c6b7 70%)',room_night:'linear-gradient(180deg,#1d2440 0 34%,#3a3a52 34% 70%,#2c2a3a 70%)',
+ rooftop_day:'linear-gradient(#9fd3ee,#e6f3f7 60%,#b9bfc4 60%)',rooftop_eve:'linear-gradient(#5a2b54,#e0607f 35%,#ffb27a 60%,#7a6a6e 60%)',rooftop_night:'linear-gradient(#0b1026,#24305a 60%,#3a3f52 60%)',
+ garden:'linear-gradient(#cfe9f2,#eef6e8 50%,#9cc48a 50%,#6f9f63)',lounge:'linear-gradient(#f3e5d3 0 62%,#c9a98a 62%)',lounge_night:'linear-gradient(#2b2433 0 62%,#4a3a3a 62%)',
+ shop:'linear-gradient(#fdf3e2 0 58%,#e8c99a 58%)',station:'linear-gradient(#e9f0ee 0 60%,#a9c4bf 60%)',kids:'linear-gradient(#fff2c4 0 60%,#ffd1dc 60%)',bath:'linear-gradient(#e6f3f5 0 58%,#b9d7dc 58%)',rehab:'linear-gradient(#eaf2f4 0 64%,#c9d6d9 64%)',black:'#120c0e'};
+
+/* ========== 状態 ========== */
+const NEW=()=>({name:'悠真',day:1,slot:0,money:8000,rec:5,aff:{kaori:0,makoto:80,mio:0,yuzu:0},met:{},lover:null,cg:{},ev:{},daily:{},img:'img',free:false});
+let S=NEW();
+const $=s=>document.querySelector(s);
+const save=()=>{try{localStorage.setItem('hwy_save',JSON.stringify(S))}catch(e){}};
+const load=()=>{try{const v=localStorage.getItem('hwy_save');return v?JSON.parse(v):null}catch(e){return null}};
+const prefs=(()=>{try{return JSON.parse(localStorage.getItem('hwy_prefs')||'{}')}catch(e){return{}}})();
+/* 実写版に固定中。イラスト版も選べるように戻すときは、下の1行をコメントアウトし、タイトル画面と設定画面の切替ボタン（IMGSEL_TITLE / IMGSEL_SET）のコメントを外す */
+prefs.img='real';
+const savePrefs=()=>{try{localStorage.setItem('hwy_prefs',JSON.stringify(prefs))}catch(e){}};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const dateOf=d=>{const x=new Date(START);x.setDate(x.getDate()+d-1);return x};
+const md=d=>{const x=dateOf(d);return (x.getMonth()+1)*100+x.getDate()};
+const stage=id=>{const a=S.aff[id];if(S.lover===id)return a>=900?5:4;return a>=450?3:a>=250?2:a>=100?1:0};
+const fmt=t=>t.replace(/\{p\}/g,S.name);
+const dkey=(k)=>S.day+':'+k;
+const nightDuty=(id,d=S.day)=>S.lover===id&&S.loverDay&&d>S.loverDay&&(d-S.loverDay)%3===1;
+const used=k=>S.daily[dkey(k)];const use=k=>{S.daily[dkey(k)]=1};
+function avail(id,d=S.day,s=S.slot){
+ if(nightDuty(id,d)&&s>=3)return true;
+ if(id==='kaori')return d%4!==0&&s<=2;
+ if(id==='makoto')return d%3===1?(s===2||s===3):s<=2;
+ if(id==='mio')return d%5!==0&&s>=3;
+ if(id==='yuzu')return d%2===0&&(s===1||s===2);
+}
+function gain(id,n){const before=stage(id);let v=S.aff[id]+n;if(S.lover!==id)v=Math.min(v,720);S.aff[id]=Math.max(0,Math.min(1000,v));
+ if(n>0)toast(`${H[id].d}  ♥+${n}`);else if(n<0)toast(`${H[id].d}  ♥${n}`);const af=stage(id);if(af>before)setTimeout(()=>toast(`${H[id].d}が「${STAGES[af]}」になった`),900);}
+
+/* ========== 画像（無い時は自前の絵） ========== */
+function svgChar(id,ex){const h=H[id],sk='#fde4d6';
+ const eyeY=168,eyes={
+  normal:`<ellipse cx="128" cy="${eyeY}" rx="9" ry="12" fill="${h.eye}"/><ellipse cx="172" cy="${eyeY}" rx="9" ry="12" fill="${h.eye}"/><circle cx="131" cy="${eyeY-4}" r="3" fill="#fff"/><circle cx="175" cy="${eyeY-4}" r="3" fill="#fff"/>`,
+  smile:`<path d="M118 170q10-12 20 0M162 170q10-12 20 0" stroke="${h.eye}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+  sad:`<ellipse cx="128" cy="${eyeY+2}" rx="8" ry="10" fill="${h.eye}"/><ellipse cx="172" cy="${eyeY+2}" rx="8" ry="10" fill="${h.eye}"/><path d="M116 150l22 6M184 150l-22 6" stroke="${h.hair}" stroke-width="3"/>`,
+  angry:`<ellipse cx="128" cy="${eyeY+2}" rx="8" ry="9" fill="${h.eye}"/><ellipse cx="172" cy="${eyeY+2}" rx="8" ry="9" fill="${h.eye}"/><path d="M116 152l22 8M184 152l-22 8" stroke="${h.hair}" stroke-width="4"/>`,
+  surprise:`<circle cx="128" cy="${eyeY}" r="12" fill="#fff" stroke="${h.eye}" stroke-width="3"/><circle cx="172" cy="${eyeY}" r="12" fill="#fff" stroke="${h.eye}" stroke-width="3"/><circle cx="128" cy="${eyeY}" r="6" fill="${h.eye}"/><circle cx="172" cy="${eyeY}" r="6" fill="${h.eye}"/>`};
+ eyes.laugh=eyes.smile;eyes.love=eyes.smile;eyes.shy=eyes.normal.replace(/ry="12"/g,'ry="10"');
+ const mouth={normal:'<path d="M142 206h16" stroke="#b5566a" stroke-width="3" stroke-linecap="round"/>',smile:'<path d="M138 203q12 10 24 0" stroke="#b5566a" stroke-width="3" fill="none" stroke-linecap="round"/>',
+  laugh:'<path d="M136 201q14 0 28 0q-2 16-14 16t-14-16z" fill="#c4506a"/>',sad:'<path d="M140 210q10-8 20 0" stroke="#b5566a" stroke-width="3" fill="none"/>',angry:'<path d="M140 209q10-5 20 0" stroke="#b5566a" stroke-width="3" fill="none"/>',
+  surprise:'<ellipse cx="150" cy="208" rx="6" ry="8" fill="#c4506a"/>',shy:'<path d="M141 207q4-4 9 0t9 0" stroke="#b5566a" stroke-width="3" fill="none"/>',love:'<path d="M138 203q12 10 24 0" stroke="#b5566a" stroke-width="3" fill="none"/><path d="M196 120c-6-8-18 0-8 10l8 7 8-7c10-10-2-18-8-10z" fill="#ff6b8f"/>'};
+ const blush=['shy','love','laugh'].includes(ex)?'<ellipse cx="118" cy="190" rx="13" ry="6" fill="#ff8fa8" opacity=".55"/><ellipse cx="182" cy="190" rx="13" ry="6" fill="#ff8fa8" opacity=".55"/>':'';
+ const back={long:`<path d="M70 150q-6 190 20 250h120q26-60 20-250z" fill="${h.hair}"/>`,straight:`<path d="M72 140q-10 210 6 300h144q16-90 6-300z" fill="${h.hair}"/>`,
+  pony:`<path d="M90 150q-4 60 10 90h100q14-30 10-90z" fill="${h.hair}"/><path d="M215 120q60 30 30 140q-10-60-40-80z" fill="${h.hair}"/>`,bob:`<path d="M80 140q-8 70 4 120h132q12-50 4-120z" fill="${h.hair}"/>`,twin:`<path d="M84 140q-6 40 6 70h120q12-30 6-70z" fill="${h.hair}"/><path d="M88 170q-40 60-18 170q14-60 30-130z" fill="${h.hair}"/><path d="M212 170q40 60 18 170q-14-60-30-130z" fill="${h.hair}"/>`,wavy:`<path d="M78 150q-14 70 0 110q-10 40 10 70h124q20-30 10-70q14-40 0-110z" fill="${h.hair}"/>`}[h.style];
+ const cap=h.cap?`<path d="M108 92q42-26 84 0l-6 22h-72z" fill="${h.uni}" stroke="#0002" stroke-width="2"/><path d="M146 97h8v6h6v8h-6v6h-8v-6h-6v-8h6z" fill="${h.acc}"/>`:'';
+ const gl=h.glasses?`<g fill="none" stroke="#8a6a4a" stroke-width="3"><circle cx="128" cy="168" r="17"/><circle cx="172" cy="168" r="17"/><path d="M145 168h10"/></g>`:'';
+ const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 520">${back}
+ <path d="M40 520q0-190 70-215h80q70 25 70 215z" fill="${h.uni}" stroke="#0001" stroke-width="2"/>
+ <path d="M120 305l30 48 30-48" fill="none" stroke="${h.acc}" stroke-width="6"/><rect x="132" y="236" width="36" height="74" fill="${sk}"/>
+ <ellipse cx="150" cy="175" rx="66" ry="76" fill="${sk}"/>${blush}${eyes[ex]||eyes.normal}${gl}${mouth[ex]||mouth.normal}
+ <path d="M82 170q-4-80 68-84q72 4 68 84q-12-38-30-46q-10 22-38 26q10-14 8-26q-20 26-60 36z" fill="${h.hair}"/>${cap}
+ ${h.doc?`<path d="M110 305l-20 215M190 305l20 215" stroke="#e4dde0" stroke-width="5"/><path d="M118 330q-6 70 32 80q38-10 32-80" fill="none" stroke="#3a3a46" stroke-width="5"/><circle cx="150" cy="412" r="10" fill="#9aa3ad" stroke="#3a3a46" stroke-width="3"/>`:`<rect x="196" y="390" width="34" height="10" rx="3" fill="${h.acc}"/>`}</svg>`;
+ return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);}
+const P=()=>S.img==='real'?'real_img':'img';
+const BI=k=>`img/bg/${k}.webp`,FI=id=>`img/${id}/normal.webp`,CI=(id,k)=>`${P()}/${id}/${k}.webp`;
+function setImg(img,paths,fb){let i=0;img.onerror=()=>{i++;if(i<paths.length)img.src=paths[i];else{img.onerror=null;img.src=fb}};img.src=paths[0]}
+function setBG(k){const b=$('#bg');b.style.background=BGS[k]||BGS.black;b.innerHTML='';const tp=[...new Set([P(),'img'])].map(d=>`${d}/bg/${k}.webp`);let i=0;const im=new Image();im.onload=()=>{b.innerHTML='';b.appendChild(im)};im.onerror=()=>{i++;if(i<tp.length)im.src=tp[i]};im.src=tp[0]}
+function roomBG(){return S.slot<=1?'room_day':S.slot===2?'room_eve':'room_night'}
+function showChar(id,ex='normal'){const c=$('#char');setImg(c.querySelector('img'),[...new Set([P(),'img'])].flatMap(d=>[`${d}/${id}/${ex}.webp`,`${d}/${id}/normal.webp`]),svgChar(id,ex));c.classList.add('on')}
+function hideChar(){$('#char').classList.remove('on')}
+function cgFallback(id,key,t){const bgk={sunset:'rooftop_eve',moon:'rooftop_night',garden:'garden',coffee:'lounge',lounge:'lounge_night',shop:'shop',kids:'kids',overtime:'station',nap:'station',meet:'room_day',bath:'bath',wet:'bath',foam:'bath',wipe:'room_eve',yakin:'room_night',heart:'room_night',ice:'room_night',lap:'room_night'}[key]||'room_eve';
+ return `<div class="fb" style="background:${BGS[bgk]}"></div><img class="fb" src="${svgChar(id,['kiss','hug','confess','end','lean','yakin','heart','ice','lap'].includes(key)?'love':key==='meet'?'normal':'smile')}" style="object-fit:contain;top:12%;height:88%"><div class="fb" style="background:radial-gradient(transparent 50%,#d94c7455)"></div>`}
+function showCG(id,key,t){const c=$('#cg');c.innerHTML=`<img alt=""><span class="ttl">♥ ${t}</span>`;const im=c.querySelector('img');
+ const tp=[...new Set([P(),'img'])].flatMap(d=>[`${d}/${id}/${key}.webp`,`${d}/${id}/${key}.jpg`]);let ti=0;im.onerror=()=>{ti++;if(ti<tp.length)im.src=tp[ti];else{im.onerror=null;c.innerHTML=cgFallback(id,key,t)+`<span class="ttl">♥ ${t}</span>`}};im.src=tp[0];c.classList.add('on');
+ if(!S.cg[id+':'+key]){S.cg[id+':'+key]=t;toast('アルバムに追加')}}
+function hideCG(){$('#cg').classList.remove('on')}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1500)}
+
+/* ========== メッセージと選択肢 ========== */
+let onBox=null;$('#box').onclick=()=>onBox&&onBox();$('#cg').onclick=()=>onBox&&onBox();
+function say(sp,text){return new Promise(res=>{const b=$('#box'),nm=b.querySelector('.nm'),tx=b.querySelector('.tx');$('#acts').classList.remove('on');b.classList.add('on');
+ nm.textContent=sp;nm.classList.toggle('on',!!sp);const full=fmt(text);let i=0,done=false;tx.textContent='';
+ const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const iv=setInterval(()=>{i+=1;tx.textContent=full.slice(0,i);if(i>=full.length){clearInterval(iv);done=true}},reduce?0:28);
+ onBox=()=>{if(!done){clearInterval(iv);tx.textContent=full;done=true}else{onBox=null;res()}}})}
+function choose(head,opts){return new Promise(res=>{$('#box').classList.remove('on');const a=$('#acts');
+ a.innerHTML=(head?`<div class="hd">${head}</div>`:'')+opts.map((o,i)=>`<button class="btn ${o.pri?'pri':''}" data-i="${i}" ${o.dis?'disabled':''}>${o.img?`<span class="ic im ${o.face?'face':''}" style="background-image:url('${o.img}')"></span>`:o.ic?`<span class="ic">${o.ic}</span>`:''}<span>${o.l}</span>${o.s?`<small>${o.s}</small>`:''}</button>`).join('');
+ a.classList.add('on');a.querySelectorAll('button').forEach(b=>b.onclick=()=>{a.classList.remove('on');res(opts[+b.dataset.i].v)})})}
+async function run(lines,id){for(const [sp,t,ex] of lines){if(id&&sp==='h'&&ex)showChar(id,ex);await say(sp==='h'?H[id].d:sp==='me'?S.name:sp,t)}}
+
+/* ========== 画面上部 ========== */
+function hud(){const x=dateOf(S.day);$('#top').hidden=false;$('#tDate').textContent=`${x.getMonth()+1}/${x.getDate()}(${WEEK[x.getDay()]})`;
+ $('#tSlot').textContent=`${SLOTS[S.slot].n} ${SLOTS[S.slot].t}`;$('#tRec').textContent=`回復 ${Math.min(100,S.rec)}%`;$('#tMoney').textContent=`${S.money.toLocaleString()}円`}
+
+/* ========== 進行 ========== */
+async function advance(){S.slot++;if(S.slot>4){S.slot=0;S.day++}save();await slot()}
+function top(){return IDS.filter(i=>S.met[i]).sort((a,b)=>(S.lover===b)-(S.lover===a)||S.aff[b]-S.aff[a])[0]}
+
+/* ========== お休みの日のお見舞い（特別な人・告白前） ========== */
+const OFFDAY={kaori:d=>d%4===0,makoto:d=>d%3===1,mio:d=>d%5===0,yuzu:d=>d%2===1};
+const VISIT={
+ kaori:{a:[['','昼下がり。ノックの音に顔を上げると、私服姿の香先生が立っていた。'],['h','「……今日はお休みなの。たまたま近くまで来たから」','shy'],['h','「たまたまよ？　ほら、差し入れ。駅前のプリン」','smile'],['me','「先生、休みの日まで病院に来て大丈夫なんですか」'],['h','「主治医じゃなくて、ただのお見舞い客。……白衣じゃない私、変かしら」','shy']],
+  q:'香先生の私服姿……',c:[['すごく似合ってます',[['h','「……もう。患者さんにそんなこと言われたら、困るじゃない」','love']]],['いつもと雰囲気が違いますね',[['h','「ふふ、オンとオフは分けてるの。……こっちの私も、覚えておいて」','smile']]]],
+  z:[['h','「じゃあ、そろそろ行くわ。……明日、また回診でね」','smile']]},
+ makoto:{a:[['','昼前。病室のドアが勢いよく開いた。'],['h','「やっほー！　今日は遅番だから、出勤前に寄っちゃった！」','laugh'],['h','「はいこれ、おばさんから預かった漫画と、あたしからのたい焼き！」','smile'],['me','「わざわざ私服で来たのか」'],['h','「だって制服だと『看護師さん』になっちゃうでしょ。……今は幼馴染として来たの」','shy']],
+  q:'真琴が隣に座った。',c:[['昔みたいだな',[['h','「でしょ？　……昔より、ちょっとドキドキするけどね」','shy']]],['たい焼き、半分こする？',[['h','「えっ、いいの！？　……あ、しっぽの方ちょうだい！」','laugh']]]],
+  z:[['h','「やばっ、もうこんな時間！　じゃあ、また夕方ね！」','laugh']]},
+ mio:{a:[['','昼下がり。いつもは夜にしか見ない人が、窓辺に立っていた。'],['h','「……こんにちは。今日は、お休みなので」','shy'],['h','「明るいところで会うの、初めてですね。……なんだか、変な感じです」','normal'],['me','「休みの日は寝てるんじゃないの？」'],['h','「……寝てました。でも、起きたら、顔が見たくなったので」','shy']],
+  q:'澪さんが、少しだけ目をそらした。',c:[['会いに来てくれて、うれしい',[['h','「……っ。……そういうこと、昼間に言わないでください」','love']]],['昼の澪さんも、きれいだね',[['h','「……夜より、ちゃんと見えちゃうから。あんまり見ないで」','shy']]]],
+  z:[['h','「……そろそろ帰ります。また、夜に」','smile']]},
+ yuzu:{a:[['','お昼どき。廊下から、聞き覚えのあるのんびりした声がした。'],['h','「こんにちは〜。今日はお休みなので、遊びに来ちゃいました」','laugh'],['h','「じゃーん、お弁当です。病院のごはんだけじゃ、さみしいかなって」','smile'],['me','「休みの日まで、ありがとう」'],['h','「いいんです。わたしが会いたかっただけなので……えへへ」','shy']],
+  q:'柚子さんがお弁当を広げた。',c:[['いただきます',[['h','「はい、どうぞ〜。卵焼き、甘くしてみました」','smile']]],['柚子さんも一緒に食べよう',[['h','「えっ……いいんですか？　じゃあ、半分こですね〜」','love']]]],
+  z:[['h','「また遊びに来てもいいですか？　……なんて。次はお仕事で会いましょうね〜」','laugh']]}
+};
+const hasImg=(id,key)=>new Promise(res=>{const tp=[...new Set([P(),'img'])].map(d=>`${d}/${id}/${key}.webp`);let i=0;const im=new Image();im.onload=()=>res(true);im.onerror=()=>{i++;if(i<tp.length)im.src=tp[i];else res(false)};im.src=tp[0]});
+async function visit(id){const V=VISIT[id];S.ev['visit'+id]=1;setBG('room_day');
+ if(await hasImg(id,'visit'))showCG(id,'visit','休日のお見舞い');else S.cg[id+':visit']='休日のお見舞い';
+ await run(V.a,id);
+ const v=await choose(V.q,V.c.map(([l],i)=>({l,v:i})));await run(V.c[v][1],id);await run(V.z,id);gain(id,30);hideCG();hideChar()}
+async function slot(){setBGM(S.slot>=3?'night':'day');hud();hideCG();hideChar();setBG(roomBG());
+ if(S.day>=LAST&&S.slot===0)return ending();
+ if(S.day===LAST-1&&S.slot===0)await say('','（退院まで、あと1日。）');
+ // 母の差し入れ
+ if([7,14,21].includes(S.day)&&S.slot===1&&!S.ev['mom'+S.day]){S.ev['mom'+S.day]=1;await say('','母がお見舞いに来て、着替えとお小遣いを置いていった。');S.money+=5000;hud();toast('所持金 +5,000円')}
+ // 季節イベント
+ const t=top();
+ if(md(S.day)===1224&&S.slot===3&&t&&!S.ev.xmas){S.ev.xmas=1;S.ev.xmasWho=t;showCG(t,'xmas','聖夜の病棟');await run(H[t].xmas,t);gain(t,40);showCG(t,'hug','聖夜のハグ');await run(H[t].xhug,t);gain(t,30);hideCG();hideChar()}
+ if(md(S.day)===101&&S.slot===0&&t&&!S.ev.ny){S.ev.ny=1;showCG(t,'newyear','病院のお正月');await run(H[t].newyear,t);gain(t,40);hideCG();hideChar()}
+ // 恋人の夜勤（深夜・寝ているところを覗き込まれる）
+ if(S.lover&&S.slot===4&&nightDuty(S.lover)&&!S.ev['yk'+S.day]){const l=S.lover;S.ev['yk'+S.day]=1;setBG('room_night');await say('',`今夜は${H[l].d}の${l==='kaori'?'当直':'夜勤'}の日。消灯後、いつの間にか眠ってしまった。`);showCG(l,'yakin','夜勤の夜');await run(H[l].yakin,l);hideCG();gain(l,20);showCG(l,'heart','鼓動');await run(H[l].heart,l);gain(l,15);showCG(l,'lap','膝枕');await run(H[l].lap,l);hideCG();hideChar();gain(l,15);await say('','……やさしい手のぬくもりに包まれて、いつの間にか朝まで眠っていた。')}
+ // お休みの日のお見舞い（特別な人以上・告白前）
+ if(!S.lover&&S.slot===1){const vid=IDS.find(i=>S.met[i]&&!S.ev['visit'+i]&&stage(i)>=3&&OFFDAY[i](S.day));if(vid)await visit(vid)}
+ // 初対面
+ for(const id of IDS){if(!S.met[id]&&avail(id)){S.met[id]=1;showCG(id,'meet','出会い');await run(H[id].meet,id);hideCG();hideChar();break}}
+ // 個別イベント
+ for(const id of IDS){const e=H[id].ev;if(S.met[id]&&!S.ev[id+e.key]&&stage(id)>=e.st&&(e.slot===S.slot||(id==='yuzu'&&S.slot===2))&&(avail(id)||id==='kaori')&&Math.random()<.5){
+  S.ev[id+e.key]=1;setBG(e.bg);showCG(id,e.key,e.t);await run(e.lines,id);gain(id,30);hideCG();hideChar();setBG(roomBG());break}}
+ save();menu()}
+
+async function menu(){hud();setBG(roomBG());hideChar();
+ const on=IDS.filter(i=>S.met[i]&&avail(i));const bath=on.filter(i=>stage(i)>=1);const tel=IDS.filter(i=>S.ev['tel'+i]).sort((a,b)=>S.aff[b]-S.aff[a]);const unread=tel.filter(i=>!used('msg'+i)&&!avail(i)).length;
+ const v=await choose(`入院${S.day}日目・${SLOTS[S.slot].n}　何をしよう？`,[
+  {ic:'☎',img:on.length?FI([...on].sort((a,b)=>(S.lover===b)-(S.lover===a)||S.aff[b]-S.aff[a])[0]):BI('station'),face:!!on.length,l:'ナースコール',s:on.length?on.map(i=>H[i].d).join('・'):'今は誰も来られない',v:'call',dis:!on.length,pri:true},
+  {ic:'＋',img:BI('rehab'),l:'リハビリ',s:S.slot<=2?'回復度アップ':'朝〜夕方のみ',v:'rehab',dis:S.slot>2},
+  {ic:'⇢',img:BI('garden'),l:'病院の中を歩く',s:S.rec<10?'まだ動けない':'車椅子OK',v:'walk',dis:S.rec<10},
+  {ic:'♨',img:BI(S.rec<40?'room_eve':'bath'),l:S.rec<40?'体拭き（ベッドで清拭）':'お風呂・体拭き',s:(S.slot!==2&&S.slot!==3)?'夕方・夜のみ':used('bath')?'今日は済んだ':bath.length?bath.map(i=>H[i].d).join('・'):'担当できる人がいない',v:'bath',dis:(S.slot!==2&&S.slot!==3)||used('bath')||!bath.length},
+  {ic:'✉',img:tel.length?FI(tel[0]):BI('room_day'),face:!!tel.length,l:'スマホ（メッセージ）',s:!tel.length?'友達になると連絡先を交換できる':unread?`新着 ${unread}件`:'時間は進まない',v:'phone',dis:!tel.length},
+  {ic:'☾',img:BI('room_night'),l:S.slot===4?'眠る':'ベッドで休む',s:'少し回復',v:'rest'}]);
+ if(v==='call'){const id=on.length===1?on[0]:await choose('誰を呼ぶ？',[...on.map(i=>({img:FI(i),face:true,l:H[i].name,s:STAGES[stage(i)],v:i})),{l:'やめておく',v:null}]);if(!id)return menu();return talk(id)}
+ if(v==='rehab'){setBG('rehab');const g=10+Math.floor(Math.random()*5);S.rec+=g;await say('',`リハビリ室で歩行訓練をした。足が少し軽くなった気がする。（回復 +${g}）`);
+  const w=IDS.find(i=>S.met[i]&&avail(i)&&Math.random()<.4);if(w){showChar(w,'smile');await say(H[w].d,rnd(['「がんばってますね！」','「その調子。無理はしないで」','「えらいえらい」']));gain(w,10)}return advance()}
+ if(v==='rest'){S.rec+=3;await say('',S.slot===4?'目を閉じると、すぐに眠りに落ちた。':'窓の外を眺めながら、ぼんやりと過ごした。');return advance()}
+ if(v==='phone'){await phone();return menu()}
+ if(v==='walk')return walk()
+ if(v==='bath'){const kind=await choose(`回復度 ${Math.min(100,S.rec)}%　どうする？`,[{ic:'～',img:BI('room_eve'),l:'体拭き（ベッドで清拭）',s:'いつでも',v:'wipe'},{ic:'♨',img:BI('bath'),l:'入浴介助（お風呂）',s:S.rec<40?'回復40%から':'足をビニールで保護して入浴',v:'bath',dis:S.rec<40},{l:'やめておく',v:null}]);if(!kind)return menu();
+  const id=bath.length===1?bath[0]:await choose('誰にお願いする？',[...bath.map(i=>({img:FI(i),face:true,l:H[i].name,s:STAGES[stage(i)],v:i})),{l:'やめておく',v:null}]);if(!id)return menu();
+  use('bath');if(kind==='bath'){setBG('bath');showCG(id,'bath','入浴介助');await run(H[id].bath,id);gain(id,25);
+   const ex=await choose('どうする？',[{ic:'☂',l:'シャワーを自分で持とうとする',v:'wet'},{ic:'○',l:'泡をたっぷり立てる',v:'foam'},{ic:'…',l:'おとなしく洗ってもらう',v:null}]);
+   if(ex){showCG(id,ex,ex==='wet'?'シャワーでびしょ濡れ':'泡だらけ');await run(H[id][ex],id);gain(id,10)}}else{setBG(roomBG());showCG(id,'wipe','体拭き');await run(H[id].wipe,id);gain(id,20)}
+  hideCG();hideChar();S.rec+=3;return advance()}}
+
+async function walk(){const L=[['談話室','lounge',10],['売店','shop',20],['中庭','garden',30],['屋上',S.slot<=1?'rooftop_day':S.slot===2?'rooftop_eve':'rooftop_night',50]];
+ const v=await choose('どこへ行く？',[...L.map(([n,bk,r])=>({img:BI(bk),l:n,s:S.rec<r?`回復${r}%から`:(n==='中庭'&&S.slot>2)?'夜は閉まっている':'',v:n,dis:S.rec<r||(n==='中庭'&&S.slot>2)||(n==='売店'&&S.slot===4)})),{l:'やめておく',v:null}]);
+ if(!v)return menu();const l=L.find(x=>x[0]===v);setBG(v==='談話室'&&S.slot>=3?'lounge_night':l[1]);S.rec+=4;
+ if(v==='売店'){await shop();return advance()}
+ const w=IDS.find(i=>S.met[i]&&avail(i)&&H[i].dates.some(d=>d.loc===v)&&Math.random()<.6);
+ if(w){showChar(w,'surprise');await say(H[w].d,`「あれ、${S.name}${w==='mio'?'さん':'くん'}？　こんなところで会うなんて」`);showChar(w,'smile');await say(H[w].d,'「……ちょっとだけ、うれしいかも」');gain(w,15)}
+ else await say('',{談話室:'談話室のテレビで、年末の特番が流れていた。',中庭:'冬の中庭。冷たい空気が気持ちいい。',屋上:'屋上から街を見下ろす。早く外を歩きたい。'}[v]);
+ return advance()}
+
+async function shop(){while(true){const v=await choose(`売店（所持金 ${S.money.toLocaleString()}円）`,[...SHOP.map(([n,p])=>({l:n,s:`${p}円・所持${S.inv?.[n]||0}`,v:n,dis:S.money<p})),{l:'店を出る',v:null}]);
+ if(!v)return;const p=SHOP.find(x=>x[0]===v)[1];S.money-=p;S.inv=S.inv||{};S.inv[v]=(S.inv[v]||0)+1;hud();toast(`${v}を買った`)}}
+
+const sleep=ms=>new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion:reduce)').matches?0:ms));
+function phLog(){return $('#phLog')}
+function bub(who,t){const d=document.createElement('div');d.className='bb '+who;d.textContent=fmt(t);phLog().appendChild(d);phLog().scrollTop=1e6;
+ if(who!=='sys'&&S._chat){(S.mlog[S._chat]=S.mlog[S._chat]||[]).push([who,fmt(t)]);if(S.mlog[S._chat].length>40)S.mlog[S._chat].shift()}}
+function phChoose(opts){return new Promise(res=>{const c=$('#phCh');c.innerHTML=opts.map((o,i)=>`<button data-i="${i}">${o.l}</button>`).join('');
+ c.querySelectorAll('button').forEach(b=>b.onclick=()=>{c.innerHTML='';res(opts[+b.dataset.i].v)})})}
+let SMP=null;(async()=>{try{if(window.claude&&window.claude.use)SMP=await window.claude.use('sample')}catch(e){SMP=null}})();
+const VOICE={kaori:'年上の外科医で主人公の主治医。落ち着いた大人の口調（「〜わよ」「〜ね」「〜なさい」）。面倒見がいいが照れるとツンとする。主人公を「{p}くん」と呼ぶ（恋人なら「{p}」）。',
+ makoto:'主人公の幼馴染で看護師。明るいタメ口（「〜だよ」「〜じゃん」「えへへ」）。ときどき絵文字を1つ使う。主人公を「{p}くん」と呼ぶ。',
+ mio:'夜勤専従の看護師。クールで口数が少なく、短い敬語（「……〜です」「……そうですか」）。照れると言葉に詰まる。主人公を「{p}さん」と呼ぶ（恋人なら「{p}」）。',
+ yuzu:'小児科の新人看護師。おっとりした明るい敬語（「〜ですよ〜」「えへへ」）。子どもと甘いものが好き。主人公を「{p}くん」と呼ぶ。'};
+const FALL={kaori:['そう。……ちゃんと読んでるわよ','ふふ、あなたらしいわね'],makoto:['えへへ、そっか！','なにそれ〜（笑）'],mio:['……そうですか','……覚えておきます'],yuzu:['えへへ、うれしいです〜','そうなんですね〜！']};
+function phInput(){return new Promise(res=>{const c=$('#phCh');c.innerHTML='<div class="ph-in"><textarea id="phTx" maxlength="120" rows="1" placeholder="メッセージを入力"></textarea><button id="phSend">送信</button></div><button id="phCancel">やめる</button>';
+ const tx=$('#phTx');tx.focus();const go=()=>{const v=tx.value.trim();if(!v)return;c.innerHTML='';res(v)};$('#phSend').onclick=go;tx.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();go()}};$('#phCancel').onclick=()=>{c.innerHTML='';res(null)}})}
+
+const PHOTO={
+ kaori:{ask:['……顔が見たい？　しょうがないわね','今は家だから、すっぴんだけど……文句言わないでよ'],after:['……はい、おしまい。早く寝なさい','誰にも見せちゃダメよ'],no:['顔なら回診のときに見てるでしょ','……そういうのは、もう少し仲良くなってからね'],again:['今日はもうおしまい。……また明日ね']},
+ makoto:{ask:['えっ、顔？　しょうがないなぁ〜','部屋着だけど……ちょっと待ってて！'],after:['じゃーん！　どう？　かわいいでしょ（笑）','……いま、ちょっと照れてるのはナイショ'],no:['え〜、明日病院で会えるじゃん（笑）','……もうちょっと仲良くなったら考えてあげる！'],again:['さっき送ったでしょ〜！　また明日ね']},
+ mio:{ask:['……顔、ですか','……部屋着なので、少しだけ、ですよ'],after:['……送りました','……あまり、じっと見ないでください'],no:['……勤務中に、いつも見ているでしょう','……それは、まだ、早いです'],again:['……今日はもう、送りました']},
+ yuzu:{ask:['えっ、わたしの顔ですか〜？','部屋着なんですけど……えへへ、ちょっと待ってくださいね'],after:['……どうですか？　変じゃないですか？','わぁ、送っちゃいました……恥ずかしいです〜'],no:['えへへ、病院でいつでも会えますよ〜','……もうちょっとだけ、仲良くなってからにしましょう？'],again:['今日はもう送りましたよ〜。また明日です']}};
+const WANT_FACE=/顔|写真|自撮|しゃしん|会いたい|あいたい|見たい|みたい|姿/;
+function photoBub(id,key='selfie',log=true){const d=document.createElement('div');d.className='bb her photo';const im=document.createElement('img');im.alt='写真';
+ const tp=[...new Set([P(),'img'])].flatMap(dd=>[`${dd}/${id}/${key}.webp`,`${dd}/${id}/${key}.jpg`]);let ti=0;im.onerror=()=>{ti++;if(ti<tp.length)im.src=tp[ti];else{im.onerror=null;im.src=svgChar(id,'smile')}};im.src=tp[0];
+ d.appendChild(im);d.onclick=()=>{const v=$('#viewer');v.querySelector('img').src=im.src;v.classList.add('on')};phLog().appendChild(d);phLog().scrollTop=1e6;
+ if(log&&S._chat){(S.mlog[S._chat]=S.mlog[S._chat]||[]).push(['her','📷 写真'+(key==='selfie'?'':':'+key)])}}
+const BATHPH={
+ makoto:{in:['いまお風呂入ってる〜♡'],pic:1,cap:[],tease:['……は？　なに想像してんの〜（笑）','もう、しょうがないなぁ。上がったら送ってあげる'],kind:['うん、ありがと！　上がったら送るね'],after:['お待たせ〜！　湯上がりほかほか','……すっぴんなの、特別だからね'],cool:['ありがと〜！　ちゃんと拭いて着替えたよ！','ほら、証拠写真'],night:['おやすみ、{p}くん。夢で会おうね♡']},
+ yuzu:{in:['あっ、いまお風呂なんです〜'],pic:1,cap:[],tease:['え、えっ……！？　もう少しって、なにをですか〜！','……もう。上がったら送りますから、待っててくださいね'],kind:['えへへ、ぽかぽかしてきます〜'],after:['……お待たせしました。湯上がりです〜','髪、まだ乾いてなくて……あんまり見ないでくださいね'],cool:['はい〜、もう拭いて着替えましたよ','……えへへ、見てください'],night:['おやすみなさい、{p}くん。また明日です〜']},
+ mio:{in:['……今、入浴中です'],pic:1,cap:[],tease:['……そういうことを言う人には、送りません','……冗談です。上がったら、少しだけ'],kind:['……ありがとうございます。温まります'],after:['……お待たせしました','……髪、まだ濡れているので。じっと見ないでください'],cool:['……もう、着替えました','……証拠です'],night:['……おやすみなさい。……{p}']},
+ kaori:{in:['今お風呂なのよ'],pic:1,cap:[],tease:['……もう少し？　ずいぶん欲張りな患者さんね','そういうのは退院してから。……上がったら顔くらいは送ってあげる'],kind:['ええ、ありがとう。あなたも早く寝なさい'],after:['お待たせ。湯上がりの先生よ','……すっぴん眼鏡なんて、あなたにしか見せないんだから'],cool:['心配性ね。ちゃんと着替えたわよ','……ほら'],night:['おやすみ、{p}。いい夢を']}};
+async function bathPhoto(id){const B=BATHPH[id];S.ev['ph'+id+'_'+S.day]=1;
+ for(const m of B.in){await sleep(800);bub('her',m)}if(B.pic){await sleep(1200);photoBub(id,'bathing')}for(const m of B.cap){await sleep(900);bub('her',m)}
+ const v=await phChoose([{l:'もう少し見たいな',v:'tease'},{l:'ゆっくり温まってね',v:'kind'}]);bub('me',v==='tease'?'もう少し見たいな':'ゆっくり温まってね');
+ for(const m of B[v]){await sleep(900);bub('her',m)}gain(id,v==='kind'?6:2);
+ await sleep(1400);bub('sys','（しばらくして）');await sleep(1200);photoBub(id,'towel');
+ if(!S.cg[id+':towel']){S.cg[id+':towel']='湯上がりの写真';toast('アルバムに追加')}
+ for(const m of B.after){await sleep(900);bub('her',m)}gain(id,8);
+ await phChoose([{l:'湯冷めしないでね',v:1}]);bub('me','湯冷めしないでね');
+ for(const m of B.cool){await sleep(900);bub('her',m)}await sleep(1200);photoBub(id,'loungewear');
+ if(!S.cg[id+':loungewear']){S.cg[id+':loungewear']='おやすみの写真';toast('アルバムに追加')}
+ for(const m of B.night){await sleep(900);bub('her',m)}gain(id,5);save()}
+async function sendPhoto(id){const P0=PHOTO[id];
+ if(S.ev['ph'+id+'_'+S.day]){for(const m of P0.again){await sleep(700);bub('her',m)}return}
+ if(S.lover===id&&S.cg[id+':lap']){await bathPhoto(id);return}
+ if(stage(id)<2){for(const m of P0.no){await sleep(800);bub('her',m)}gain(id,1);save();return}
+ S.ev['ph'+id+'_'+S.day]=1;for(const m of P0.ask){await sleep(800);bub('her',m)}
+ await sleep(1200);photoBub(id);
+ if(!S.cg[id+':selfie']){S.cg[id+':selfie']='部屋着の写真';toast('アルバムに追加')}
+ for(const m of P0.after){await sleep(900);bub('her',m)}gain(id,8);save()}
+async function freeTalk(id,weight){const text=await phInput();if(text===null)return false;bub('me',text);
+ if(WANT_FACE.test(text)){await sendPhoto(id);return true}
+ const ty=document.createElement('div');ty.className='bb her typing';ty.textContent='・・・';phLog().appendChild(ty);phLog().scrollTop=1e6;
+ const h=H[id],log=(S.mlog[id]||[]).slice(-12).map(([w,t])=>(w==='me'?S.name:h.d)+'：'+t).join('\n');
+ const prompt=`あなたは恋愛シミュレーションゲームのヒロイン「${h.name}」（${h.age}歳・${h.job}）として、入院中の主人公「${S.name}」からのスマホのメッセージに返信します。
+人物：${fmt(VOICE[id])}${h.prof}
+ふたりの関係：${STAGES[stage(id)]}（親密度${S.aff[id]}/1000）。今は入院${S.day}日目の${SLOTS[S.slot].n}、主人公は足を骨折して入院中（回復度${Math.min(100,S.rec)}%）。
+ルール：メッセージアプリらしい短い文を1〜3個。キャラクターの口調を守る。関係の段階に合った距離感にする（まだ親しくないなら少しよそよそしく）。性的な話題や失礼な内容には、キャラクターらしく照れたりたしなめたりしてかわす。ゲームやAIであることには触れない。
+これまでのやり取り：
+${log||'（なし）'}
+主人公の新しいメッセージ：${text}
+次のJSONだけを返してください：{"replies":["返信1","返信2"],"score":数値}
+scoreは主人公のメッセージに対するヒロインの気持ちの動き（-5〜15。思いやりや彼女に合った話題なら高く、失礼なら低く）。`;
+ let r=null;if(SMP){try{r=await SMP.json(prompt,{modelTier:'quick',cache:false})}catch(e){r=null}}
+ ty.remove();
+ let reps=r&&Array.isArray(r.replies)?r.replies.filter(x=>typeof x==='string'&&x.trim()).slice(0,3):null;
+ if(!reps||!reps.length){reps=[rnd(FALL[id])];r={score:4}}
+ for(const m of reps){await sleep(700);bub('her',String(m).slice(0,140))}
+ const sc=Math.max(-5,Math.min(15,Math.round(Number(r.score)||0)));gain(id,Math.round(sc*weight));save();return true}
+async function phone(){S.mlog=S.mlog||{};const ph=$('#phone');ph.classList.add('on');
+ return new Promise(done=>{const list=()=>{S._chat=null;$('#phName').textContent='メッセージ';$('#phFace').style.backgroundImage='none';$('#phCh').innerHTML='';
+   const tel=IDS.filter(i=>S.ev['tel'+i]);phLog().innerHTML=tel.length?'':'<div class="bb sys">まだ連絡先を知っている人がいません</div>';
+   tel.forEach(i=>{const b=document.createElement('button');b.className='ph-item';const last=(S.mlog[i]||[]).slice(-1)[0];const nw=!used('msg'+i)&&!avail(i);
+    b.innerHTML=`<span class="ph-face" style="background-image:url('${FI(i)}')"></span><span><b>${H[i].name}</b><br><small style="color:#8a7a80">${last?last[1].slice(0,18).replace(/[<>&]/g,''):'（まだやり取りがありません）'}</small></span>${nw?'<span class="dot">新着</span>':''}`;
+    b.onclick=()=>chat(i);phLog().appendChild(b)})};
+  const close=()=>{ph.classList.remove('on');S._chat=null;save();done()};
+  $('#phBack').onclick=()=>{if(S._chat)list();else close()};
+  const chat=async id=>{S._chat=id;$('#phName').textContent=H[id].name;$('#phFace').style.backgroundImage=`url('${FI(id)}')`;phLog().innerHTML='';
+   (S.mlog[id]||[]).forEach(([w,t])=>{if(t.startsWith('📷 写真')){photoBub(id,({bathpic:'bathing',yuagari:'towel',oyasumi:'loungewear'})[t.split(':')[1]]||t.split(':')[1]||'selfie',false);return}const d=document.createElement('div');d.className='bb '+w;d.textContent=t;phLog().appendChild(d)});phLog().scrollTop=1e6;
+   if(used('msg'+id)){bub('sys','今日のやり取りはここまで');return}
+   use('msg'+id);
+   if(avail(id)){await sleep(500);bub('her',id==='mio'?'……今、勤務中です。あとで。':id==='kaori'?'回診中。あとでね':'ごめん、今勤務中！　あとでね');return}
+   const st=stage(id);const pool=MSG[id].filter(m=>m.st<=st);if(!pool.length){await sleep(500);bub('her',id==='mio'?'……おやすみなさい':'今日もお大事にね');return}
+   S.seen=S.seen||{};const th=pool.find(m=>!S.seen[m.k])||rnd(pool);const first=!S.seen[th.k];S.seen[th.k]=1;
+   for(const m of th.m){await sleep(700);bub('her',m)}
+   const opts=th.c.map((c,i)=>({l:c[0],v:i}));opts.push({l:'✏ 自分で書いて送る',v:'free'});
+   let ci=await phChoose(opts);
+   if(ci==='free'){const ok=await freeTalk(id,first?1:.4);if(!ok)ci=await phChoose(th.c.map((c,i)=>({l:c[0],v:i})))}
+   if(ci!=='free'){const c=th.c[ci];bub('me',c[0]);for(const m of c[2]){await sleep(800);bub('her',m)}gain(id,first?c[1]:Math.max(1,Math.round(c[1]/3)));save()}
+   for(let k=0;k<2;k++){const more=await phChoose([{l:'✏ 続けて書く',v:1},{l:'📷 顔が見たいな',v:2},{l:'今日はここまで',v:0}]);if(!more)break;if(more===2){bub('me','顔が見たいな');await sendPhoto(id);continue}if(!await freeTalk(id,.5))break}
+   bub('sys','今日のやり取りはここまで')};
+  list()})}
+async function runConv(id,node,first){if(node.a&&node.a.length)await run(node.a,id);if(!node.c)return;
+ const ch=await choose('どう答える？',node.c.map((c,i)=>({ic:'▶',l:c[0].replace(/^「|」$/g,''),v:i})));const c=node.c[ch];
+ await say(S.name,c[0]);await run(c[2],id);gain(id,first?c[1]:Math.max(1,Math.round(c[1]/3)));if(c[3])await runConv(id,c[3],first)}
+/* 別のヒロインとの遭遇 */
+const ENC={
+ kaori:{enter:['「あら、先客？　回診のついでに寄っただけよ」','surprise'],pick:['「……ふふ、わかってるじゃない」','smile'],left:['「……そう。じゃあ私は戻るわ。ごゆっくり」','angry'],both:['「どういたしまして。……調子いいんだから」','smile'],hurt:['「……何でもない、ね。そう」','sad']},
+ makoto:{enter:['「{p}くーん！　……あれ、お邪魔だった？」','surprise'],pick:['「えへへ、だよね！」','laugh'],left:['「……ふーん。べつにいいけど」','angry'],both:['「なにそれ〜、ずるい答え！」','laugh'],hurt:['「……何でもない、か。そっか」','sad']},
+ mio:{enter:['「……失礼します。……取り込み中でしたか」','surprise'],pick:['「……そうですか。……うれしいです」','shy'],left:['「……そうですか」','sad'],both:['「……どういたしまして」','smile'],hurt:['「……わかりました」','sad']},
+ yuzu:{enter:['「こんにちは〜！　……あっ、お話し中でした？」','surprise'],pick:['「わぁ、うれしいです〜」','laugh'],left:['「……ちょっとだけ、寂しいです」','sad'],both:['「えへへ、どういたしまして〜」','laugh'],hurt:['「……そう、ですよね」','sad']}};
+const CALL={kaori:'香先生',makoto:'真琴',mio:'澪さん',yuzu:'柚子さん'};
+async function encounter(a,b){const A=H[a],B=H[b],ea=ENC[a],eb=ENC[b];
+ await say('','その時、病室のドアが開いた。');showChar(b,eb.enter[1]);await say(B.d,eb.enter[0]);
+ await say('',`${A.d}と${B.d}の視線が、こちらに集まる。……どうしよう。`);
+ const v=await choose('どうする？',[{img:FI(a),face:true,l:`「${CALL[a]}と話しているところなんだ」`,s:`${A.d}を優先`,v:'a'},{img:FI(b),face:true,l:`「${CALL[b]}、どうしたの？」`,s:`${B.d}に話しかける`,v:'b'},{ic:'♡',l:'「ふたりとも、いつもありがとう」',s:'ふたりに感謝',v:'both'},{ic:'…',l:`「${CALL[a]}とは、別に何でもないよ」`,s:'ごまかす',v:'deny'}]);
+ if(v==='a'){showChar(b,eb.left[1]);await say(B.d,eb.left[0]);gain(b,-10);showChar(a,ea.pick[1]);await say(A.d,ea.pick[0]);gain(a,S.lover===a?20:15)}
+ if(v==='b'){showChar(a,ea.left[1]);await say(A.d,ea.left[0]);gain(a,S.lover===a?-25:-10);showChar(b,eb.pick[1]);await say(B.d,eb.pick[0]);gain(b,S.lover===b?20:15)}
+ if(v==='both'){showChar(a,ea.both[1]);await say(A.d,ea.both[0]);showChar(b,eb.both[1]);await say(B.d,eb.both[0]);gain(a,5);gain(b,5)}
+ if(v==='deny'){showChar(a,ea.hurt[1]);await say(A.d,ea.hurt[0]);gain(a,S.lover===a?-30:stage(a)>=3?-20:-5);showChar(b,eb.pick[1]);await say(B.d,eb.pick[0]);gain(b,5)}
+ await say('',`${B.d}は仕事に戻っていった。`);showChar(a,'normal')}
+async function talk(id){const h=H[id];setBG(roomBG());const st=stage(id);const g=rnd(h.greet[st]);showChar(id,g[1]);await say(h.d,g[0]);
+ if(!used('greet'+id)){use('greet'+id);gain(id,5)}
+ let n=0;while(n<3){const s=stage(id),inv=S.inv||{},has=Object.keys(inv).some(k=>inv[k]>0);
+  const ds=h.dates.filter(d=>d.slots.includes(S.slot)&&S.rec>=d.rec);
+  const v=await choose(`${h.d}（${STAGES[s]}）　あと${3-n}回`,[
+   {ic:'…',img:FI(id),face:true,l:'話す',v:'talk'},{ic:'♪',img:BI('shop'),l:'プレゼントする',s:has?'':'売店で買える',v:'gift',dis:!has},
+   {ic:'✦',img:BI('rooftop_eve'),l:'院内デートに誘う',s:s<1?'友達から':used('date'+id)?'今日は済み':ds.length?ds.map(d=>d.loc).join('・'):'今は行ける場所がない',v:'date',dis:s<1||used('date'+id)||!ds.length},
+   {ic:'×',img:BI('room_day'),l:'またね',v:'end'}]);
+  if(v==='end')break;n++;
+  if(v==='talk'){const s0=stage(id);S.seen=S.seen||{};const pool=CONV[id].filter(c=>c.st<=s0).sort((a,b)=>(!!S.seen[a.k])-(!!S.seen[b.k])||b.st-a.st).slice(0,3);
+   const pick=await choose('何を話す？',[...pool.map(c=>({ic:S.seen[c.k]?'…':'★',l:c.t,s:S.seen[c.k]?'もう一度':'新しい話',v:c})),{ic:'…',l:'いつもの雑談',v:'chat'}]);
+   if(pick==='chat'){const ks=Object.keys(TOPICS).sort(()=>Math.random()-.5).slice(0,3);const k=await choose('何を話す？',ks.map(x=>({l:x,v:x})));
+    await say(S.name,TOPICS[k]);let r=h.likes.includes(k)?'good':h.hates.includes(k)?'bad':'norm';if(id==='kaori'&&k==='恋愛の話'&&s>=3)r='good';
+    const L=rnd(h[r]);showChar(id,L[1]);await say(h.d,L[0]);const fresh=!used('t'+id+k);use('t'+id+k);gain(id,r==='good'?(fresh?25:8):r==='bad'?-10:(fresh?10:3))}
+   else{const first=!S.seen[pick.k];S.seen[pick.k]=1;await runConv(id,pick,first)}}
+  if(v==='gift'){const its=Object.keys(inv).filter(k=>inv[k]>0);const it=await choose('何をあげる？',[...its.map(k=>({l:k,s:`×${inv[k]}`,v:k})),{l:'やめる',v:null}]);if(!it){n--;continue}
+   inv[it]--;const good=h.gifts.includes(it);const L=good?h.gGood:h.gNorm;showChar(id,L[1]);await say(h.d,L[0]);gain(id,good?45:it==='花束'?30:15)}
+  if(v==='touch'){const xp=S.day>19||S.ev.xmas||S.free;const t=await choose('どうする？',[...TOUCH.map(([k,l,req])=>({l,s:(k==='hug'&&!xp)?'クリスマスの後から':(s>=req||S.free)?'':`${STAGES[req]}から`,v:k,dis:k==='hug'&&!xp})),{l:'やめる',v:null}]);if(!t){n--;continue}
+   const T=TOUCH.find(x=>x[0]===t);if(s>=T[2]||S.free){if(T[3]){showCG(id,T[3],t==='hug'?'聖夜のハグ':T[1].replace('する',''))}const L=h.touch[t];showChar(id,L[1]);await say(h.d,L[0]);hideCG();if(!used('tc'+id+t)){use('tc'+id+t);gain(id,12)}}
+   else{showChar(id,h.ng[1]);await say(h.d,h.ng[0]);gain(id,-8)}}
+  if(v==='date'){const d=ds.length===1?ds[0]:await choose('どこへ行く？',ds.map(x=>({l:x.loc,s:x.t,v:x})));use('date'+id);hideChar();setBG(d.bg);showCG(id,d.cg,d.t);await run(d.lines,id);hideCG();gain(id,40);break}
+ }
+ if(!used('enc')&&Math.random()<.15){const oth=IDS.filter(i=>i!==id&&S.met[i]&&stage(i)>=1);if(oth.length){use('enc');await encounter(id,rnd(oth))}}
+ if(stage(id)>=0){const b=h.bye;showChar(id,b[1]);await say(h.d,b[0])}
+ if(stage(id)>=1&&!S.ev['tel'+id]){S.ev['tel'+id]=1;await run([TEL[id]],id);await say('',`${h.d}と連絡先を交換した。（メニューの「スマホ」からメッセージを送れる）`)}
+ for(const [k,req,t,nar] of MS){if(stage(id)>=req&&!S.ev[id+'ms'+k]){S.ev[id+'ms'+k]=1;hideChar();showCG(id,k,t);await say('',fmt(nar[1]));const L=h.touch[k];showChar(id,L[1]);await say(h.d,L[0]);hideCG();gain(id,10);break}}
+ if(S.lover===id&&S.day>S.loverDay&&!S.ev[id+'mskiss']){S.ev[id+'mskiss']=1;hideChar();showCG(id,'kiss','キス');await say('','ふたりきりの病室。目が合って、自然と顔が近づいた。');await say(h.d,h.touch.kiss[0]);hideCG();gain(id,15)}
+ if(S.lover===id&&S.ev.xmas&&S.ev.xmasWho!==id&&!S.ev[id+'mshug']){S.ev[id+'mshug']=1;hideChar();showCG(id,'hug','ハグ');await say('','「……少しだけ、こうさせて」　そう言って、彼女は胸に飛び込んできた。');await say(h.d,h.touch.hug[0]);hideCG();gain(id,15)}
+ if(S.aff[id]>=700&&!S.lover){S.lover=id;S.loverDay=S.day;hideChar();setBG(S.slot>=3?'rooftop_night':'rooftop_eve');showCG(id,'confess','告白');await run(h.confess,id);hideCG();await say('','――その日、ふたりは恋人になった。');gain(id,10)}
+ else if(S.aff[id]>=700&&S.lover&&S.lover!==id&&!S.ev['sorry'+id]){S.ev['sorry'+id]=1;showChar(id,'sad');await say(h.d,'「……あなたには、大切な人がいるんですよね。応援してます」')}
+ hideChar();return advance()}
+
+/* ========== エピローグ（退院の夜・彼女の家） ========== */
+const EPI_T={ep_cook:'キッチンに立つ彼女',ep_dinner:'彼女の手料理',ep_shampoo1:'髪を洗ってもらう',ep_shampoo2:'背中を流してもらう',ep_massage:'マッサージ',ep_massage2:'お返しのマッサージ',ep_water:'真夜中のお水',ep_massage_c:'マッサージ（ナース服）',ep_massage2_c:'お返しのマッサージ（ナース服）',ep_water_c:'真夜中のお水（ナース服）',ep_massage_c2:'マッサージ（{cos}）',ep_massage2_c2:'お返しのマッサージ（{cos}）',ep_water_c2:'真夜中のお水（{cos}）',ep_sleep:'おやすみ'};
+const EPI={
+ makoto:{cook:[['','その日の夕方。真琴に手を引かれて、彼女の部屋へ。'],['','キッチンからは、じゅうじゅうといい音が聞こえてくる。'],['h','「座ってていいよ〜！　今日は{p}くん、なんにもしちゃダメだからね」'],['h','「焼き加減は……よしっ、完璧！」']],
+  dinner:[['h','「じゃーん！　退院祝いのハンバーグだよ！」'],['h','「病院食ばっかりだったでしょ？　今日は好きなだけ食べてね」'],['me','「……うまい。昔より上手くなってる」'],['h','「でしょ〜？　{p}くんのために、こっそり練習してたんだから」']],
+  shampoo:[['','ギプスはまだ濡らせない。お風呂は、髪だけ真琴に洗ってもらうことになった。'],['h','「はい、頭下げて〜。……かゆいところはございませんか〜？」'],['me','「美容師さんか」'],['h','「ふふっ。今日は彼女バージョン、特別サービス！」']],
+  back:[['h','「はい、次は背中ね。ギプスの足はこっちに伸ばしといて」'],['h','「ごしごし〜っと。……背中、昔より大きくなったね」'],['me','「いつと比べてるんだよ」'],['h','「小学生のとき、一緒にプール行ったでしょ？　……なんか、ちょっとドキドキする」']],
+  massage:[['h','「次はマッサージ！　松葉杖で肩、ガチガチだよ？」'],['h','「ほら、力抜いて。……うわ、ほんとに硬い。がんばったんだね」'],['','真琴の手のひらが、じんわりと温かい。']],
+  massage2:[['me','「交代。今度は俺がやる」'],['h','「えっ、いいの？　じゃあ……お願いしちゃおっかな」']],
+  r1:[['h','「……もう。急にそういうこと言うの、ずるい」']],r2:[['h','「あっ、そこそこ……！　毎日立ちっぱなしだもん〜」']],
+  m2end:[['h','「えへへ……{p}くんの手、あったかいね」']],
+  water:[['','夜中、ふと目が覚めてキッチンへ行くと、パジャマ姿の真琴がいた。'],['h','「あれ、起きちゃった？　はい、お水。寝る前に飲むといいよ」'],['h','「……なんかさ、こういうの、一緒に住んでるみたいだね」']],
+  sleep:[['h','「ねえ、手……つないでてもいい？」'],['h','「病室だと、消灯で帰らなきゃいけなかったから」'],['h','「おやすみ、{p}くん。明日も、明後日も……ずっと隣にいるね」'],['','繋いだ手のぬくもりの中で、ゆっくりと目を閉じた。']]},
+ yuzu:{cook:[['','夕方。柚子さんの部屋には、いい匂いが満ちていた。'],['h','「あっ、もうすぐできますからね〜。……ちょっとだけ味見、します？」'],['h','「はい、あーん。……どうですか？　お味、薄くないです？」'],['me','「……おいしい」'],['h','「えへへ、よかった〜」']],
+  dinner:[['h','「お待たせしました〜。肉じゃがと、炊き込みご飯です」'],['h','「デザートには、ちゃんとケーキもありますからね？」'],['me','「……こんなに作ってくれたの？」'],['h','「えへへ、張り切っちゃいました。たくさん食べてくださいね〜」']],
+  shampoo:[['','ギプスはまだ濡らせない。髪だけ、柚子さんに洗ってもらうことになった。'],['h','「はーい、目をつぶっててくださいね〜。お湯、熱くないですか？」'],['h','「病院では看護師さんでしたけど……今日は彼女なので、もっと丁寧にしちゃいます」']],
+  back:[['h','「次はお背中、流しますね〜。ギプスは濡らさないように、こっちに置いて……」'],['h','「ふわふわの泡でやさしく〜。痛くないですか？」'],['me','「気持ちいいよ」'],['h','「えへへ、よかったです〜。……毎日でも、洗ってあげたいなぁ」']],
+  massage:[['h','「次はマッサージですよ〜。じっとしててくださいね」'],['h','「ふふ、ここ、こってますね〜。よしよし、がんばりました」'],['','柚子さんの手は、ふわふわと柔らかくて温かい。']],
+  massage2:[['me','「お返し。今度は俺の番」'],['h','「えっ、わたしもですか？　……じゃあ、お願いしますね〜」']],
+  r1:[['h','「……そんなこと言われたら、照れちゃいます〜」']],r2:[['h','「ひゃっ……！　そ、そこ、効きます〜」']],
+  m2end:[['h','「えへへ……しあわせです〜」']],
+  water:[['','夜中、喉が渇いてキッチンへ。柚子さんがコップを両手で差し出してくれた。'],['h','「眠れませんか？　はい、お水どうぞ〜」'],['h','「……実はわたしも、うれしくて目が覚めちゃって」']],
+  sleep:[['h','「手、つないで寝てもいいですか……？」'],['h','「起きたら隣にいるの、ずっと夢だったんです」'],['h','「おやすみなさい、{p}くん。……大好きですよ〜」'],['','柔らかな寝息を聞きながら、まぶたが重くなっていった。']]},
+ mio:{cook:[['','夕方。澪さんの部屋は、きちんと片付いていた。'],['','キッチンでは、澪さんがスマホのレシピとにらめっこしている。'],['h','「……見ないでください。集中してるので」'],['h','「……『にんじんは乱切り』。……乱切りって、どのくらい乱れていいんですか」']],
+  dinner:[['h','「……料理は、あまり得意じゃないので。レシピ通りに作りました」'],['h','「……どうですか」'],['me','「おいしい。すごく」'],['h','「……よかった。何回か、練習したので」']],
+  shampoo:[['','ギプスはまだ濡らせない。髪だけ、澪さんに洗ってもらうことになった。'],['h','「……動かないでください。泡が目に入ります」'],['h','「……病院では仕事でしたけど。今は、私がしたいからしてます」']],
+  back:[['h','「……背中も、流します。足は伸ばしたままで」'],['h','「……」'],['me','「澪さん、黙っちゃった」'],['h','「……集中してるだけです。……病院の時より、なんだか緊張するので」']],
+  massage:[['h','「……肩、こちらに向けてください」'],['h','「……硬い。ずっと、無理してたんですね」'],['','静かで、丁寧な手つき。澪さんらしい、と思った。']],
+  massage2:[['me','「交代しよう。澪さんも疲れてるでしょ」'],['h','「……いえ、私は……。……じゃあ、少しだけ」']],
+  r1:[['h','「……そういうの、ずるいです」']],r2:[['h','「……っ。……夜勤、続いてたので」']],
+  m2end:[['h','「……あなたの手、落ち着きます」']],
+  water:[['','夜中、目が覚めてキッチンへ。月明かりの中に、澪さんが立っていた。'],['h','「……起きたんですか。お水、どうぞ」'],['h','「……夜に起きてるのは慣れてます。でも今日は、ひとりじゃないですね」']],
+  sleep:[['h','「……手。……つないでいても、いいですか」'],['h','「夜勤の日は、いつもあなたの病室の灯りを見てました。……今日は、隣にいる」'],['h','「おやすみなさい。……{p}」'],['','月の光の中、重ねた手が静かに温かかった。']]},
+ kaori:{cook:[['','夕方。香の部屋に招かれた。'],['','エプロン姿の香が、鍋の味見をしている。'],['h','「あら、見とれてた？　白衣より似合うでしょう」'],['h','「……うん、いい塩加減。減塩だけど、ちゃんとおいしく作ってあるわよ」']],
+  dinner:[['h','「退院祝いよ。消化にいいものと、ちょっとだけごちそう」'],['h','「主治医として栄養バランスは完璧。恋人として……味も自信あるわ」'],['me','「……すごくおいしい」'],['h','「ふふ、知ってる。顔に書いてあるもの」']],
+  shampoo:[['','ギプスはまだ濡らせない。髪だけ、香に洗ってもらうことになった。'],['h','「ギプスは濡らさないこと。主治医命令よ」'],['h','「……と言いつつ、こうして洗ってあげるのは恋人の特権ね」']],
+  back:[['h','「背中も流してあげる。ギプスの足はそのまま伸ばしておいて」'],['h','「……肩甲骨まわり、ずいぶん凝ってるわね。松葉杖のせいよ」'],['me','「さすが先生、診察みたい」'],['h','「ふふ、職業病かしら。……でも、こんなに丁寧に洗うのは、あなただけよ」']],
+  massage:[['h','「次は肩。松葉杖で負担がかかってるはずよ」'],['h','「……やっぱり。ここ、張ってるわね。今日はしっかりほぐしてあげる」'],['','的確で、それでいて優しい指先だった。']],
+  massage2:[['me','「交代。香も疲れてるでしょ」'],['h','「あら、お返し？　……じゃあ、お願いしようかしら」']],
+  r1:[['h','「……急に素直なこと言わないで。照れるじゃない」']],r2:[['h','「ん……そこ。手術続きだったから……上手ね」']],
+  m2end:[['h','「……誰かに甘えるのって、悪くないわね」']],
+  water:[['','夜中、喉が渇いてキッチンへ。香がグラスに水を注いでいた。'],['h','「眠れない？　はい、お水。寝る前の水分補給は大事よ」'],['h','「……私も起きちゃった。隣に誰かいるの、久しぶりだから」']],
+  sleep:[['h','「手、貸して。……今夜は離さないから」'],['h','「眼鏡を外すとぼやけちゃうけど……あなたがここにいるのは、ちゃんとわかる」'],['h','「おやすみ、{p}。……愛してるわ」'],['','重ねた手の温もりが、何よりの薬だった。']]}
+};
+
+/* エピローグ：コスプレ分岐（好き→制服で、嫌い→いつも通り） */
+const EPC={"makoto": {"ask": [["h", "「ねえねえ、{p}くんってさ……コスプレって好き？」"]], "pre": [["h", "「やっぱり！　実はね、ふたつ用意してあるんだ。どっちがいい？」"]], "dislike": [["h", "「そっかぁ。……せっかく準備したのになぁ、なんてね。いつものあたしでいくよ！」"]], "nurse": {"intro": [["h", "「じゃーん、病院のナース服！　今日は特別に、看護師さんモードでマッサージしてあげる♪」"]], "massage": [["h", "「はーい、患者さん。肩の診察しますね〜……なんちゃって」"], ["h", "「うわ、ガチガチ。これは看護師さん特製マッサージが必要です！」"], ["", "見慣れたはずのナース服なのに、家で見るとなんだか新鮮だ。"]], "massage2": [["me", "「交代。今度は俺が看護師さんを労わる番」"], ["h", "「え〜、看護師さんがマッサージされちゃうの？　……じゃあ、お願いします♪」"]], "m2end": [["h", "「えへへ……この格好で甘えるの、なんか照れるね」"]], "water": [["", "夜中、キッチンへ行くと、ナース服のままの真琴がいた。"], ["h", "「あ、起きた？　えへへ、着替えるの忘れてた。……似合ってたでしょ？」"], ["h", "「はい、お水。夜勤の看護師さんからの差し入れです♪」"]]}, "ol": {"intro": [["h", "「じゃーん、OLスーツ！　……ナースじゃないあたし、想像したことある？」"]], "massage": [["h", "「お疲れさまです、{p}さん。肩、おもみしますね。……って、敬語むずかしっ」"], ["h", "「うわ、ガチガチ。残業続きの上司みたいだよ〜」"], ["", "きっちりしたスーツ姿の真琴。いつもと違う大人っぽさに、少しどきっとする。"]], "massage2": [["me", "「交代。今度は俺が後輩をねぎらう番」"], ["h", "「えっ、先輩がですか？　……じゃあ、お言葉に甘えちゃいます」"]], "m2end": [["h", "「えへへ……定時後のご褒美、って感じ」"]], "water": [["", "夜中、キッチンへ行くと、スーツのジャケットを脱いだだけの真琴がいた。"], ["h", "「あ、起きた？　えへへ、着替えるの忘れてた」"], ["h", "「はい、お水。お疲れさまでした、先輩♪」"]]}}, "yuzu": {"ask": [["h", "「あの……{p}くんって、コスプレ、お好きですか？」"]], "pre": [["h", "「よかった〜。実はですね、ふたつ用意してあるんです。どっちがいいですか？」"]], "dislike": [["h", "「そうですか〜。……ちょっと残念ですけど、いつものわたしで、いっぱい癒しますね」"]], "nurse": {"intro": [["h", "「じゃーん、ナース服です。お家バージョン、ですよ〜」"], ["h", "「今日は看護師さんとして、たっぷり癒してあげますね」"]], "massage": [["h", "「患者さん、お加減いかがですか〜？　……ふふ、なんだか病院に戻ったみたい」"], ["h", "「でも今日は、他の患者さんはいません。{p}くん専属ですよ〜」"], ["", "ナース服姿の柚子さんの手が、やさしく肩を包む。"]], "massage2": [["me", "「交代。今度は看護師さんが休む番」"], ["h", "「えっ、看護師さんがマッサージされるんですか〜？　……じゃあ、お願いしちゃいます」"]], "m2end": [["h", "「えへへ……専属の患者さんに、癒されちゃいました〜」"]], "water": [["", "夜中、喉が渇いてキッチンへ。ナース服のままの柚子さんがコップを差し出した。"], ["h", "「あっ……着替えるの、すっかり忘れてました〜」"], ["h", "「はい、お水どうぞ。夜の見回りです、なんて」"]]}, "maid": {"intro": [["h", "「メイド服です〜。……おかえりなさいませ、ご主人様。えへへ、一回言ってみたかったんです」"]], "massage": [["h", "「ご主人様、お肩、失礼しますね〜」"], ["h", "「ふふ、こってますね〜。メイドの柚子に、おまかせください」"], ["", "ふわふわのフリルと、やさしい手つき。"]], "massage2": [["me", "「交代。今度はご主人様の番」"], ["h", "「えっ、ご主人様にマッサージしてもらうなんて……メイド失格です〜。……でも、お願いします」"]], "m2end": [["h", "「えへへ……ご主人様、やさしすぎます〜」"]], "water": [["", "夜中、喉が渇いてキッチンへ。メイド服のままの柚子さんがコップを差し出した。"], ["h", "「あっ、ご主人様。……着替えるの、忘れてました〜」"], ["h", "「お水をどうぞ。夜のお世話も、メイドのお仕事です」"]]}}, "mio": {"ask": [["h", "「……一つ、聞いてもいいですか。……コスプレって、好きですか」"]], "pre": [["h", "「……そうですか。……実は、ふたつ、あります。……どっちがいいですか」"]], "dislike": [["h", "「……そうですか。……よかった。少し、安心しました」"]], "nurse": {"intro": [["", "数分後、戻ってきた澪さんは、見慣れたナース服姿だった。"], ["h", "「……夜勤の時の格好です。……こういうの、好きなんですよね」"]], "massage": [["h", "「……患者さん、肩をこちらに。……仕事と同じ格好なのに、全然落ち着きません」"], ["h", "「……硬い。夜勤の時から、ずっと気になってました」"], ["", "いつもの夜勤の姿。なのに、ここは病室じゃない。"]], "massage2": [["me", "「交代しよう。今度は俺が看護師さんを診る番」"], ["h", "「……看護師が、患者さんに。……あべこべですね。……少しだけ、お願いします」"]], "m2end": [["h", "「……この格好で甘えるのは、反則かもしれません」"]], "water": [["", "夜中、キッチンへ。月明かりの中に、ナース服の澪さんが立っていた。"], ["h", "「……起きたんですか。……着替え、忘れてました」"], ["h", "「夜勤の巡回です。……お水、どうぞ」"]]}, "bunny": {"intro": [["", "数分後、戻ってきた澪さんは、うさぎの耳をつけたバニーガールの衣装に、大きめのカーディガンを羽織っていた。"], ["h", "「……バニーです。……カーディガンは、脱ぎません」"]], "massage": [["h", "「……うさぎの、マッサージです。……ぴょん、とは言いません」"], ["h", "「……硬い。……しっかり、ほぐします」"], ["", "真顔のまま揺れるうさ耳。思わず頬がゆるむ。"]], "massage2": [["me", "「交代しよう。今度は俺がうさぎを労わる番」"], ["h", "「……うさぎは、さみしいと……いえ、なんでもないです。……少しだけ、お願いします」"]], "m2end": [["h", "「……ぴょん。……今のは、聞かなかったことに」"]], "water": [["", "夜中、キッチンへ。月明かりの中に、うさ耳をつけたままの澪さんが立っていた。"], ["h", "「……外すの、忘れてました」"], ["h", "「お水、どうぞ。……うさぎからです」"]]}}, "kaori": {"ask": [["h", "「ねえ、ひとつ聞いていい？　……コスプレって、好き？」"]], "pre": [["h", "「ふうん……そう。実はね、ふたつ用意してあるの。どっちがお好み？」"]], "dislike": [["h", "「あら、そうなの。……ふふ、残念。せっかく用意してたのに」"]], "nurse": {"intro": [["", "戻ってきた香は、ナース服に着替えていた。"], ["h", "「医者がナース服なんて、新鮮でしょう？　……今夜は、あなた専属の看護師さんよ」"]], "massage": [["h", "「はい、患者さん。肩の処置を始めますね。……ふふ、敬語の私も悪くないでしょ」"], ["h", "「……やっぱり張ってるわね。看護師さん、念入りにほぐします」"], ["", "いつもは白衣の香先生が、今夜はナース服。不思議な気分だ。"]], "massage2": [["me", "「交代。今度は俺が看護師さんを労わる番」"], ["h", "「あら、患者さんが看護師を？　……いいわ、お願いしようかしら」"]], "m2end": [["h", "「……この格好で甘えるなんて、病院じゃ絶対できないわね」"]], "water": [["", "夜中、喉が渇いてキッチンへ。ナース服のままの香がグラスに水を注いでいた。"], ["h", "「起きたの？　……着替えるの、忘れてたわ」"], ["h", "「夜勤の看護師さんからよ。水分補給して、しっかり寝ること」"]]}, "china": {"intro": [["", "戻ってきた香は、深紅のチャイナドレスを着ていた。"], ["h", "「……何よ、その顔。たまには、こういうのもいいでしょう？」"]], "massage": [["h", "「では、本場仕込みのマッサージを。……なんて、見よう見まねだけど」"], ["h", "「……張ってるわね。ツボはちゃんと押さえてるわよ、医者だもの」"], ["", "凛としたチャイナドレス姿。眼鏡との組み合わせが、妙に似合っている。"]], "massage2": [["me", "「交代。今度は俺の番」"], ["h", "「あら、お返し？　……じゃあ、お願いしようかしら」"]], "m2end": [["h", "「……この格好で甘えるなんて、病院の誰にも見せられないわね」"]], "water": [["", "夜中、喉が渇いてキッチンへ。チャイナドレスに上着を羽織った香がグラスに水を注いでいた。"], ["h", "「起きたの？　……着替えるの、忘れてたわ」"], ["h", "「はい、お水。寝る前の水分補給は大事よ」"]]}}};
+// 衣装：ナース服は全員共通（画像 *_c）、もう1着はヒロインごと（画像 *_c2） [データのキー, 表示名, 画像の接尾辞]
+const COSX={kaori:['china','チャイナドレス','c2'],makoto:['ol','OLスーツ','c2'],mio:['bunny','バニーガール','c2'],yuzu:['maid','メイド服','c2']};
+const epT=(id,k)=>(EPI_T[k]||'').replace('{cos}',COSX[id][1]);
+
+const COS=id=>[['nurse','ナース服','c'],COSX[id]];
+async function epilogue(l){const E=EPI[l],X=EPC[l];hideChar();setBG('black');
+ await say('','――その日の夜。');
+ const sc=async(k,lines)=>{showCG(l,'ep_'+k,EPI_T['ep_'+k]);await run(lines,l)};
+ let C=null,suf='';
+ // コスプレ版の画像（ep_massage_c / _maid / _cat など）があればそれを、なければ通常版を表示
+ const sc2=async(k,lines)=>{const ck='ep_'+k+'_'+suf;if(C&&await hasImg(l,ck))showCG(l,ck,epT(l,ck));else showCG(l,'ep_'+k,EPI_T['ep_'+k]);await run(lines,l)};
+ await sc('cook',E.cook);await sc('dinner',E.dinner);await sc('shampoo1',E.shampoo);await sc('shampoo2',E.back);
+ await run(X.ask,l);
+ if((await choose('',[{l:'好き',v:1},{l:'嫌い',v:0}]))===1){await run(X.pre,l);const k=await choose('どっちにする？',COS(l).map(([k,t])=>({l:t,v:k})));C=X[k];suf=COS(l).find(c=>c[0]===k)[2];await run(C.intro,l)}
+ else await run(X.dislike,l);
+ await sc2('massage',C?C.massage:E.massage);await sc2('massage2',C?C.massage2:E.massage2);
+ const v=await choose('',[{l:'いつもありがとう',v:1},{l:'ここ、凝ってるね',v:2}]);await run(v===1?E.r1:E.r2,l);await run(C?C.m2end:E.m2end,l);
+ await sc2('water',C?C.water:E.water);await sc('sleep',E.sleep)}
+async function ending(){setBGM('title');hideChar();$('#acts').classList.remove('on');const l=S.lover;
+ if(l){setBG('rooftop_day');showCG(l,'ending','エンディング');await run(H[l].end,l);await epilogue(l);await say('',`― ${H[l].name} エンド ―`)}
+ else{const t=top();setBG('room_day');if(t&&S.aff[t]>=250){showChar(t,'smile');await say(H[t].d,`「退院おめでとう。……ちょっと寂しいけど、元気でね」`);await say('',`あと少し勇気があれば、何かが変わっていたかもしれない。\n― ${H[t].d} 友情エンド ―`)}
+  else await say('','30日間の入院生活が終わった。白い病室に、少しだけ名残惜しさを残して。\n― ノーマルエンド ―')}
+ hideCG();hideChar();S.cleared=true;save();
+ const v=await choose('おつかれさまでした',[{l:'アルバムを見る',v:'al'},{l:'もう一度はじめから',v:'re',pri:true},{l:'タイトルへ',v:'ti'}]);
+ if(v==='al'){openPanel('album');return ending2()}if(v==='re'){const keep={cg:S.cg,img:S.img};S=NEW();Object.assign(S,keep);return prologue()}titleScreen()}
+async function ending2(){const v=await choose('',[{l:'もう一度はじめから',v:'re',pri:true},{l:'タイトルへ',v:'ti'}]);if(v==='re'){const keep={cg:S.cg,img:S.img};S=NEW();Object.assign(S,keep);return prologue()}titleScreen()}
+
+async function prologue(){$('#title').style.display='none';hud();setBG('black');
+ await say('','12月6日、夕方。駅前の横断歩道で、飛び出してきた自転車を避けた――はずだった。');setBG('room_day');
+ S.met.kaori=1;showCG('kaori','meet','出会い');await run(H.kaori.meet,'kaori');hideCG();hideChar();
+ await say('','こうして、30日間の入院生活が始まった。\n（ナースコールで先生や看護師さんを呼んで、仲良くなろう）');save();await slot()}
+
+/* ========== メニュー画面 ========== */
+$('#viewer').onclick=()=>$('#viewer').classList.remove('on');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#viewer').classList.remove('on')});
+$('#menuBtn').onclick=()=>openPanel('status');
+function openPanel(tab){const p=$('#panel');p.classList.add('on');
+ const tabs=[['status','ステータス'],['album','アルバム'],['set','設定'],['files','画像ファイル一覧']];
+ let h=`<button class="close" id="pClose">閉じる</button><div class="row2" style="margin:6px 0 12px">${tabs.map(([k,n])=>`<button class="pbtn ${k===tab?'on':''}" data-t="${k}">${n}</button>`).join('')}</div>`;
+ if(tab==='status'){h+=`<h2>${S.name}の入院カルテ</h2><p class="note">入院${S.day}日目／退院まであと${Math.max(0,LAST-S.day)}日・回復度${Math.min(100,S.rec)}%</p>`+
+  IDS.map(id=>{const x=H[id];if(!S.met[id])return `<div class="hcard"><div class="fc"></div><div><b>？？？</b><div class="note">まだ出会っていない</div></div></div>`;
+   const sched=['朝','昼','夕方','夜','深夜'].filter((_,s)=>avail(id,S.day,s)).join('・')||'お休み';
+   return `<div class="hcard"><div class="fc" style="background:#fbe9ee url('${FI(id)}') 50% 4%/300% no-repeat"></div><div style="flex:1"><b>${x.name}</b><span class="tag">${STAGES[stage(id)]}</span>
+   <div class="note" style="margin:2px 0">${x.age}歳・${x.job}<br>${x.prof}</div><div class="bar"><i style="width:${S.aff[id]/10}%"></i></div>
+   <div class="note" style="margin:0">親密度 ${S.aff[id]}　今日の勤務：${sched}<br>好きな話題：${x.likes.join('・')}</div></div></div>`}).join('')+
+   `<p class="note">親密度：友達100／気になる人250／特別な人450／700で告白イベント／スペシャル900</p>`}
+ if(tab==='album'){const all=[];IDS.forEach(id=>{const x=H[id];all.push([id,'meet','出会い'],...x.dates.map(d=>[id,d.cg,d.t]),[id,x.ev.key,x.ev.t],[id,'visit','休日のお見舞い'],[id,'wipe','体拭き'],[id,'bath','入浴介助'],[id,'wet','シャワーでびしょ濡れ'],[id,'foam','泡だらけ'],[id,'xmas','聖夜の病棟'],[id,'newyear','病院のお正月'],[id,'hand','手を握る'],[id,'lean','寄り添う'],[id,'hug','聖夜のハグ'],[id,'kiss','キス'],[id,'confess','告白'],[id,'yakin','夜勤の夜'],[id,'heart','鼓動'],[id,'lap','膝枕'],[id,'ending','エンディング'],[id,'selfie','部屋着の写真'],[id,'towel','湯上がりの写真'],[id,'loungewear','おやすみの写真'],...Object.keys(EPI_T).map(k=>[id,k,epT(id,k)]))});
+  const got=all.filter(a=>S.cg[a[0]+':'+a[1]]||S.free).length;
+  h+=`<h2>アルバム <small style="font-size:14px">${got}/${all.length}</small></h2><div class="gal">${all.map(([id,k,t])=>{const ok=S.cg[id+':'+k]||S.free;
+   return `<button ${ok?`data-cg="${id}|${k}|${t}"`:'disabled'}>${ok?`<img src="${P()}/${id}/${k}.webp" data-fb="${id}" data-k="${k}" alt=""><span>${H[id].d}：${t}</span>`:`<span>？？？</span>`}</button>`}).join('')}</div>`}
+ if(tab==='set'){const IMGSEL_SET='';/* イラスト版／実写版の切替（一時停止中）
+ const IMGSEL_SET=`<button class="pbtn ${S.img==='img'?'on':''}" data-img="img">イラスト（img/）</button><button class="pbtn ${S.img==='real'?'on':''}" data-img="real">実写風（real_img/）</button>`; */
+ h+=`<h2>設定</h2>${IMGSEL_SET}
+  <p class="note">実写風の画像がまだない場合は、イラストで表示されます。</p><button class="pbtn ${prefs.bgm?'on':''}" data-bgm="1">BGM：${prefs.bgm?'ON':'OFF'}</button><h2>確認用</h2>
+  <button class="pbtn" data-dbg="slot">次の時間帯へ進める</button><button class="pbtn" data-dbg="day">1日進める</button><button class="pbtn" data-dbg="aff">出会った全員の親密度 +100</button>
+  <button class="pbtn" data-dbg="rec">回復度を100にする</button><button class="pbtn" data-dbg="money">所持金 +10,000円</button><button class="pbtn ${S.free?'on':''}" data-dbg="free">ふれあい制限なし・アルバム全開放：${S.free?'ON':'OFF'}</button>
+  <button class="pbtn" data-dbg="title">タイトルへ戻る（自動保存済み）</button>`}
+ if(tab==='files'){const L=[`背景：${P()}/bg/`,'  '+Object.keys(BGS).filter(k=>k!=='black').map(k=>k+'.webp').join('  ')];
+  IDS.forEach(id=>{const x=H[id];L.push('',`${H[id].name}：${P()}/${id}/`,'  立ち絵：'+EXPR.map(e=>e+'.webp').join('  '),'  一枚絵：'+['meet',...x.dates.map(d=>d.cg),x.ev.key,'wipe','bath','wet','foam','xmas','newyear','hand','lean','hug','kiss','confess','visit','yakin','heart','lap','ending','selfie','bathing','towel','loungewear',...Object.keys(EPI_T)].map(k=>k+'.webp').join('  '))});
+  h+=`<h2>画像ファイル一覧</h2><p class="note">index.html と同じ場所に、この名前で置くと自動で差し替わります（実写風は real_img/ に同じ構成で）。立ち絵は透過PNGをwebp化した縦長がおすすめです。</p><div class="files">${L.join('\n')}</div>`}
+ p.innerHTML=h;
+ $('#pClose').onclick=()=>p.classList.remove('on');
+ p.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>openPanel(b.dataset.t));
+ p.querySelectorAll('[data-fb]').forEach(im=>{const id=im.dataset.fb;im.onerror=()=>{if(S.img==='real'&&im.dataset.k&&!im.dataset.tried){im.dataset.tried=1;im.src=`img/${id}/${im.dataset.k}.webp`;return}im.onerror=null;im.src=svgChar(id,'smile');im.style.objectFit='contain';im.style.background=BGS.room_eve}});
+ p.querySelectorAll('[data-cg]').forEach(b=>b.onclick=()=>{const [id,k]=b.dataset.cg.split('|');const v=$('#viewer'),im=v.querySelector('img');const tp=[...new Set([P(),'img'])].flatMap(d=>[`${d}/${id}/${k}.webp`,`${d}/${id}/${k}.jpg`]);let ti=0;im.onerror=()=>{ti++;if(ti<tp.length)im.src=tp[ti];else{im.onerror=null;im.src=svgChar(id,'smile')}};im.src=tp[0];v.classList.add('on')});
+ p.querySelectorAll('[data-bgm]').forEach(b=>b.onclick=()=>{toggleBGM();openPanel('set')});
+ p.querySelectorAll('[data-img]').forEach(b=>b.onclick=()=>{S.img=b.dataset.img;prefs.img=S.img;savePrefs();save();openPanel('set');setBG(roomBG())});
+ p.querySelectorAll('[data-dbg]').forEach(b=>b.onclick=async()=>{const k=b.dataset.dbg;
+  if(k==='aff'){IDS.forEach(i=>{if(S.met[i]){S.aff[i]=Math.min(S.lover===i?1000:720,S.aff[i]+100)}});toast('親密度 +100');openPanel('set')}
+  if(k==='rec'){S.rec=100;hud();toast('回復度100%')}if(k==='money'){S.money+=10000;hud();toast('+10,000円')}
+  if(k==='free'){S.free=!S.free;openPanel('set')}
+  if(k==='slot'||k==='day'){p.classList.remove('on');$('#acts').classList.remove('on');if(k==='day'){S.day++}else{S.slot++;if(S.slot>4){S.slot=0;S.day++}}save();slot()}
+  if(k==='title'){save();p.classList.remove('on');titleScreen()}save()})}
+
+
+/* ========== BGM（WebAudioで演奏） ========== */
+const TR={
+ title:{bpm:70,root:60,wave:'triangle',pad:1,prog:[[0,4,7,11],[9,12,16,19],[5,9,12,16],[7,11,14,17]],mel:[[16,0,14,12],[12,0,11,9],[9,0,12,14],[14,0,11,7]]},
+ day:{bpm:84,root:65,wave:'triangle',pad:0,prog:[[0,4,7,12],[7,11,14,19],[9,12,16,21],[5,9,12,17]],mel:[[12,14,16,0],[14,0,11,0],[12,0,9,0],[9,12,0,0]]},
+ night:{bpm:58,root:57,wave:'sine',pad:1,prog:[[0,3,7,12],[-4,0,3,8],[3,7,10,15],[-2,2,5,10]],mel:[[15,0,12,0],[12,0,8,0],[10,0,15,0],[14,0,10,0]]}};
+let AC=null,MG=null,curT=null,bgmTimer=null,nextT=0,stp=0;
+prefs.bgm=prefs.bgm!==false;
+const mtof=m=>440*2**((m-69)/12);
+function tone(f,t,d,type,vol){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(MG);o.start(t);o.stop(t+d+.05)}
+function pad(f,t,d,vol){const o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();o.type='sawtooth';o.frequency.value=f;fl.type='lowpass';fl.frequency.value=900;
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+d*.35);g.gain.linearRampToValueAtTime(.0001,t+d);o.connect(fl);fl.connect(g);g.connect(MG);o.start(t);o.stop(t+d+.05)}
+function bgmTick(){if(!AC||!curT)return;const tr=TR[curT],e=60/tr.bpm/2;
+ while(nextT<AC.currentTime+.25){const bar=Math.floor(stp/8)%4,i=stp%8,ch=tr.prog[bar],pat=[0,1,2,3,2,1,2,3];
+  tone(mtof(tr.root+ch[pat[i]]),nextT,e*3.2,tr.wave,curT==='night'?.07:.09);
+  if(i===0){tone(mtof(tr.root+ch[0]-12),nextT,e*7.5,'sine',.14);if(tr.pad)ch.slice(0,3).forEach(c=>pad(mtof(tr.root+c),nextT,e*8,.018))}
+  if(i%2===0){const mm=tr.mel[bar][i/2];if(mm)tone(mtof(tr.root+mm+12),nextT,e*3,'sine',curT==='night'?.06:.07)}
+  stp++;nextT+=e}}
+function ensureAudio(){if(AC)return true;try{AC=new (window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=prefs.bgm?.5:0;MG.connect(AC.destination);bgmTimer=setInterval(bgmTick,60);return true}catch(e){AC=null;return false}}
+function setBGM(name){if(curT===name)return;curT=name;stp=0;if(AC){nextT=AC.currentTime+.3;MG.gain.cancelScheduledValues(AC.currentTime);MG.gain.setValueAtTime(0,AC.currentTime);MG.gain.linearRampToValueAtTime(prefs.bgm?.5:0,AC.currentTime+1.2)}}
+function bgmLabel(){const b=$('#bgmBtn');if(b)b.textContent=prefs.bgm?'♪ BGM ON':'♪ BGM OFF'}
+function toggleBGM(){prefs.bgm=!prefs.bgm;savePrefs();ensureAudio();if(AC){try{AC.resume()}catch(e){}MG.gain.cancelScheduledValues(AC.currentTime);MG.gain.setValueAtTime(prefs.bgm?.5:0,AC.currentTime)}bgmLabel();toast(prefs.bgm?'BGM オン':'BGM オフ')}
+document.addEventListener('click',()=>{if(ensureAudio()){try{AC.resume()}catch(e){}if(!nextT)nextT=AC.currentTime+.2}},{capture:true});
+$('#bgmBtn').onclick=e=>{e.stopPropagation();ensureAudio();toggleBGM()};
+
+/* ========== タイトル ========== */
+function titleScreen(){const t=$('#title');t.style.display='flex';{const ks=(prefs.img==='real'?['real_img/bg/title.webp']:[]).concat('img/bg/title.webp');let ki=0;const k=new Image();k.onload=()=>{t.style.backgroundImage=`url('${k.src}')`;t.classList.add('kv')};k.onerror=()=>{ki++;if(ki<ks.length)k.src=ks[ki]};t.classList.remove('kv');k.src=ks[0];}setBGM('title');bgmLabel();$('#top').hidden=true;$('#box').classList.remove('on');$('#acts').classList.remove('on');hideChar();hideCG();
+ const sv=load();const b=$('#tBtns');
+ const im=prefs.img==='real'?'real':'img';
+ const IMGSEL_TITLE='';/* イラスト版／実写版の切替（一時停止中）
+ const IMGSEL_TITLE=`<div class="imgsel"><span>画像</span><button data-ti="img" class="${im==='img'?'on':''}">イラスト版</button><button data-ti="real" class="${im==='real'?'on':''}">実写版</button></div>`; */
+ b.innerHTML=`${IMGSEL_TITLE}
+ <label style="color:#fff;font-size:14px;position:relative">主人公の名前<input id="nm" maxlength="8" value="${(sv&&sv.name)||'悠真'}"></label>
+ <button class="btn pri" id="bNew"><span>はじめから</span><small>12月6日 入院</small></button>
+ ${sv?`<button class="btn" id="bCont"><span>つづきから</span><small>入院${sv.day}日目・${SLOTS[sv.slot].n}</small></button>`:''}`;
+ $('#bNew').onclick=()=>{const n=$('#nm').value.trim()||'悠真';const keep=sv?{cg:sv.cg||{}}:{};S=NEW();Object.assign(S,keep);S.name=n.replace(/[<>&"']/g,'');S.img=prefs.img||'img';prologue()};
+ if(sv)$('#bCont').onclick=()=>{S=Object.assign(NEW(),sv);for(const k in S.cg){const n=k.replace(':yuagari',':towel').replace(':oyasumi',':loungewear').replace(/:ep_shampoo$/,':ep_shampoo1');if(n!==k){S.cg[n]=S.cg[k];delete S.cg[k]}}S.img=prefs.img||'img';t.style.display='none';slot()};
+ b.querySelectorAll('[data-ti]').forEach(x=>x.onclick=e=>{e.stopPropagation();const nm=$('#nm').value;prefs.img=x.dataset.ti;S.img=prefs.img;savePrefs();titleScreen();$('#nm').value=nm});
+ t.querySelectorAll('.cast img').forEach(c=>{const id=c.dataset.id||(c.dataset.id=c.getAttribute('src').split('/')[1]);setImg(c,[...new Set([prefs.img==='real'?'real_img':'img','img'])].map(d=>`${d}/${id}/normal.webp`),`img/${id}/normal.webp`)})}
+titleScreen();
+}
+</script>
+</body>
+</html>
