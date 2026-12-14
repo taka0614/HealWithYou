@@ -589,7 +589,10 @@ const AUTO_POSE=[[/しゃが|かがん/,'crouch'],[/立ち上が|よいしょ/,'
  [/やっほ|おはよ|こんにちは|おーい|またね|じゃあね|じゃーね|行ってきます|またあとで|おやすみ/,'wave'],[/内緒|ないしょ|ナイショ|秘密/,'wink'],
  [/ふあぁ|眠い|ねむい|あくび/,'sleepy'],[/えっ|うそ|！？|!\?|びっくり/,'surprise'],[/えへへ|照れ|恥ずかし|はずかし/,'shy'],
  [/うーん|どうしよ|なんでだろ|困っ/,'think'],[/^「?(うん|そうだね|そっか|だよね|わかった|了解)/,'nod'],[/？」?$/,'tilt']];
-const PRIO_POSE=['bow','lean'];
+const PRIO_POSE=['bow','lean','think'];
+const WALK_POSE={kaori:1};/* 歩くポーズを持つヒロイン */
+/* ヒロイン専用のポーズ（表情より優先）。香は主治医なので、足や傷を診る台詞でしゃがむ */
+const HERO_POSE={kaori:[[/傷の具合|傷口|レントゲン|ギプス|点滴の跡|足の具合|足、見せ|足を見せ|患部|腫れ|むくみ|ゆっくり歩け/,'crouch']]};
 const NARR_POSE=[[/顔を寄せ|顔を近づけ|覗き込|のぞき込|身を乗り出|耳元|近づいて|おでこが|顔が近|前かがみ|かがみ込/,'lean'],[/頭を下げ|お辞儀|ぺこり|ぺこっ|会釈/,'bow'],[/しゃがみ|しゃがん/,'crouch']];
 function narrPose(t){for(const [re,m] of NARR_POSE)if(re.test(t))return m;return null}
 function autoPose(t){for(const [re,m] of AUTO_POSE)if(re.test(t))return m;return null}
@@ -661,7 +664,7 @@ let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on
 /* ========== メッセージと選択肢 ========== */
 let onBox=null;$('#box').onclick=()=>onBox&&onBox();$('#cg').onclick=()=>onBox&&onBox();
 function say(sp,text){return new Promise(res=>{const b=$('#box'),nm=b.querySelector('.nm'),tx=b.querySelector('.tx');$('#acts').classList.remove('on');b.classList.add('on');
- nm.textContent=sp;nm.classList.toggle('on',!!sp);const full=fmt(text);if(CA.id&&sp===H[CA.id].d)CA.talkUntil=performance.now()+full.length*28+200;if(CA.studio&&sp===H[CA.studio].d){const dur=full.length*28+400,ap=autoPose(full),fp=CA.nextPose;CA.nextPose=null;const m=fp||(PRIO_POSE.includes(ap)||CA.lastEx==='normal'||!CA.lastEx?ap:null);studioSend(m?{mode:m,ret:dur+900,auto:1}:{talk:dur})}else if(CA.studio&&!sp){const np=narrPose(full);if(np)CA.nextPose=np}let i=0,done=false;tx.textContent='';
+ nm.textContent=sp;nm.classList.toggle('on',!!sp);const full=fmt(text);if(CA.id&&sp===H[CA.id].d)CA.talkUntil=performance.now()+full.length*28+200;if(CA.studio&&sp===H[CA.studio].d){const dur=full.length*28+400,ap=((HERO_POSE[CA.studio]||[]).find(([re])=>re.test(full))||[])[1]||autoPose(full),fp=CA.nextPose;CA.nextPose=null;const m=fp||(ap==='crouch'&&HERO_POSE[CA.studio]||PRIO_POSE.includes(ap)||CA.lastEx==='normal'||!CA.lastEx?ap:null);studioSend(m?{mode:m,ret:dur+900,auto:1}:{talk:dur})}else if(CA.studio&&!sp){const np=narrPose(full);if(np)CA.nextPose=np}let i=0,done=false;tx.textContent='';
  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const iv=setInterval(()=>{i+=1;tx.textContent=full.slice(0,i);if(i>=full.length){clearInterval(iv);done=true}},reduce?0:28);
  onBox=()=>{if(!done){clearInterval(iv);tx.textContent=full;done=true}else{onBox=null;res()}}})}
@@ -767,7 +770,7 @@ async function walk(){const L=[['談話室','lounge',10],['売店','shop',20],['
  if(!v)return menu();useHp('walk');const l=L.find(x=>x[0]===v);setBG(v==='談話室'&&S.slot>=3?'lounge_night':l[1]);S.rec+=4;
  if(v==='売店'){await say('',narr('shop'));await shop();return advance()}
  const w=IDS.find(i=>S.met[i]&&avail(i)&&H[i].dates.some(d=>d.loc===v)&&Math.random()<.6);
- if(w){const c=(MEETP[w][v]||NAR.meet[w])[stage(w)>=3?1:0];showChar(w,c[1]);await say(H[w].d,fmt(c[0]));gain(w,15)}
+ if(w){const c=(MEETP[w][v]||NAR.meet[w])[stage(w)>=3?1:0];showChar(w,c[1]);if(CA.studio===w&&WALK_POSE[w])CA.nextPose='walk';await say(H[w].d,fmt(c[0]));gain(w,15)}
  else await say('',narrWalk(v));
  return advance()}
 
@@ -895,7 +898,7 @@ async function encounter(a,b){const A=H[a],B=H[b],ea=ENC[a],eb=ENC[b];
  if(v==='both'){showChar(a,ea.both[1]);await say(A.d,ea.both[0]);showChar(b,eb.both[1]);await say(B.d,eb.both[0]);gain(a,5);gain(b,5)}
  if(v==='deny'){showChar(a,ea.hurt[1]);await say(A.d,ea.hurt[0]);gain(a,S.lover===a?-30:stage(a)>=3?-20:-5);showChar(b,eb.pick[1]);await say(B.d,eb.pick[0]);gain(b,5)}
  await say('',`${B.d}は仕事に戻っていった。`);showChar(a,'normal')}
-async function talk(id){const h=H[id];setBG(roomBG());const st=stage(id);const g=pickGreet(id,st);showChar(id,g[1]);await say(h.d,g[0]);
+async function talk(id){const h=H[id];setBG(roomBG());const st=stage(id);const g=pickGreet(id,st);showChar(id,g[1]);if(CA.studio===id)CA.nextPose='wave';await say(h.d,g[0]);
  if(!used('greet'+id)){use('greet'+id);gain(id,5)}
  let n=0;while(n<3){const s=stage(id),inv=S.inv||{},has=Object.keys(inv).some(k=>inv[k]>0);
   const ds=h.dates.filter(d=>d.slots.includes(S.slot)&&S.rec>=d.rec&&(!d.talk||S.ev['dt'+id+d.cg])&&(!d.until||md(S.day)<=d.until));
@@ -924,12 +927,12 @@ S.seen=S.seen||{};const pool=CONV[id].filter(c=>c.st<=s0).sort((a,b)=>(!!S.seen[
    const t=await choose('どうする？',[...pick8.map(([k,l,req])=>({l,s:seen(k)?'':'NEW',v:k})),{l:'やめる',v:null}]);if(!t){n--;S.hp+=COST.talk;hud();continue}
    const T=TOUCH.find(x=>x[0]===t);if(s>=T[2]||S.free){S.ev['tcs'+id+t]=1;if(T[3]){await showCGL(id,T[3],T[1].replace('する',''),S.lover===id&&LOVER_TOUCH.includes(T[3]))}if(TL5[id][t])await run(TL5[id][t][tl5hi(id,t)?'hi':'lo'],id);else if(TL[id][t])await run(TL[id][t],id);else{const L=h.touch[t];showChar(id,L[1]);await say(h.d,L[0])}hideCG();if(!used('tc'+id+t)){use('tc'+id+t);gain(id,12)}if(T[2]>=3)await caught(id)}
    else{showChar(id,h.ng[1]);await say(h.d,h.ng[0]);gain(id,-8)}}
-  if(v==='date'){const d=ds.length===1?ds[0]:await choose('どこへ行く？',ds.map(x=>({l:x.loc,s:x.t,v:x})));use('date'+id);useHp('date');hideChar();setBG(d.bg);await showCGL(id,d.cg,d.t,S.lover===id&&LOVER_DATE.includes(d.cg));const dv=S.ev['dv'+id+d.cg]=(S.ev['dv'+id+d.cg]||0)+1;
+  if(v==='date'){const d=ds.length===1?ds[0]:await choose('どこへ行く？',ds.map(x=>({l:x.loc,s:x.t,v:x})));use('date'+id);useHp('date');if(CA.studio===id&&WALK_POSE[id]){studioSend({mode:'walk'});await sleep(1400)}hideChar();setBG(d.bg);await showCGL(id,d.cg,d.t,S.lover===id&&LOVER_DATE.includes(d.cg));const dv=S.ev['dv'+id+d.cg]=(S.ev['dv'+id+d.cg]||0)+1;
    if(dv===1)await run(d.lines,id);else{/* 2回目以降：天気・季節の一文と、恋人前/恋人の短い会話 */const se=season(),w=wx();await say('',`${d.loc}。`+(DREPN[se]||DREPN[w]||DREPN.base));const L=rnd(DREP[id][S.lover===id?1:0]);await say(h.d,fmt(L[0]))}
    hideCG();gain(id,dv===1?40:20);break}
  }
  if(!used('enc')&&Math.random()<.15){const oth=IDS.filter(i=>i!==id&&S.met[i]&&stage(i)>=1);if(oth.length){use('enc');await encounter(id,rnd(oth))}}
- if(stage(id)>=0){const b=h.bye;showChar(id,b[1]);await say(h.d,b[0])}
+ if(stage(id)>=0){const b=h.bye;showChar(id,b[1]);if(CA.studio===id)CA.nextPose='wave';await say(h.d,b[0])}
  if(stage(id)>=1&&!S.ev['tel'+id]){S.ev['tel'+id]=1;await run([TEL[id]],id);await say('',`${h.d}と連絡先を交換した。（メニューの「スマホ」からメッセージを送れる）`)}
  for(const [k,req,t,nar] of MS){if(stage(id)>=req&&!S.ev[id+'ms'+k]){S.ev[id+'ms'+k]=1;hideChar();showCG(id,k,t);await say('',fmt(nar[1]));const L=h.touch[k];showChar(id,L[1]);await say(h.d,L[0]);hideCG();gain(id,10);break}}
  if(S.lover===id&&S.day>S.loverDay&&!S.ev[id+'mskiss']){S.ev[id+'mskiss']=1;hideChar();(await hasImg(id,'first_kiss')?showCG(id,'first_kiss','初めてのキス'):showCG(id,'kiss','キス'));await say('','ふたりきりの病室。目が合って、自然と顔が近づいた。');await say(h.d,h.touch.kiss[0]);hideCG();gain(id,15)}
