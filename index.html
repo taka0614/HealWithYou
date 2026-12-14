@@ -54,6 +54,7 @@ button{font:inherit;cursor:pointer}
 .btn small{font-weight:500;color:#7a6a6e;margin-left:auto;font-size:11px;text-align:right}
 .btn:hover,.btn:focus-visible{outline:2px solid var(--rose)}
 .btn:disabled{opacity:.5;cursor:default}
+#acts .btn:disabled{display:none}
 .btn.pri{background:var(--rose);color:#fff;border-color:#f6b8c9}
 .btn.pri small{color:#ffe3ea}
 .ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#f4dde4;color:var(--rose);flex:none;font-size:14px}
@@ -133,7 +134,7 @@ button{font:inherit;cursor:pointer}
   <div id="cg"></div>
   <div id="top" hidden>
     <span class="d" id="tDate"></span><span class="pill" id="tSlot"></span>
-    <span class="sp"></span><span class="pill" id="tRec"></span><span class="pill" id="tMoney"></span>
+    <span class="sp"></span><span class="pill" id="tRec"></span><span class="pill" id="tHp"></span><span class="pill" id="tMoney"></span>
     <button id="menuBtn">メニュー</button>
   </div>
   <div id="toast"></div>
@@ -453,7 +454,7 @@ const BGS={room_day:'linear-gradient(180deg,#cfe7ef 0 34%,#f6f1ea 34% 70%,#e7ddd
  shop:'linear-gradient(#fdf3e2 0 58%,#e8c99a 58%)',station:'linear-gradient(#e9f0ee 0 60%,#a9c4bf 60%)',kids:'linear-gradient(#fff2c4 0 60%,#ffd1dc 60%)',bath:'linear-gradient(#e6f3f5 0 58%,#b9d7dc 58%)',rehab:'linear-gradient(#eaf2f4 0 64%,#c9d6d9 64%)',black:'#120c0e'};
 
 /* ========== 状態 ========== */
-const NEW=()=>({name:'悠真',day:1,slot:0,money:8000,rec:5,aff:{kaori:0,makoto:80,mio:0,yuzu:0},met:{},lover:null,cg:{},ev:{},daily:{},img:'img',free:false});
+const NEW=()=>({name:'悠真',day:1,slot:0,money:8000,rec:5,hp:30,mhp:30,aff:{kaori:0,makoto:80,mio:0,yuzu:0},met:{},lover:null,cg:{},ev:{},daily:{},img:'img',free:false});
 let S=NEW();
 const $=s=>document.querySelector(s);
 const save=()=>{try{localStorage.setItem('hwy_save',JSON.stringify(S))}catch(e){}};
@@ -671,10 +672,16 @@ async function run(lines,id){for(const [sp,t,ex] of lines){if(id&&sp==='h'&&ex)s
 
 /* ========== 画面上部 ========== */
 function hud(){const x=dateOf(S.day);$('#top').hidden=false;$('#tDate').textContent=`${x.getMonth()+1}/${x.getDate()}(${WEEK[x.getDay()]}) ${WXI[wx()]}`;
- $('#tSlot').textContent=`${SLOTS[S.slot].n} ${SLOTS[S.slot].t}`;$('#tRec').textContent=`回復 ${Math.min(100,S.rec)}%`;$('#tMoney').textContent=`${S.money.toLocaleString()}円`}
+ $('#tSlot').textContent=`${SLOTS[S.slot].n} ${SLOTS[S.slot].t}`;$('#tRec').textContent=`回復 ${Math.min(100,S.rec)}%`;$('#tHp').textContent=`体力 ${S.hp}/${S.mhp}`;$('#tHp').style.color=S.hp<S.mhp*.25?'#ffb3c1':'';$('#tMoney').textContent=`${S.money.toLocaleString()}円`}
 
 /* ========== 進行 ========== */
-async function advance(){S.slot++;if(S.slot>4){S.slot=0;S.day++}save();await slot()}
+/* 体力：行動で消費、ベッドで休むと回復。最大体力はリハビリでのみ上がる */
+const COST={call:5,date:10,rehab:15,walk:10,bath:10};
+const okHp=k=>S.hp>=COST[k];
+function useHp(k){S.hp=Math.max(0,S.hp-COST[k]);hud()}
+function healHp(n){const b=S.hp;S.hp=Math.min(S.mhp,S.hp+n);hud();return S.hp-b}
+function fixHp(o){if(o.mhp==null){o.mhp=Math.min(100,30+Math.floor((o.rec||0)*.6));o.hp=o.mhp}return o}
+async function advance(){S.slot++;if(S.slot>4){S.slot=0;S.day++;if(!S.slept)healHp(Math.round(S.mhp*.3));S.slept=0}save();await slot()}
 function top(){return IDS.filter(i=>S.met[i]).sort((a,b)=>(S.lover===b)-(S.lover===a)||S.aff[b]-S.aff[a])[0]}
 
 /* ========== お休みの日のお見舞い（特別な人・告白前） ========== */
@@ -723,24 +730,24 @@ async function slot(){setBGM(S.slot>=3?'night':'day');hud();hideCG();hideChar();
 
 async function menu(){hud();setBG(roomBG());hideChar();
  const on=IDS.filter(i=>S.met[i]&&avail(i));const bath=on.filter(i=>stage(i)>=1);const tel=IDS.filter(i=>S.ev['tel'+i]).sort((a,b)=>S.aff[b]-S.aff[a]);const unread=tel.filter(i=>!used('msg'+i)&&!avail(i)).length;
- const v=await choose(`入院${S.day}日目・${SLOTS[S.slot].n}　何をしよう？`,[
-  {ic:'☎',img:on.length?FI([...on].sort((a,b)=>(S.lover===b)-(S.lover===a)||S.aff[b]-S.aff[a])[0]):BI('station'),face:!!on.length,l:'ナースコール',s:on.length?on.map(i=>H[i].d).join('・'):'今は誰も来られない',v:'call',dis:!on.length,pri:true},
-  {ic:'＋',img:BI('rehab'),l:'リハビリ',s:S.slot<=2?'回復度アップ':'朝〜夕方のみ',v:'rehab',dis:S.slot>2},
-  {ic:'⇢',img:BI('garden'),l:'病院の中を歩く',s:S.rec<10?'まだ動けない':'車椅子OK',v:'walk',dis:S.rec<10},
-  {ic:'♨',img:BI(S.rec<40?'room_eve':'bath'),l:S.rec<40?'体拭き（ベッドで清拭）':'お風呂・体拭き',s:(S.slot!==2&&S.slot!==3)?'夕方・夜のみ':used('bath')?'今日は済んだ':S.ev.bathLast?'ひとりで入浴':bath.length?bath.map(i=>H[i].d).join('・'):'担当できる人がいない',v:'bath',dis:(S.slot!==2&&S.slot!==3)||used('bath')||(!bath.length&&!S.ev.bathLast)},
+ const v=await choose(`入院${S.day}日目・${SLOTS[S.slot].n}　体力 ${S.hp}/${S.mhp}${S.hp<10?'　……体が重い。少し休もう':''}`,[
+  {ic:'☎',img:on.length?FI([...on].sort((a,b)=>(S.lover===b)-(S.lover===a)||S.aff[b]-S.aff[a])[0]):BI('station'),face:!!on.length,l:'ナースコール',s:on.length?on.map(i=>H[i].d).join('・'):'今は誰も来られない',v:'call',dis:!on.length||!okHp('call'),pri:true},
+  {ic:'＋',img:BI('rehab'),l:'リハビリ',s:S.slot<=2?`最大体力・回復度アップ（体力-${COST.rehab}）`:'朝〜夕方のみ',v:'rehab',dis:S.slot>2||!okHp('rehab')},
+  {ic:'⇢',img:BI('garden'),l:'病院の中を歩く',s:S.rec<10?'まだ動けない':`車椅子OK（体力-${COST.walk}）`,v:'walk',dis:S.rec<10||!okHp('walk')},
+  {ic:'♨',img:BI(S.rec<40?'room_eve':'bath'),l:S.rec<40?'体拭き（ベッドで清拭）':'お風呂・体拭き',s:(S.slot!==2&&S.slot!==3)?'夕方・夜のみ':used('bath')?'今日は済んだ':S.ev.bathLast?'ひとりで入浴':bath.length?bath.map(i=>H[i].d).join('・'):'担当できる人がいない',v:'bath',dis:(S.slot!==2&&S.slot!==3)||used('bath')||(!bath.length&&!S.ev.bathLast)||!okHp('bath')},
   {ic:'✉',img:tel.length?FI(tel[0]):BI('room_day'),face:!!tel.length,l:'スマホ（メッセージ）',s:!tel.length?'友達になると連絡先を交換できる':unread?`新着 ${unread}件`:'時間は進まない',v:'phone',dis:!tel.length},
-  {ic:'☾',img:BI('room_night'),l:S.slot===4?'眠る':'ベッドで休む',s:'少し回復',v:'rest'}]);
- if(v==='call'){const id=on.length===1?on[0]:await choose('誰を呼ぶ？',[...on.map(i=>({img:FI(i),face:true,l:H[i].name,s:STAGES[stage(i)],v:i})),{l:'やめておく',v:null}]);if(!id)return menu();return talk(id)}
- if(v==='rehab'){setBG('rehab');const g=10+Math.floor(Math.random()*5);S.rec+=g;await say('',`${narr('rehab')}（回復 +${g}）`);
+  {ic:'☾',img:BI('room_night'),l:S.slot===4?'眠る':'ベッドで休む',s:S.slot===4?'体力が全回復':`体力 +${Math.ceil(S.mhp*.5)}`,v:'rest'}]);
+ if(v==='call'){const id=on.length===1?on[0]:await choose('誰を呼ぶ？',[...on.map(i=>({img:FI(i),face:true,l:H[i].name,s:STAGES[stage(i)],v:i})),{l:'やめておく',v:null}]);if(!id)return menu();useHp('call');return talk(id)}
+ if(v==='rehab'){setBG('rehab');const g=10+Math.floor(Math.random()*5);S.rec+=g;useHp('rehab');const mb=S.mhp;S.mhp=Math.min(100,S.mhp+3+Math.floor(Math.random()*3));hud();await say('',`${narr('rehab')}（回復 +${g}／最大体力 +${S.mhp-mb}／体力 -${COST.rehab}）`);
   const w=IDS.find(i=>S.met[i]&&avail(i)&&Math.random()<.4);if(w){showChar(w,'smile');{const c=NAR.cheer[w][stage(w)>=3?1:0];showChar(w,c[1]);await say(H[w].d,c[0])}gain(w,10)}return advance()}
- if(v==='rest'){S.rec+=3;await say('',narr('rest'));return advance()}
+ if(v==='rest'){const night=S.slot===4,h=healHp(night?S.mhp:Math.ceil(S.mhp*.5));if(night)S.slept=1;await say('',`${narr('rest')}（体力 +${h}${S.hp>=S.mhp?'・全回復':''}）`);return advance()}
  if(v==='phone'){await phone();return menu()}
  if(v==='walk')return walk()
  if(v==='bath'){const kind=await choose(`回復度 ${Math.min(100,S.rec)}%　どうする？`,(S.ev.bathLast?[{ic:'♨',img:BI('bath'),l:'ひとりでお風呂に入る',s:'介助は卒業',v:'solo'}]:[]).concat(S.ev.bathLast?[]:S.rec>=70&&bath.some(careDone)?[{ic:'♨',img:BI('bath'),l:'最後の入浴介助',s:'回復70%：介助卒業',v:'last'}]:[]).concat(S.ev.bathLast?[]:[{ic:'～',img:BI('room_eve'),l:'体拭き（ベッドで清拭）',s:'いつでも',v:'wipe'},{ic:'♨',img:BI('bath'),l:'入浴介助（お風呂）',s:S.rec<40?'回復40%から':'足をビニールで保護して入浴',v:'bath',dis:S.rec<40}]).concat([{l:'やめておく',v:null}]));if(!kind)return menu();
-  if(kind==='solo'){use('bath');setBG('bath');await say('','ひとりで湯船につかる。……少しだけ、静かすぎる気がした。');S.rec+=3;return advance()}
+  if(kind==='solo'){use('bath');useHp('bath');setBG('bath');await say('','ひとりで湯船につかる。……少しだけ、静かすぎる気がした。');S.rec+=3;return advance()}
   const cand=kind==='last'?bath.filter(careDone):bath;
   const id=cand.length===1?cand[0]:await choose('誰にお願いする？',[...cand.map(i=>({img:FI(i),face:true,l:H[i].name,s:STAGES[stage(i)],v:i})),{l:'やめておく',v:null}]);if(!id)return menu();
-  use('bath');const C=CARE[id],st=stage(id),g=st>=4?3:st>=3?2:st>=2?1:0;const first=k=>{if(S.ev['cg'+id+k])return false;S.ev['cg'+id+k]=1;return true};
+  use('bath');useHp('bath');const C=CARE[id],st=stage(id),g=st>=4?3:st>=3?2:st>=2?1:0;const first=k=>{if(S.ev['cg'+id+k])return false;S.ev['cg'+id+k]=1;return true};
   if(kind==='last'){S.ev.bathLast=id;setBG('bath');showCG(id,'bath_last','最後の入浴介助');await run(C.last,id);gain(id,40);await say('','――この日を最後に、入浴介助は卒業になった。')}
   else if(kind==='bath'){setBG('bath');const nb=S.ev['nb'+id]=(S.ev['nb'+id]||0)+1;const k={1:'bath',3:'bath2'}[nb];/* 入浴：1回目 bath、3回目 bath2 */
    if(k&&first(k)){showCG(id,k,k==='bath'?'入浴介助':'足湯');await run(k==='bath'?H[id].bath:C.bath2,id)}else{showChar(id,C.br[g][0][2]);await run(C.br[g],id)}
@@ -757,7 +764,7 @@ async function menu(){hud();setBG(roomBG());hideChar();
 
 async function walk(){const L=[['談話室','lounge',10],['売店','shop',20],['中庭','garden',30],['屋上',S.slot<=1?'rooftop_day':S.slot===2?'rooftop_eve':'rooftop_night',50]];
  const v=await choose('どこへ行く？',[...L.map(([n,bk,r])=>({img:BI(bk),l:n,s:S.rec<r?`回復${r}%から`:(n==='中庭'&&S.slot>2)?'夜は閉まっている':'',v:n,dis:S.rec<r||(n==='中庭'&&S.slot>2)||(n==='売店'&&S.slot===4)})),{l:'やめておく',v:null}]);
- if(!v)return menu();const l=L.find(x=>x[0]===v);setBG(v==='談話室'&&S.slot>=3?'lounge_night':l[1]);S.rec+=4;
+ if(!v)return menu();useHp('walk');const l=L.find(x=>x[0]===v);setBG(v==='談話室'&&S.slot>=3?'lounge_night':l[1]);S.rec+=4;
  if(v==='売店'){await say('',narr('shop'));await shop();return advance()}
  const w=IDS.find(i=>S.met[i]&&avail(i)&&H[i].dates.some(d=>d.loc===v)&&Math.random()<.6);
  if(w){const c=(MEETP[w][v]||NAR.meet[w])[stage(w)>=3?1:0];showChar(w,c[1]);await say(H[w].d,fmt(c[0]));gain(w,15)}
@@ -894,7 +901,7 @@ async function talk(id){const h=H[id];setBG(roomBG());const st=stage(id);const g
   const ds=h.dates.filter(d=>d.slots.includes(S.slot)&&S.rec>=d.rec&&(!d.talk||S.ev['dt'+id+d.cg])&&(!d.until||md(S.day)<=d.until));
   const v=await choose(`${h.d}（${STAGES[s]}）　あと${3-n}回`,[
    {ic:'…',img:FI(id),face:true,l:'話す',v:'talk'},{ic:'♡',img:FI(id),face:true,l:'触れ合う',s:TOUCH.filter(x=>s>=x[2]).length+'種類',v:'touch'},{ic:'♪',img:BI('shop'),l:'プレゼントする',s:has?'':'売店で買える',v:'gift',dis:!has},
-   {ic:'✦',img:BI('rooftop_eve'),l:'院内デートに誘う',s:s<1?'友達から':used('date'+id)?'今日は済み':ds.length?(ds.length>2?ds.slice(0,2).map(d=>d.loc).join('・')+` ほか${ds.length-2}か所`:ds.map(d=>d.loc).join('・')):'今は行ける場所がない',v:'date',dis:s<1||used('date'+id)||!ds.length},
+   {ic:'✦',img:BI('rooftop_eve'),l:'院内デートに誘う',s:s<1?'友達から':used('date'+id)?'今日は済み':ds.length?(ds.length>2?ds.slice(0,2).map(d=>d.loc).join('・')+` ほか${ds.length-2}か所`:ds.map(d=>d.loc).join('・'))+`（体力-${COST.date}）`:'今は行ける場所がない',v:'date',dis:s<1||used('date'+id)||!ds.length||!okHp('date')},
    {ic:'×',img:BI('room_day'),l:'またね',v:'end'}]);
   if(v==='end')break;n++;
   if(v==='talk'){const s0=stage(id);
@@ -917,7 +924,7 @@ S.seen=S.seen||{};const pool=CONV[id].filter(c=>c.st<=s0).sort((a,b)=>(!!S.seen[
    const t=await choose('どうする？',[...pick8.map(([k,l,req])=>({l,s:seen(k)?'':'NEW',v:k})),{l:'やめる',v:null}]);if(!t){n--;continue}
    const T=TOUCH.find(x=>x[0]===t);if(s>=T[2]||S.free){S.ev['tcs'+id+t]=1;if(T[3]){await showCGL(id,T[3],T[1].replace('する',''),S.lover===id&&LOVER_TOUCH.includes(T[3]))}if(TL5[id][t])await run(TL5[id][t][tl5hi(id,t)?'hi':'lo'],id);else if(TL[id][t])await run(TL[id][t],id);else{const L=h.touch[t];showChar(id,L[1]);await say(h.d,L[0])}hideCG();if(!used('tc'+id+t)){use('tc'+id+t);gain(id,12)}if(T[2]>=3)await caught(id)}
    else{showChar(id,h.ng[1]);await say(h.d,h.ng[0]);gain(id,-8)}}
-  if(v==='date'){const d=ds.length===1?ds[0]:await choose('どこへ行く？',ds.map(x=>({l:x.loc,s:x.t,v:x})));use('date'+id);hideChar();setBG(d.bg);await showCGL(id,d.cg,d.t,S.lover===id&&LOVER_DATE.includes(d.cg));const dv=S.ev['dv'+id+d.cg]=(S.ev['dv'+id+d.cg]||0)+1;
+  if(v==='date'){const d=ds.length===1?ds[0]:await choose('どこへ行く？',ds.map(x=>({l:x.loc,s:x.t,v:x})));use('date'+id);useHp('date');hideChar();setBG(d.bg);await showCGL(id,d.cg,d.t,S.lover===id&&LOVER_DATE.includes(d.cg));const dv=S.ev['dv'+id+d.cg]=(S.ev['dv'+id+d.cg]||0)+1;
    if(dv===1)await run(d.lines,id);else{/* 2回目以降：天気・季節の一文と、恋人前/恋人の短い会話 */const se=season(),w=wx();await say('',`${d.loc}。`+(DREPN[se]||DREPN[w]||DREPN.base));const L=rnd(DREP[id][S.lover===id?1:0]);await say(h.d,fmt(L[0]))}
    hideCG();gain(id,dv===1?40:20);break}
  }
@@ -1017,7 +1024,7 @@ $('#menuBtn').onclick=()=>openPanel('status');
 function openPanel(tab){const p=$('#panel');p.classList.add('on');
  const tabs=[['status','ステータス'],['album','アルバム'],['set','設定'],['files','画像ファイル一覧']];
  let h=`<button class="close" id="pClose">閉じる</button><div class="row2" style="margin:6px 0 12px">${tabs.map(([k,n])=>`<button class="pbtn ${k===tab?'on':''}" data-t="${k}">${n}</button>`).join('')}</div>`;
- if(tab==='status'){h+=`<h2>${S.name}の入院カルテ</h2><p class="note">入院${S.day}日目／退院まであと${Math.max(0,LAST-S.day)}日・回復度${Math.min(100,S.rec)}%</p>`+
+ if(tab==='status'){h+=`<h2>${S.name}の入院カルテ</h2><p class="note">入院${S.day}日目／退院まであと${Math.max(0,LAST-S.day)}日・回復度${Math.min(100,S.rec)}%・体力${S.hp}/${S.mhp}</p><p class="note">体力は行動するたびに減り、ベッドで休むと回復します（夜に眠ると全回復）。最大体力はリハビリでしか上がりません。</p>`+
   IDS.map(id=>{const x=H[id];if(!S.met[id])return `<div class="hcard"><div class="fc"></div><div><b>？？？</b><div class="note">まだ出会っていない</div></div></div>`;
    const sched=['朝','昼','夕方','夜','深夜'].filter((_,s)=>avail(id,S.day,s)).join('・')||'お休み';
    return `<div class="hcard"><div class="fc" style="background:#fbe9ee url('${FI(id)}') 50% 4%/300% no-repeat"></div><div style="flex:1"><b>${x.name}</b><span class="tag">${STAGES[stage(id)]}</span>
@@ -1033,7 +1040,7 @@ function openPanel(tab){const p=$('#panel');p.classList.add('on');
  h+=`<h2>設定</h2>${IMGSEL_SET}
   <p class="note">実写風の画像がまだない場合は、イラストで表示されます。</p><button class="pbtn ${prefs.bgm?'on':''}" data-bgm="1">BGM：${prefs.bgm?'ON':'OFF'}</button><h2>確認用</h2>
   <button class="pbtn" data-dbg="anim">立ち絵アニメーションを確認（真琴）</button><button class="pbtn" data-dbg="slot">次の時間帯へ進める</button><button class="pbtn" data-dbg="day">1日進める</button><button class="pbtn" data-dbg="aff">出会った全員の親密度 +100</button>
-  <button class="pbtn" data-dbg="rec">回復度を100にする</button><button class="pbtn" data-dbg="money">所持金 +10,000円</button><button class="pbtn ${S.free?'on':''}" data-dbg="free">ふれあい制限なし・アルバム全開放：${S.free?'ON':'OFF'}</button>
+  <button class="pbtn" data-dbg="rec">回復度・体力を100にする</button><button class="pbtn" data-dbg="money">所持金 +10,000円</button><button class="pbtn ${S.free?'on':''}" data-dbg="free">ふれあい制限なし・アルバム全開放：${S.free?'ON':'OFF'}</button>
   <button class="pbtn" data-dbg="title">タイトルへ戻る（自動保存済み）</button>`}
  if(tab==='files'){const L=[`背景：${P()}/bg/`,'  '+Object.keys(BGS).filter(k=>k!=='black').map(k=>k+'.webp').join('  ')];
   IDS.forEach(id=>{const x=H[id];L.push('',`${H[id].name}：${P()}/${id}/`,'  立ち絵：'+EXPR.map(e=>e+'.webp').join('  '),'  一枚絵：'+['meet',...x.dates.map(d=>d.cg),x.ev.key,'wipe','bath','wet','foam','xmas','newyear','nade','hand','lean','hug','xmas_hug','kiss','found','bandage','shoulder','twoshot','whisper','hairtie','muffler','kiss_cheek','hightouch','pinky','poke','palm','forehead','hair','aan','arm','backhug','kiss_forehead','confess','visit','yakin','heart','lap','yakin_blanket','yakin_doze','yakin_snack','yakin_window','yakin_story','yakin_photo','yakin_dawn','ending','selfie','bathing','towel','loungewear','ph_morning','ph_lunch','ph_commute','ph_night','ph_rain','ph_snow','ph_xmas','ph_newyear','ph_cafe','ph_home',...Object.keys(EPI_T)].map(k=>k+'.webp').join('  '))});
@@ -1048,7 +1055,7 @@ function openPanel(tab){const p=$('#panel');p.classList.add('on');
  p.querySelectorAll('[data-img]').forEach(b=>b.onclick=()=>{S.img=b.dataset.img;prefs.img=S.img;savePrefs();save();openPanel('set');setBG(roomBG())});
  p.querySelectorAll('[data-dbg]').forEach(b=>b.onclick=async()=>{const k=b.dataset.dbg;
   if(k==='aff'){IDS.forEach(i=>{if(S.met[i]){S.aff[i]=Math.min(S.lover===i?1000:720,S.aff[i]+100)}});toast('親密度 +100');openPanel('set')}
-  if(k==='rec'){S.rec=100;hud();toast('回復度100%')}if(k==='money'){S.money+=10000;hud();toast('+10,000円')}
+  if(k==='rec'){S.rec=100;S.mhp=100;S.hp=100;hud();toast('回復度・体力100')}if(k==='money'){S.money+=10000;hud();toast('+10,000円')}
   if(k==='free'){S.free=!S.free;openPanel('set')}
   if(k==='slot'||k==='day'){p.classList.remove('on');$('#acts').classList.remove('on');if(k==='day'){S.day++}else{S.slot++;if(S.slot>4){S.slot=0;S.day++}}save();slot()}
   if(k==='anim'){p.classList.remove('on');animPreview('makoto')}
@@ -1090,7 +1097,7 @@ function titleScreen(){const t=$('#title');t.style.display='flex';{const ks=(pre
  <button class="btn pri" id="bNew"><span>はじめから</span><small>12月6日 入院</small></button>
  ${sv?`<button class="btn" id="bCont"><span>つづきから</span><small>入院${sv.day}日目・${SLOTS[sv.slot].n}</small></button>`:''}`;
  $('#bNew').onclick=()=>{const n=$('#nm').value.trim()||'悠真';const keep=sv?{cg:migCG(sv.cg||{})}:{};S=NEW();Object.assign(S,keep);S.name=n.replace(/[<>&"']/g,'');S.img=prefs.img||'img';prologue()};
- if(sv)$('#bCont').onclick=()=>{S=Object.assign(NEW(),sv);migCG(S.cg);S.img=prefs.img||'img';t.style.display='none';slot()};
+ if(sv)$('#bCont').onclick=()=>{S=Object.assign(NEW(),fixHp(sv));migCG(S.cg);S.img=prefs.img||'img';t.style.display='none';slot()};
  b.querySelectorAll('[data-ti]').forEach(x=>x.onclick=e=>{e.stopPropagation();const nm=$('#nm').value;prefs.img=x.dataset.ti;S.img=prefs.img;savePrefs();titleScreen();$('#nm').value=nm});
  t.querySelectorAll('.cast img').forEach(c=>{const id=c.dataset.id||(c.dataset.id=c.getAttribute('src').split('/')[1]);setImg(c,[...new Set([prefs.img==='real'?'real_img':'img','img'])].map(d=>`${d}/${id}/normal.webp`),`img/${id}/normal.webp`)})}
 titleScreen();
