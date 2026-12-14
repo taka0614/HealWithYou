@@ -2,13 +2,12 @@
 <style>html,body{margin:0;height:100%;background:transparent;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%}</style><body>
 <script src="https://cdn.jsdelivr.net/npm/pixi.js@7.4.3/dist/pixi.min.js"></script>
 <script>
-/* 神楽澪の立ち絵モーション（lavender_nurse_v1 を元に、ゲーム用に組み替え）
-   画像は 待機・前かがみ・ひざをつく の3枚。表情別の画像がないので、感情はメッシュの動きで表現
+/* 神楽澪の立ち絵モーション（lavender_nurse_13poses_final を元に、ゲーム用に組み替え）
    ポーズ画像をクロスフェードで切り替え、メッシュで呼吸・揺れ・口パクなどを付ける */
 (async function(){
-const POSES=['idle','lean','kneel'];
+const POSES=['idle','talk','happy','surprise','angry','think','sad','wave','walk','lean','crouch','mid','shy'];
 // ゲーム側のモード名 → この立ち絵で使うポーズ
-const MAP={idle:'idle',talk:'idle',happy:'idle',laugh:'idle',smile:'idle',surprise:'idle',angry:'idle',think:'idle',sad:'idle',wave:'idle',greet:'idle',walk:'idle',lean:'lean',bow:'lean',crouch:'kneel',kneel:'kneel',stand:'idle',shy:'idle',wink:'idle',sleepy:'idle',nod:'idle',tilt:'idle'};
+const MAP={idle:'idle',talk:'talk',happy:'happy',laugh:'happy',smile:'happy',surprise:'surprise',angry:'angry',think:'think',sad:'sad',wave:'wave',greet:'wave',walk:'walk',lean:'lean',bow:'lean',crouch:'crouch',stand:'idle',shy:'shy',wink:'happy',sleepy:'idle',nod:'idle',tilt:'think'};
 const app=new PIXI.Application({resizeTo:window,backgroundAlpha:0,antialias:true});document.body.appendChild(app.view);
 const tex={};await Promise.all(POSES.map(async k=>{tex[k]=await PIXI.Assets.load(k+'.webp')}));
 const NX=33,NY=49,root=new PIXI.Container();app.stage.addChild(root);
@@ -18,9 +17,9 @@ let cur='idle',logical='idle',queue=[],fade=null,t=0,el=0;
 function layout(){const s=Math.min(app.screen.width/1024,app.screen.height/1536)*.98;root.scale.set(s);root.position.set((app.screen.width-1024*s)/2,app.screen.height-1536*s)}
 layout();
 function go(k){if(!(k in MAP))return;logical=k;el=0;const p=MAP[k];
- const crouched=cur==='kneel'||queue[queue.length-1]==='kneel';
- if(p==='kneel'&&cur!=='kneel')queue=['lean','kneel'];
- else if(p!=='kneel'&&crouched)queue=['lean',p];
+ const crouched=['crouch','mid'].includes(cur)||['crouch','mid'].includes(queue[queue.length-1]);
+ if(p==='crouch'&&cur!=='crouch')queue=['lean','mid','crouch'];
+ else if(p!=='crouch'&&crouched)queue=['mid','lean',p];
  else queue=[p];
  queue=queue.filter((v,i)=>i||v!==cur)}
 function next(){if(fade||!queue.length)return;const k=queue.shift();if(k===cur)return next();
@@ -39,9 +38,6 @@ function deform(m,w){const b=m.geometry.getBuffer('aVertexPosition'),a=b.data;
   if(L==='tilt'||L==='wink')dx+=(y-460)*-.025*head*Math.min(1,el*3);
   if(L==='sleepy')dy+=(1+Math.sin(t*1.3))*3*head;
   if(L==='bow')dy+=Math.min(1,el*2)*10*up;
-  if(L==='shy'||L==='love')dx+=(y-460)*.02*head*Math.min(1,el*2);
-  if(L==='sad')dy+=Math.min(1,el*1.5)*7*up;
-  if(L==='think')dx+=(y-460)*.03*head*Math.min(1,el*2);
   a[i]=x+dx;a[i+1]=y+dy}b.update()}
 app.ticker.add(()=>{const dt=Math.min(app.ticker.deltaMS/1000,.05);t+=dt;el+=dt;layout();next();
  if(fade){fade.time+=dt;const q=Math.min(1,fade.time/fade.dur),e=q*q*(3-2*q);B.alpha=e;
