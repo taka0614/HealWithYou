@@ -582,10 +582,13 @@ const CA={app:null,id:null,body:null,blink:null,base:null,t:0,blinkAt:2,blinkSta
 function loadPixi(){if(window.PIXI)return Promise.resolve();if(CA.loading)return CA.loading;
  CA.loading=new Promise((ok,ng)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/pixi.js@7.4.3/dist/pixi.min.js';sc.onload=ok;sc.onerror=ng;document.head.appendChild(sc)});return CA.loading}
 /* 会話の内容から、真琴（studio）の動きを自動で決める。表情の指定（ex）がある台詞はそちらを優先 */
-const AUTO_POSE=[[/しゃが|かがん/,'crouch'],[/立ち上が|よいしょ/,'stand'],[/ありがとうございま|ごめんなさい|すみません|よろしくお願い|お願いします|失礼しま/,'bow'],
+const AUTO_POSE=[[/しゃが|かがん/,'crouch'],[/立ち上が|よいしょ/,'stand'],[/ありがとうございま|ありがとね|ありがと〜|ごめんなさい|ごめんね|すみません|よろしくお願い|よろしくね|お願いします|失礼しま|申し訳|お疲れさま|おつかれさま|お大事に/,'bow'],[/ねえねえ|耳貸|耳を貸|覗き込|のぞき込|顔を寄せ|顔を近づけ|近い|大丈夫ですか|大丈夫？|どれどれ|見せて|じっとして|こっち向いて|かがんで|顔色/,'lean'],
  [/やっほ|おはよ|こんにちは|おーい|またね|じゃあね|じゃーね|行ってきます|またあとで|おやすみ/,'wave'],[/内緒|ないしょ|ナイショ|秘密/,'wink'],
  [/ふあぁ|眠い|ねむい|あくび/,'sleepy'],[/えっ|うそ|！？|!\?|びっくり/,'surprise'],[/えへへ|照れ|恥ずかし|はずかし/,'shy'],
  [/うーん|どうしよ|なんでだろ|困っ/,'think'],[/^「?(うん|そうだね|そっか|だよね|わかった|了解)/,'nod'],[/？」?$/,'tilt']];
+const PRIO_POSE=['bow','lean'];
+const NARR_POSE=[[/顔を寄せ|顔を近づけ|覗き込|のぞき込|身を乗り出|耳元|近づいて|おでこが|顔が近|前かがみ|かがみ込/,'lean'],[/頭を下げ|お辞儀|ぺこり|ぺこっ|会釈/,'bow'],[/しゃがみ|しゃがん/,'crouch']];
+function narrPose(t){for(const [re,m] of NARR_POSE)if(re.test(t))return m;return null}
 function autoPose(t){for(const [re,m] of AUTO_POSE)if(re.test(t))return m;return null}
 function studioSend(d){const f=$('#charStudio');if(!f)return;if(!CA.sready){CA.sq=(CA.sq||[]).concat(d);return}f.contentWindow.postMessage(d,'*')}
 addEventListener('message',e=>{if(e.data&&e.data.studioReady){CA.sready=true;const q=CA.sq||[];CA.sq=[];q.forEach(studioSend)}});
@@ -655,7 +658,7 @@ let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on
 /* ========== メッセージと選択肢 ========== */
 let onBox=null;$('#box').onclick=()=>onBox&&onBox();$('#cg').onclick=()=>onBox&&onBox();
 function say(sp,text){return new Promise(res=>{const b=$('#box'),nm=b.querySelector('.nm'),tx=b.querySelector('.tx');$('#acts').classList.remove('on');b.classList.add('on');
- nm.textContent=sp;nm.classList.toggle('on',!!sp);const full=fmt(text);if(CA.id&&sp===H[CA.id].d)CA.talkUntil=performance.now()+full.length*28+200;if(CA.studio&&sp===H[CA.studio].d){const dur=full.length*28+400,m=(CA.lastEx==='normal'||!CA.lastEx)?autoPose(full):null;studioSend(m?{mode:m,ret:dur+900,auto:1}:{talk:dur})}let i=0,done=false;tx.textContent='';
+ nm.textContent=sp;nm.classList.toggle('on',!!sp);const full=fmt(text);if(CA.id&&sp===H[CA.id].d)CA.talkUntil=performance.now()+full.length*28+200;if(CA.studio&&sp===H[CA.studio].d){const dur=full.length*28+400,ap=autoPose(full),fp=CA.nextPose;CA.nextPose=null;const m=fp||(PRIO_POSE.includes(ap)||CA.lastEx==='normal'||!CA.lastEx?ap:null);studioSend(m?{mode:m,ret:dur+900,auto:1}:{talk:dur})}else if(CA.studio&&!sp){const np=narrPose(full);if(np)CA.nextPose=np}let i=0,done=false;tx.textContent='';
  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const iv=setInterval(()=>{i+=1;tx.textContent=full.slice(0,i);if(i>=full.length){clearInterval(iv);done=true}},reduce?0:28);
  onBox=()=>{if(!done){clearInterval(iv);tx.textContent=full;done=true}else{onBox=null;res()}}})}
@@ -905,7 +908,7 @@ S.seen=S.seen||{};const pool=CONV[id].filter(c=>c.st<=s0).sort((a,b)=>(!!S.seen[
     const L=k===sk?TS[k][id][hi]:TALKR[id][k][hi];showChar(id,L[1]);await say(h.d,L[0]);const fresh=!used('t'+id+k);use('t'+id+k);gain(id,r==='good'?(fresh?25:8):r==='bad'?-10:(fresh?10:3))}
    else{const first=!S.seen[pick.k];S.seen[pick.k]=1;if(first)await runConv(id,pick,first);else{/* 2回目以降は短い振り返り */const L=rnd(REPLAY[id][s>=3?1:0]);showChar(id,L[1]);await say(h.d,fmt(L[0]));gain(id,3)}}}
   if(v==='gift'){const its=Object.keys(inv).filter(k=>inv[k]>0);const it=await choose('何をあげる？',[...its.map(k=>({l:k,s:`×${inv[k]}`,v:k})),{l:'やめる',v:null}]);if(!it){n--;continue}
-   inv[it]--;const good=h.gifts.includes(it);const L=(GIFTR[id][it]||[good?h.gGood:h.gNorm,good?h.gGood:h.gNorm])[s>=3?1:0];showChar(id,L[1]);await say(h.d,fmt(L[0]));gain(id,good?45:it==='花束'?30:15)}
+   inv[it]--;const good=h.gifts.includes(it);const L=(GIFTR[id][it]||[good?h.gGood:h.gNorm,good?h.gGood:h.gNorm])[s>=3?1:0];showChar(id,L[1]);if(CA.studio===id)CA.nextPose='bow';await say(h.d,fmt(L[0]));gain(id,good?45:it==='花束'?30:15)}
   if(v==='touch'){/* 解放済みから8個：見ていないもの → 今のランクのもの → ランダムの順に選び、ランク順に並べる */
    const seen=k=>S.cg[id+':'+k]||S.ev['tcs'+id+k],cur=Math.min(s,4);
    const pick8=TOUCH.filter(x=>s>=x[2]||S.free).map(x=>({x,r:Math.random()})).sort((A,B)=>(!!seen(A.x[0])-!!seen(B.x[0]))||((B.x[2]===cur)-(A.x[2]===cur))||A.r-B.r).slice(0,8).map(o=>o.x).sort((A,B)=>A[2]-B[2]);
