@@ -578,7 +578,7 @@ function roomBG(){return S.slot<=1?'room_day':S.slot===2?'room_eve':'room_night'
    対象：ANIM に設定があるヒロインだけ（今は真琴）。座標は立ち絵画像（1024×1536）上の位置。
    blink.webp（目を閉じた立ち絵・同じサイズ）があれば、それでまばたき。なければ目の周りを縦につぶす。 */
 /* 参考の Character Studio を丸ごと使うヒロイン（しゃがむ・お辞儀などのポーズ付き）。iframe で表示し、postMessage で動きを指示 */
-const STUDIO={makoto:'real_img/makoto/studio/index.html'};
+const STUDIO={makoto:'real_img/makoto/studio/index.html',kaori:'real_img/kaori/studio/index.html'};
 const STUDIO_MODE={normal:'idle',smile:'happy',laugh:'happy',happy:'happy',love:'shy',shy:'shy',surprise:'surprise',angry:'angry',sad:'sad',think:'think'};
 const ANIM_MESH={makoto:{w:1024,h:1536,eyes:[[500,160,26,11],[559,146,26,11]],mouth:[536,215,34,15],neck:[528,300],hair:[[440,235,55,80],[610,225,55,80]]}};
 const CA={app:null,id:null,body:null,blink:null,base:null,t:0,blinkAt:2,blinkStart:-9,talkUntil:0,imp:0,impKind:'',loading:null};
@@ -638,7 +638,7 @@ async function animChar(id,ex){if(STUDIO[id]&&S.img==='real'){studioChar(id,ex);
 /* 設定 → 確認用：立ち絵アニメーションのプレビュー */
 function animPreview(id){const wasOn=$('#char').classList.contains('on'),prevSrc=$('#char img').src;const prevImg=S.img;S.img='real';showChar(id,'normal');
  const bar=document.createElement('div');bar.id='animBar';bar.style.cssText='position:absolute;left:0;right:0;bottom:0;z-index:40;padding:10px;background:linear-gradient(#0000,#000c 30%);display:flex;flex-wrap:wrap;gap:6px;justify-content:center';
- const B=STUDIO[id]?[['idle','待機'],['wave','手を振る'],['happy','喜ぶ'],['surprise','驚く'],['angry','怒る'],['shy','照れる'],['sad','悲しむ'],['think','困惑'],['wink','ウインク'],['sleepy','眠そう'],['nod','うなずく'],['tilt','首を傾ける'],['bow','お辞儀'],['lean','前かがみ'],['crouch','しゃがむ'],['stand','立ち上がる'],['talkS','会話'],['close','閉じる']]:[['normal','待機'],['happy','喜ぶ'],['laugh','笑う'],['surprise','驚く'],['shy','照れる'],['love','うっとり'],['sad','悲しむ'],['angry','怒る'],['talk','口パク'],['blink','まばたき'],['close','閉じる']];
+ const B=STUDIO[id]?[['idle','待機'],['wave','手を振る'],['happy','喜ぶ'],['surprise','驚く'],['angry','怒る'],['shy','照れる'],['sad','悲しむ'],['think','困惑'],['wink','ウインク'],['sleepy','眠そう'],['nod','うなずく'],['tilt','首を傾ける'],['bow','お辞儀'],['lean','前かがみ'],['crouch','しゃがむ'],['stand','立ち上がる'],...(id==='kaori'?[['walk','歩く']]:[]),['talkS','会話'],['close','閉じる']]:[['normal','待機'],['happy','喜ぶ'],['laugh','笑う'],['surprise','驚く'],['shy','照れる'],['love','うっとり'],['sad','悲しむ'],['angry','怒る'],['talk','口パク'],['blink','まばたき'],['close','閉じる']];
  bar.innerHTML=`<div style="width:100%;text-align:center;color:#fff;font-size:12px;opacity:.8">${H[id].name}・立ち絵アニメーション確認${ANIM[id]||STUDIO[id]?'':'（このヒロインは未対応）'}</div>`+B.map(([k,l])=>`<button class="pbtn" data-a="${k}" style="flex:0 0 auto">${l}</button>`).join('');
  $('#game').appendChild(bar);$('#game').classList.add('pv');
  bar.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const k=b.dataset.a;
@@ -1039,7 +1039,7 @@ function openPanel(tab){const p=$('#panel');p.classList.add('on');
  const IMGSEL_SET=`<button class="pbtn ${S.img==='img'?'on':''}" data-img="img">イラスト（img/）</button><button class="pbtn ${S.img==='real'?'on':''}" data-img="real">実写風（real_img/）</button>`; */
  h+=`<h2>設定</h2>${IMGSEL_SET}
   <p class="note">実写風の画像がまだない場合は、イラストで表示されます。</p><button class="pbtn ${prefs.bgm?'on':''}" data-bgm="1">BGM：${prefs.bgm?'ON':'OFF'}</button><h2>確認用</h2>
-  <button class="pbtn" data-dbg="anim">立ち絵アニメーションを確認（真琴）</button><button class="pbtn" data-dbg="slot">次の時間帯へ進める</button><button class="pbtn" data-dbg="day">1日進める</button><button class="pbtn" data-dbg="aff">出会った全員の親密度 +100</button>
+  <button class="pbtn" data-dbg="anim" data-id="kaori">立ち絵アニメーションを確認（香）</button><button class="pbtn" data-dbg="anim" data-id="makoto">立ち絵アニメーションを確認（真琴）</button><button class="pbtn" data-dbg="slot">次の時間帯へ進める</button><button class="pbtn" data-dbg="day">1日進める</button><button class="pbtn" data-dbg="aff">出会った全員の親密度 +100</button>
   <button class="pbtn" data-dbg="rec">回復度・体力を100にする</button><button class="pbtn" data-dbg="money">所持金 +10,000円</button><button class="pbtn ${S.free?'on':''}" data-dbg="free">ふれあい制限なし・アルバム全開放：${S.free?'ON':'OFF'}</button>
   <button class="pbtn" data-dbg="title">タイトルへ戻る（自動保存済み）</button>`}
  if(tab==='files'){const L=[`背景：${P()}/bg/`,'  '+Object.keys(BGS).filter(k=>k!=='black').map(k=>k+'.webp').join('  ')];
@@ -1058,7 +1058,7 @@ function openPanel(tab){const p=$('#panel');p.classList.add('on');
   if(k==='rec'){S.rec=100;S.mhp=100;S.hp=100;hud();toast('回復度・体力100')}if(k==='money'){S.money+=10000;hud();toast('+10,000円')}
   if(k==='free'){S.free=!S.free;openPanel('set')}
   if(k==='slot'||k==='day'){p.classList.remove('on');$('#acts').classList.remove('on');if(k==='day'){S.day++}else{S.slot++;if(S.slot>4){S.slot=0;S.day++}}save();slot()}
-  if(k==='anim'){p.classList.remove('on');animPreview('makoto')}
+  if(k==='anim'){p.classList.remove('on');animPreview(b.dataset.id||'makoto')}
   if(k==='title'){save();p.classList.remove('on');titleScreen()}save()})}
 
 
