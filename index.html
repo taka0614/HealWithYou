@@ -50,8 +50,8 @@ button{font:inherit;cursor:pointer}
 #acts{position:absolute;left:10px;right:10px;bottom:10px;z-index:7;display:none;flex-direction:column;gap:8px;max-height:62%;overflow:auto;padding-top:4px}
 #acts.on{display:flex}
 #acts .hd{color:#fff;text-shadow:0 1px 4px #000;font-size:14px;padding:0 4px}
-.btn{background:#fffaf8f0;color:var(--ink);border:2px solid #fff;outline:1px solid #d94c7444;border-radius:14px;padding:11px 14px;text-align:left;min-height:48px;font-weight:700;display:flex;gap:10px;align-items:center;box-shadow:0 4px 12px #0003}
-.btn small{font-weight:500;color:#7a6a6e;margin-left:auto;font-size:12px;text-align:right}
+.btn{font-size:14px;background:#fffaf8f0;color:var(--ink);border:2px solid #fff;outline:1px solid #d94c7444;border-radius:14px;padding:11px 14px;text-align:left;min-height:48px;font-weight:700;display:flex;gap:10px;align-items:center;box-shadow:0 4px 12px #0003}
+.btn small{font-weight:500;color:#7a6a6e;margin-left:auto;font-size:11px;text-align:right}
 .btn:hover,.btn:focus-visible{outline:2px solid var(--rose)}
 .btn:disabled{opacity:.5;cursor:default}
 .btn.pri{background:var(--rose);color:#fff;border-color:#f6b8c9}
@@ -70,7 +70,9 @@ button{font:inherit;cursor:pointer}
 .bar{height:8px;background:#ffffff22;border-radius:9px;overflow:hidden;margin:6px 0 2px}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,#f49ab3,var(--rose))}
 .tag{display:inline-block;font-size:12px;background:var(--rose);border-radius:99px;padding:0 8px;margin-left:6px}
-.gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.afl{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.afl button{border:2px solid #fff;background:#ffffff22;color:#fff;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700}.afl button.on{background:#fff;color:var(--rose)}
+.gal button{font-size:12px}
 .gal button{aspect-ratio:9/16;border:0;border-radius:8px;overflow:hidden;background:#ffffff14;color:#fff9;font-size:11px;padding:0;position:relative}
 .gal button img{width:100%;height:100%;object-fit:cover}
 .gal button span{position:absolute;left:0;right:0;bottom:0;background:#000a;padding:2px 4px;color:#fff}
@@ -96,8 +98,8 @@ button{font:inherit;cursor:pointer}
 #title .bgm{position:absolute;top:12px;right:12px;z-index:2;border:0;border-radius:99px;background:#ffffffd9;color:var(--rose);font-weight:700;padding:6px 12px;min-height:36px}
 #title h1{font-family:"Klee One",serif;color:#fff;font-size:clamp(38px,11vw,52px);line-height:1.05;margin:0;text-shadow:0 2px 0 #d94c74,0 4px 18px #5a1830cc;position:relative;letter-spacing:.02em}
 #title p.sub{color:#fff;font-size:15px;position:relative;text-shadow:0 2px 8px #5a1830}
-#title .btn{margin-top:8px;position:relative}
-#title input{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid #fff;width:100%;margin-top:6px}
+#title .btn{margin-top:8px;position:relative;font-size:13px;min-height:40px;padding:8px 12px}#title .btn small{font-size:10px}
+#title input{font:inherit;font-size:14px;padding:7px 10px;border-radius:12px;border:2px solid #fff;width:100%;margin-top:6px}
 #phone{position:absolute;inset:0;z-index:12;display:none;flex-direction:column;background:#f1ebf2}
 #phone.on{display:flex}
 .ph-hd{display:flex;align-items:center;gap:10px;padding:12px;background:#fff;box-shadow:0 2px 8px #0001;color:var(--ink)}
@@ -1023,8 +1025,8 @@ function openPanel(tab){const p=$('#panel');p.classList.add('on');
    <div class="note" style="margin:0">親密度 ${S.aff[id]}　今日の勤務：${sched}<br>好きな話題：${x.likes.join('・')}</div></div></div>`}).join('')+
    `<p class="note">親密度：友達100／気になる人250／特別な人450／700で告白イベント／スペシャル900</p>`}
  if(tab==='album'){const all=[];IDS.forEach(id=>{const x=H[id];all.push([id,'meet','出会い'],...x.dates.map(d=>[id,d.cg,d.t]),...x.dates.slice(0,2).map(d=>[id,d.cg+'_l',d.t+'（恋人）']),...LOVER_TOUCH.map(k=>[id,k+'_l',LT[k]+'（恋人）']),[id,'first_kiss','初めてのキス'],[id,'first_hug','恋人になって初めてのハグ'],[id,'found_l','見られちゃった（恋人）'],[id,x.ev.key,x.ev.t],[id,'visit','休日のお見舞い'],[id,'wipe','体拭き'],[id,'wipe2','照れる体拭き'],[id,'wipe3','顔を拭いてもらう'],[id,'bath','入浴介助'],[id,'bath2','足湯'],[id,'bath_last','最後の入浴介助'],[id,'wet','シャワーでびしょ濡れ'],[id,'foam','泡だらけ'],[id,'hap','お風呂のハプニング'],[id,'xmas','聖夜の病棟'],[id,'newyear','病院のお正月'],[id,'hand','手を握る'],[id,'lean','寄り添う'],[id,'xmas_hug','聖夜のハグ'],[id,'hug','ハグ'],[id,'nade','頭をなでる'],[id,'kiss','キス'],[id,'found','見られちゃった'],[id,'bandage','包帯を巻いてもらう'],[id,'shoulder','肩をもんでもらう'],[id,'twoshot','ツーショット'],[id,'whisper','耳打ち'],[id,'hairtie','髪を結ぶ'],[id,'muffler','マフラーを巻く'],[id,'kiss_cheek','頬にキス'],[id,'hightouch','ハイタッチ'],[id,'pinky','指きり'],[id,'poke','ほっぺをつつく'],[id,'palm','手の大きさ比べ'],[id,'forehead','おでこコツン'],[id,'hair','髪に触れる'],[id,'aan','あーん'],[id,'arm','腕を組む'],[id,'backhug','バックハグ'],[id,'kiss_forehead','おでこにキス'],[id,'confess','告白'],[id,'yakin','夜勤の夜'],[id,'heart','鼓動'],[id,'lap','膝枕'],[id,'yakin_blanket','毛布をかけ直す'],[id,'yakin_doze','手を握ったままうたた寝'],[id,'yakin_snack','真夜中のおやつ'],[id,'yakin_window','窓辺の夜景'],[id,'yakin_story','読み聞かせ'],[id,'yakin_photo','寝顔を撮られる'],[id,'yakin_dawn','夜勤明けの朝'],[id,'ending','エンディング'],[id,'selfie','部屋着の写真'],[id,'towel','湯上がりの写真'],[id,'loungewear','おやすみの写真'],[id,'ph_morning','朝の自撮り'],[id,'ph_lunch','お昼の自撮り'],[id,'ph_commute','帰り道の自撮り'],[id,'ph_night','夜道の自撮り'],[id,'ph_rain','雨の日の自撮り'],[id,'ph_snow','雪の日の自撮り'],[id,'ph_xmas','クリスマスの自撮り'],[id,'ph_newyear','初詣の自撮り'],[id,'ph_cafe','休日のカフェ'],[id,'ph_home','休日のおうち'],...Object.keys(EPI_T).map(k=>[id,k,epT(id,k)]))});
-  const got=all.filter(a=>S.cg[a[0]+':'+a[1]]||S.free).length;
-  h+=`<h2>アルバム <small style="font-size:14px">${got}/${all.length}</small></h2><div class="gal">${all.map(([id,k,t])=>{const ok=S.cg[id+':'+k]||S.free;
+  const got=all.filter(a=>S.cg[a[0]+':'+a[1]]||S.free).length;const AF=openPanel.af||(openPanel.af=Object.fromEntries(IDS.map(i=>[i,true])));const shown=all.filter(a=>AF[a[0]]);
+  h+=`<h2>アルバム <small style="font-size:14px">${got}/${all.length}</small></h2><div class="afl">${IDS.map(i=>`<button data-af="${i}" class="${AF[i]?'on':''}">${AF[i]?'✓ ':''}${H[i].name}</button>`).join('')}</div><div class="gal">${shown.map(([id,k,t])=>{const ok=S.cg[id+':'+k]||S.free;
    return `<button ${ok?`data-cg="${id}|${k}|${t}"`:'disabled'}>${ok?`<img src="${P()}/${id}/${k}.webp" data-fb="${id}" data-k="${k}" alt=""><span>${H[id].d}：${t}</span>`:`<span>？？？</span>`}</button>`}).join('')}</div>`}
  if(tab==='set'){const IMGSEL_SET='';/* イラスト版／実写版の切替（一時停止中）
  const IMGSEL_SET=`<button class="pbtn ${S.img==='img'?'on':''}" data-img="img">イラスト（img/）</button><button class="pbtn ${S.img==='real'?'on':''}" data-img="real">実写風（real_img/）</button>`; */
@@ -1040,6 +1042,7 @@ function openPanel(tab){const p=$('#panel');p.classList.add('on');
  $('#pClose').onclick=()=>p.classList.remove('on');
  p.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>openPanel(b.dataset.t));
  p.querySelectorAll('[data-fb]').forEach(im=>{const id=im.dataset.fb;im.onerror=()=>{if(S.img==='real'&&im.dataset.k&&!im.dataset.tried){im.dataset.tried=1;im.src=`img/${id}/${im.dataset.k}.webp`;return}im.onerror=null;im.src=svgChar(id,'smile');im.style.objectFit='contain';im.style.background=BGS.room_eve}});
+ p.querySelectorAll('[data-af]').forEach(b=>b.onclick=()=>{const af=openPanel.af;af[b.dataset.af]=!af[b.dataset.af];const sc=p.scrollTop;openPanel('album');p.scrollTop=sc});
  p.querySelectorAll('[data-cg]').forEach(b=>b.onclick=()=>{const [id,k]=b.dataset.cg.split('|');const v=$('#viewer'),im=v.querySelector('img');const tp=[...new Set([P(),'img'])].flatMap(d=>[`${d}/${id}/${k}.webp`,`${d}/${id}/${k}.jpg`]);let ti=0;im.onerror=()=>{ti++;if(ti<tp.length)im.src=tp[ti];else{im.onerror=null;im.src=svgChar(id,'smile')}};im.src=tp[0];v.classList.add('on')});
  p.querySelectorAll('[data-bgm]').forEach(b=>b.onclick=()=>{toggleBGM();openPanel('set')});
  p.querySelectorAll('[data-img]').forEach(b=>b.onclick=()=>{S.img=b.dataset.img;prefs.img=S.img;savePrefs();save();openPanel('set');setBG(roomBG())});
@@ -1083,7 +1086,7 @@ function titleScreen(){const t=$('#title');t.style.display='flex';{const ks=(pre
  const IMGSEL_TITLE='';/* イラスト版／実写版の切替（一時停止中）
  const IMGSEL_TITLE=`<div class="imgsel"><span>画像</span><button data-ti="img" class="${im==='img'?'on':''}">イラスト版</button><button data-ti="real" class="${im==='real'?'on':''}">実写版</button></div>`; */
  b.innerHTML=`${IMGSEL_TITLE}
- <label style="color:#fff;font-size:14px;position:relative">主人公の名前<input id="nm" maxlength="8" value="${(sv&&sv.name)||'悠真'}"></label>
+ <label style="color:#fff;font-size:12px;position:relative">主人公の名前<input id="nm" maxlength="8" value="${(sv&&sv.name)||'悠真'}"></label>
  <button class="btn pri" id="bNew"><span>はじめから</span><small>12月6日 入院</small></button>
  ${sv?`<button class="btn" id="bCont"><span>つづきから</span><small>入院${sv.day}日目・${SLOTS[sv.slot].n}</small></button>`:''}`;
  $('#bNew').onclick=()=>{const n=$('#nm').value.trim()||'悠真';const keep=sv?{cg:migCG(sv.cg||{})}:{};S=NEW();Object.assign(S,keep);S.name=n.replace(/[<>&"']/g,'');S.img=prefs.img||'img';prologue()};
