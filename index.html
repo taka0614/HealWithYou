@@ -99,7 +99,7 @@ button{font:inherit;cursor:pointer}
 #title .bgm{position:absolute;top:12px;right:12px;z-index:2;border:0;border-radius:99px;background:#ffffffd9;color:var(--rose);font-weight:700;padding:6px 12px;min-height:36px}
 #title h1{font-family:"Klee One",serif;color:#fff;font-size:clamp(38px,11vw,52px);line-height:1.05;margin:0;text-shadow:0 2px 0 #d94c74,0 4px 18px #5a1830cc;position:relative;letter-spacing:.02em}
 #title p.sub{color:#fff;font-size:15px;position:relative;text-shadow:0 2px 8px #5a1830}
-#title .btn{margin-top:8px;position:relative;font-size:13px;min-height:40px;padding:8px 12px}#title .btn small{font-size:10px}
+#title .tbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:8px;position:relative}#title .tbtns .btn{margin-top:0;flex-direction:column;align-items:flex-start;gap:2px}#title .tbtns .btn small{margin-left:0;text-align:left}#title .btn{margin-top:8px;position:relative;font-size:13px;min-height:40px;padding:8px 12px}#title .btn small{font-size:10px}
 #title input{font:inherit;font-size:14px;padding:7px 10px;border-radius:12px;border:2px solid #fff;width:100%;margin-top:6px}
 #phone{position:absolute;inset:0;z-index:12;display:none;flex-direction:column;background:#f1ebf2}
 #phone.on{display:flex}
@@ -676,7 +676,7 @@ function hud(){const x=dateOf(S.day);$('#top').hidden=false;$('#tDate').textCont
 
 /* ========== 進行 ========== */
 /* 体力：行動で消費、ベッドで休むと回復。最大体力はリハビリでのみ上がる */
-const COST={call:5,date:10,rehab:15,walk:10,bath:10};
+const COST={talk:5,call:5,date:10,rehab:15,walk:10,bath:10};
 const okHp=k=>S.hp>=COST[k];
 function useHp(k){S.hp=Math.max(0,S.hp-COST[k]);hud()}
 function healHp(n){const b=S.hp;S.hp=Math.min(S.mhp,S.hp+n);hud();return S.hp-b}
@@ -731,13 +731,13 @@ async function slot(){setBGM(S.slot>=3?'night':'day');hud();hideCG();hideChar();
 async function menu(){hud();setBG(roomBG());hideChar();
  const on=IDS.filter(i=>S.met[i]&&avail(i));const bath=on.filter(i=>stage(i)>=1);const tel=IDS.filter(i=>S.ev['tel'+i]).sort((a,b)=>S.aff[b]-S.aff[a]);const unread=tel.filter(i=>!used('msg'+i)&&!avail(i)).length;
  const v=await choose(`入院${S.day}日目・${SLOTS[S.slot].n}　体力 ${S.hp}/${S.mhp}${S.hp<10?'　……体が重い。少し休もう':''}`,[
-  {ic:'☎',img:on.length?FI([...on].sort((a,b)=>(S.lover===b)-(S.lover===a)||S.aff[b]-S.aff[a])[0]):BI('station'),face:!!on.length,l:'ナースコール',s:on.length?on.map(i=>H[i].d).join('・'):'今は誰も来られない',v:'call',dis:!on.length||!okHp('call'),pri:true},
+  {ic:'☎',img:on.length?FI([...on].sort((a,b)=>(S.lover===b)-(S.lover===a)||S.aff[b]-S.aff[a])[0]):BI('station'),face:!!on.length,l:'ナースコール',s:on.length?on.map(i=>H[i].d).join('・'):'今は誰も来られない',v:'call',dis:!on.length||!okHp('talk'),pri:true},
   {ic:'＋',img:BI('rehab'),l:'リハビリ',s:S.slot<=2?`最大体力・回復度アップ（体力-${COST.rehab}）`:'朝〜夕方のみ',v:'rehab',dis:S.slot>2||!okHp('rehab')},
   {ic:'⇢',img:BI('garden'),l:'病院の中を歩く',s:S.rec<10?'まだ動けない':`車椅子OK（体力-${COST.walk}）`,v:'walk',dis:S.rec<10||!okHp('walk')},
   {ic:'♨',img:BI(S.rec<40?'room_eve':'bath'),l:S.rec<40?'体拭き（ベッドで清拭）':'お風呂・体拭き',s:(S.slot!==2&&S.slot!==3)?'夕方・夜のみ':used('bath')?'今日は済んだ':S.ev.bathLast?'ひとりで入浴':bath.length?bath.map(i=>H[i].d).join('・'):'担当できる人がいない',v:'bath',dis:(S.slot!==2&&S.slot!==3)||used('bath')||(!bath.length&&!S.ev.bathLast)||!okHp('bath')},
   {ic:'✉',img:tel.length?FI(tel[0]):BI('room_day'),face:!!tel.length,l:'スマホ（メッセージ）',s:!tel.length?'友達になると連絡先を交換できる':unread?`新着 ${unread}件`:'時間は進まない',v:'phone',dis:!tel.length},
   {ic:'☾',img:BI('room_night'),l:S.slot===4?'眠る':'ベッドで休む',s:S.slot===4?'体力が全回復':`体力 +${Math.ceil(S.mhp*.5)}`,v:'rest'}]);
- if(v==='call'){const id=on.length===1?on[0]:await choose('誰を呼ぶ？',[...on.map(i=>({img:FI(i),face:true,l:H[i].name,s:STAGES[stage(i)],v:i})),{l:'やめておく',v:null}]);if(!id)return menu();useHp('call');return talk(id)}
+ if(v==='call'){const id=on.length===1?on[0]:await choose('誰を呼ぶ？',[...on.map(i=>({img:FI(i),face:true,l:H[i].name,s:STAGES[stage(i)],v:i})),{l:'やめておく',v:null}]);if(!id)return menu();return talk(id)}
  if(v==='rehab'){setBG('rehab');const g=10+Math.floor(Math.random()*5);S.rec+=g;useHp('rehab');const mb=S.mhp;S.mhp=Math.min(100,S.mhp+3+Math.floor(Math.random()*3));hud();await say('',`${narr('rehab')}（回復 +${g}／最大体力 +${S.mhp-mb}／体力 -${COST.rehab}）`);
   const w=IDS.find(i=>S.met[i]&&avail(i)&&Math.random()<.4);if(w){showChar(w,'smile');{const c=NAR.cheer[w][stage(w)>=3?1:0];showChar(w,c[1]);await say(H[w].d,c[0])}gain(w,10)}return advance()}
  if(v==='rest'){const night=S.slot===4,h=healHp(night?S.mhp:Math.ceil(S.mhp*.5));if(night)S.slept=1;await say('',`${narr('rest')}（体力 +${h}${S.hp>=S.mhp?'・全回復':''}）`);return advance()}
@@ -899,11 +899,11 @@ async function talk(id){const h=H[id];setBG(roomBG());const st=stage(id);const g
  if(!used('greet'+id)){use('greet'+id);gain(id,5)}
  let n=0;while(n<3){const s=stage(id),inv=S.inv||{},has=Object.keys(inv).some(k=>inv[k]>0);
   const ds=h.dates.filter(d=>d.slots.includes(S.slot)&&S.rec>=d.rec&&(!d.talk||S.ev['dt'+id+d.cg])&&(!d.until||md(S.day)<=d.until));
-  const v=await choose(`${h.d}（${STAGES[s]}）　あと${3-n}回`,[
-   {ic:'…',img:FI(id),face:true,l:'話す',v:'talk'},{ic:'♡',img:FI(id),face:true,l:'触れ合う',s:TOUCH.filter(x=>s>=x[2]).length+'種類',v:'touch'},{ic:'♪',img:BI('shop'),l:'プレゼントする',s:has?'':'売店で買える',v:'gift',dis:!has},
+  const v=await choose(`${h.d}（${STAGES[s]}）　あと${3-n}回　体力 ${S.hp}/${S.mhp}`,[
+   {ic:'…',img:FI(id),face:true,l:'話す',s:`体力-${COST.talk}`,v:'talk',dis:!okHp('talk')},{ic:'♡',img:FI(id),face:true,l:'触れ合う',s:TOUCH.filter(x=>s>=x[2]).length+`種類（体力-${COST.talk}）`,v:'touch',dis:!okHp('talk')},{ic:'♪',img:BI('shop'),l:'プレゼントする',s:has?'':'売店で買える',v:'gift',dis:!has||!okHp('talk')},
    {ic:'✦',img:BI('rooftop_eve'),l:'院内デートに誘う',s:s<1?'友達から':used('date'+id)?'今日は済み':ds.length?(ds.length>2?ds.slice(0,2).map(d=>d.loc).join('・')+` ほか${ds.length-2}か所`:ds.map(d=>d.loc).join('・'))+`（体力-${COST.date}）`:'今は行ける場所がない',v:'date',dis:s<1||used('date'+id)||!ds.length||!okHp('date')},
    {ic:'×',img:BI('room_day'),l:'またね',v:'end'}]);
-  if(v==='end')break;n++;
+  if(v==='end')break;n++;if(v!=='date')useHp('talk');
   if(v==='talk'){const s0=stage(id);
    // デート解放の会話（条件を満たした話題があれば先に出る。×なら2日後にもう一度）
    const tg=!used('dtk'+id)&&h.dates.find(d=>d.talk&&!S.ev['dt'+id+d.cg]&&s0>=d.need&&!((S.ev['dtx'+id+d.cg]||-9)>S.day-2)&&(!d.until||md(S.day)<=d.until));
@@ -916,12 +916,12 @@ S.seen=S.seen||{};const pool=CONV[id].filter(c=>c.st<=s0).sort((a,b)=>(!!S.seen[
     const hi=s>=3?1:0;await say(S.name,k===sk?TS[k].p:k==='天気の話'?WT[wx()]:TOPICS[k]);let r=k===sk?'good':h.likes.includes(k)?'good':h.hates.includes(k)?'bad':'norm';if(id==='kaori'&&k==='恋愛の話'&&s>=3)r='good';
     const L=k===sk?TS[k][id][hi]:TALKR[id][k][hi];showChar(id,L[1]);await say(h.d,L[0]);const fresh=!used('t'+id+k);use('t'+id+k);gain(id,r==='good'?(fresh?25:8):r==='bad'?-10:(fresh?10:3))}
    else{const first=!S.seen[pick.k];S.seen[pick.k]=1;if(first)await runConv(id,pick,first);else{/* 2回目以降は短い振り返り */const L=rnd(REPLAY[id][s>=3?1:0]);showChar(id,L[1]);await say(h.d,fmt(L[0]));gain(id,3)}}}
-  if(v==='gift'){const its=Object.keys(inv).filter(k=>inv[k]>0);const it=await choose('何をあげる？',[...its.map(k=>({l:k,s:`×${inv[k]}`,v:k})),{l:'やめる',v:null}]);if(!it){n--;continue}
+  if(v==='gift'){const its=Object.keys(inv).filter(k=>inv[k]>0);const it=await choose('何をあげる？',[...its.map(k=>({l:k,s:`×${inv[k]}`,v:k})),{l:'やめる',v:null}]);if(!it){n--;S.hp+=COST.talk;hud();continue}
    inv[it]--;const good=h.gifts.includes(it);const L=(GIFTR[id][it]||[good?h.gGood:h.gNorm,good?h.gGood:h.gNorm])[s>=3?1:0];showChar(id,L[1]);if(CA.studio===id)CA.nextPose='bow';await say(h.d,fmt(L[0]));gain(id,good?45:it==='花束'?30:15)}
   if(v==='touch'){/* 解放済みから8個：見ていないもの → 今のランクのもの → ランダムの順に選び、ランク順に並べる */
    const seen=k=>S.cg[id+':'+k]||S.ev['tcs'+id+k],cur=Math.min(s,4);
    const pick8=TOUCH.filter(x=>s>=x[2]||S.free).map(x=>({x,r:Math.random()})).sort((A,B)=>(!!seen(A.x[0])-!!seen(B.x[0]))||((B.x[2]===cur)-(A.x[2]===cur))||A.r-B.r).slice(0,8).map(o=>o.x).sort((A,B)=>A[2]-B[2]);
-   const t=await choose('どうする？',[...pick8.map(([k,l,req])=>({l,s:seen(k)?'':'NEW',v:k})),{l:'やめる',v:null}]);if(!t){n--;continue}
+   const t=await choose('どうする？',[...pick8.map(([k,l,req])=>({l,s:seen(k)?'':'NEW',v:k})),{l:'やめる',v:null}]);if(!t){n--;S.hp+=COST.talk;hud();continue}
    const T=TOUCH.find(x=>x[0]===t);if(s>=T[2]||S.free){S.ev['tcs'+id+t]=1;if(T[3]){await showCGL(id,T[3],T[1].replace('する',''),S.lover===id&&LOVER_TOUCH.includes(T[3]))}if(TL5[id][t])await run(TL5[id][t][tl5hi(id,t)?'hi':'lo'],id);else if(TL[id][t])await run(TL[id][t],id);else{const L=h.touch[t];showChar(id,L[1]);await say(h.d,L[0])}hideCG();if(!used('tc'+id+t)){use('tc'+id+t);gain(id,12)}if(T[2]>=3)await caught(id)}
    else{showChar(id,h.ng[1]);await say(h.d,h.ng[0]);gain(id,-8)}}
   if(v==='date'){const d=ds.length===1?ds[0]:await choose('どこへ行く？',ds.map(x=>({l:x.loc,s:x.t,v:x})));use('date'+id);useHp('date');hideChar();setBG(d.bg);await showCGL(id,d.cg,d.t,S.lover===id&&LOVER_DATE.includes(d.cg));const dv=S.ev['dv'+id+d.cg]=(S.ev['dv'+id+d.cg]||0)+1;
@@ -1094,8 +1094,8 @@ function titleScreen(){const t=$('#title');t.style.display='flex';{const ks=(pre
  const IMGSEL_TITLE=`<div class="imgsel"><span>画像</span><button data-ti="img" class="${im==='img'?'on':''}">イラスト版</button><button data-ti="real" class="${im==='real'?'on':''}">実写版</button></div>`; */
  b.innerHTML=`${IMGSEL_TITLE}
  <label style="color:#fff;font-size:12px;position:relative">主人公の名前<input id="nm" maxlength="8" value="${(sv&&sv.name)||'悠真'}"></label>
- <button class="btn pri" id="bNew"><span>はじめから</span><small>12月6日 入院</small></button>
- ${sv?`<button class="btn" id="bCont"><span>つづきから</span><small>入院${sv.day}日目・${SLOTS[sv.slot].n}</small></button>`:''}`;
+ <div class="tbtns"><button class="btn pri" id="bNew"><span>はじめから</span><small>12月6日 入院</small></button>
+ ${sv?`<button class="btn" id="bCont"><span>つづきから</span><small>入院${sv.day}日目・${SLOTS[sv.slot].n}</small></button>`:''}</div>`;
  $('#bNew').onclick=()=>{const n=$('#nm').value.trim()||'悠真';const keep=sv?{cg:migCG(sv.cg||{})}:{};S=NEW();Object.assign(S,keep);S.name=n.replace(/[<>&"']/g,'');S.img=prefs.img||'img';prologue()};
  if(sv)$('#bCont').onclick=()=>{S=Object.assign(NEW(),fixHp(sv));migCG(S.cg);S.img=prefs.img||'img';t.style.display='none';slot()};
  b.querySelectorAll('[data-ti]').forEach(x=>x.onclick=e=>{e.stopPropagation();const nm=$('#nm').value;prefs.img=x.dataset.ti;S.img=prefs.img;savePrefs();titleScreen();$('#nm').value=nm});
