@@ -28,6 +28,7 @@ button{font:inherit;cursor:pointer}
 #bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #char{position:absolute;left:50%;bottom:22%;height:72%;transform:translateX(-50%);transition:opacity .35s;opacity:0;pointer-events:none}
 #char.on{opacity:1}
+#game.pv #acts,#game.pv #box,#game.pv #top{display:none!important}#game.pv #char{bottom:150px;height:calc(100% - 170px)}
 #char img{height:100%;width:auto;display:block;filter:drop-shadow(0 10px 18px #0005)}
 #top{position:absolute;top:0;left:0;right:0;display:flex;gap:6px;align-items:center;padding:10px 10px 18px;background:linear-gradient(#000a,#0000);color:#fff;font-size:13px;z-index:5}
 #top .d{font-weight:700;font-size:15px}
@@ -580,12 +581,18 @@ const ANIM_MESH={makoto:{w:1024,h:1536,eyes:[[500,160,26,11],[559,146,26,11]],mo
 const CA={app:null,id:null,body:null,blink:null,base:null,t:0,blinkAt:2,blinkStart:-9,talkUntil:0,imp:0,impKind:'',loading:null};
 function loadPixi(){if(window.PIXI)return Promise.resolve();if(CA.loading)return CA.loading;
  CA.loading=new Promise((ok,ng)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/pixi.js@7.4.3/dist/pixi.min.js';sc.onload=ok;sc.onerror=ng;document.head.appendChild(sc)});return CA.loading}
+/* 会話の内容から、真琴（studio）の動きを自動で決める。表情の指定（ex）がある台詞はそちらを優先 */
+const AUTO_POSE=[[/しゃが|かがん/,'crouch'],[/立ち上が|よいしょ/,'stand'],[/ありがとうございま|ごめんなさい|すみません|よろしくお願い|お願いします|失礼しま/,'bow'],
+ [/やっほ|おはよ|こんにちは|おーい|またね|じゃあね|じゃーね|行ってきます|またあとで|おやすみ/,'wave'],[/内緒|ないしょ|ナイショ|秘密/,'wink'],
+ [/ふあぁ|眠い|ねむい|あくび/,'sleepy'],[/えっ|うそ|！？|!\?|びっくり/,'surprise'],[/えへへ|照れ|恥ずかし|はずかし/,'shy'],
+ [/うーん|どうしよ|なんでだろ|困っ/,'think'],[/^「?(うん|そうだね|そっか|だよね|わかった|了解)/,'nod'],[/？」?$/,'tilt']];
+function autoPose(t){for(const [re,m] of AUTO_POSE)if(re.test(t))return m;return null}
 function studioSend(d){const f=$('#charStudio');if(!f)return;if(!CA.sready){CA.sq=(CA.sq||[]).concat(d);return}f.contentWindow.postMessage(d,'*')}
 addEventListener('message',e=>{if(e.data&&e.data.studioReady){CA.sready=true;const q=CA.sq||[];CA.sq=[];q.forEach(studioSend)}});
 function studioChar(id,ex,mode){const c=$('#char'),img=c.querySelector('img');let f=$('#charStudio');
  if(!f||f.dataset.id!==id){stopAnim();f=document.createElement('iframe');f.id='charStudio';f.dataset.id=id;f.src=STUDIO[id];f.setAttribute('allowtransparency','true');
   f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;pointer-events:none';CA.sready=false;CA.sq=[];c.appendChild(f);c.style.width=Math.round((c.clientHeight||600)*0.8)+'px';CA.studio=id}
- img.style.visibility='hidden';studioSend({mode:mode||STUDIO_MODE[ex]||'idle'})}
+ img.style.visibility='hidden';CA.lastEx=ex;studioSend({mode:mode||STUDIO_MODE[ex]||'idle'})}
 const ANIM={};
 async function animChar(id,ex){if(STUDIO[id]&&S.img==='real'){studioChar(id,ex);return}const A=ANIM[id],c=$('#char'),img=c.querySelector('img');
  if(!A||S.img!=='real'){stopAnim();img.style.visibility='';return}
@@ -627,9 +634,9 @@ function animPreview(id){const wasOn=$('#char').classList.contains('on'),prevSrc
  const bar=document.createElement('div');bar.id='animBar';bar.style.cssText='position:absolute;left:0;right:0;bottom:0;z-index:40;padding:10px;background:linear-gradient(#0000,#000c 30%);display:flex;flex-wrap:wrap;gap:6px;justify-content:center';
  const B=STUDIO[id]?[['idle','待機'],['wave','手を振る'],['happy','喜ぶ'],['surprise','驚く'],['angry','怒る'],['shy','照れる'],['sad','悲しむ'],['think','困惑'],['wink','ウインク'],['sleepy','眠そう'],['nod','うなずく'],['tilt','首を傾ける'],['bow','お辞儀'],['lean','前かがみ'],['crouch','しゃがむ'],['stand','立ち上がる'],['talkS','会話'],['close','閉じる']]:[['normal','待機'],['happy','喜ぶ'],['laugh','笑う'],['surprise','驚く'],['shy','照れる'],['love','うっとり'],['sad','悲しむ'],['angry','怒る'],['talk','口パク'],['blink','まばたき'],['close','閉じる']];
  bar.innerHTML=`<div style="width:100%;text-align:center;color:#fff;font-size:12px;opacity:.8">${H[id].name}・立ち絵アニメーション確認${ANIM[id]||STUDIO[id]?'':'（このヒロインは未対応）'}</div>`+B.map(([k,l])=>`<button class="pbtn" data-a="${k}" style="flex:0 0 auto">${l}</button>`).join('');
- $('#game').appendChild(bar);
+ $('#game').appendChild(bar);$('#game').classList.add('pv');
  bar.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const k=b.dataset.a;
-  if(k==='close'){bar.remove();S.img=prevImg;stopAnim();$('#char img').style.visibility='';if(wasOn){$('#char img').src=prevSrc}else hideChar();return}
+  if(k==='close'){bar.remove();$('#game').classList.remove('pv');S.img=prevImg;stopAnim();$('#char img').style.visibility='';if(wasOn){$('#char img').src=prevSrc}else hideChar();return}
   if(STUDIO[id]){if(k==='talkS')studioSend({mode:'idle',talk:2500});else studioSend({mode:k});return}
   if(k==='talk'){CA.talkUntil=performance.now()+2500;return}
   if(k==='blink'){CA.blinkAt=CA.t;return}
@@ -648,7 +655,7 @@ let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on
 /* ========== メッセージと選択肢 ========== */
 let onBox=null;$('#box').onclick=()=>onBox&&onBox();$('#cg').onclick=()=>onBox&&onBox();
 function say(sp,text){return new Promise(res=>{const b=$('#box'),nm=b.querySelector('.nm'),tx=b.querySelector('.tx');$('#acts').classList.remove('on');b.classList.add('on');
- nm.textContent=sp;nm.classList.toggle('on',!!sp);const full=fmt(text);if(CA.id&&sp===H[CA.id].d)CA.talkUntil=performance.now()+full.length*28+200;if(CA.studio&&sp===H[CA.studio].d)studioSend({talk:full.length*28+400});let i=0,done=false;tx.textContent='';
+ nm.textContent=sp;nm.classList.toggle('on',!!sp);const full=fmt(text);if(CA.id&&sp===H[CA.id].d)CA.talkUntil=performance.now()+full.length*28+200;if(CA.studio&&sp===H[CA.studio].d){const dur=full.length*28+400,m=(CA.lastEx==='normal'||!CA.lastEx)?autoPose(full):null;studioSend(m?{mode:m,ret:dur+900,auto:1}:{talk:dur})}let i=0,done=false;tx.textContent='';
  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const iv=setInterval(()=>{i+=1;tx.textContent=full.slice(0,i);if(i>=full.length){clearInterval(iv);done=true}},reduce?0:28);
  onBox=()=>{if(!done){clearInterval(iv);tx.textContent=full;done=true}else{onBox=null;res()}}})}
