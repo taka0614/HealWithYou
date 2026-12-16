@@ -65,7 +65,7 @@ button{font:inherit;cursor:pointer}
 #panel{position:absolute;inset:0;z-index:20;background:#1b1416ee;color:#fff;display:none;flex-direction:column;padding:16px;overflow:auto}
 #panel.on{display:flex}
 #panel h2{font-family:"Klee One",serif;font-size:24px;margin:4px 0 12px}
-#panel .close{position:sticky;top:0;align-self:flex-end;background:#fff;color:var(--ink);border:0;border-radius:10px;padding:6px 14px;font-weight:700;min-height:40px;z-index:2}
+#panel .close,#slotDlg .close{position:sticky;top:0;align-self:flex-end;background:#fff;color:var(--ink);border:0;border-radius:10px;padding:6px 14px;font-weight:700;min-height:40px;z-index:2}
 .hcard{background:#ffffff12;border-radius:14px;padding:12px;margin-bottom:10px;display:flex;gap:12px}
 .hcard .fc{width:64px;height:64px;border-radius:12px;overflow:hidden;flex:none;background:#fff2}
 .hcard .fc img{width:100%;height:auto;margin-top:-6px}
@@ -84,6 +84,9 @@ button{font:inherit;cursor:pointer}
 .hfx{position:absolute;top:40%;z-index:35;font-size:34px;pointer-events:none;display:flex;flex-direction:column;align-items:center;animation:hfx 1.5s ease-out forwards;text-shadow:0 2px 8px #0006}.hfx small{font-size:13px;font-weight:700;color:#fff;background:#0006;border-radius:99px;padding:1px 8px}.hfx.up{color:#ff6b9a}.hfx.down{color:#9aa}
 @keyframes hfx{0%{opacity:0;transform:translateY(10px) scale(.6)}20%{opacity:1;transform:translateY(0) scale(1.1)}100%{opacity:0;transform:translateY(-90px) scale(1)}}.hfx.down{animation-name:hfxd}@keyframes hfxd{0%{opacity:0;transform:scale(1.3)}20%{opacity:1;transform:scale(1) rotate(-8deg)}60%{transform:translateY(10px) rotate(8deg)}100%{opacity:0;transform:translateY(40px)}}
 .phg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.phg button{border:0;padding:0;background:#ffffff14;border-radius:8px;overflow:hidden;display:flex;flex-direction:column}.phg img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:#ffffff10}.phg span{font-size:11px;color:#fff;padding:3px 4px}
+.flash{position:absolute;inset:0;background:#fff;z-index:60;pointer-events:none;animation:flash .5s ease-out forwards}@keyframes flash{0%{opacity:.95}100%{opacity:0}}
+.sll{display:grid;gap:8px}.sl{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#ffffff14;border-radius:10px;padding:10px 12px}.si{display:flex;flex-direction:column;gap:2px;font-size:13px;min-width:0}.si small{opacity:.8;font-size:11px}.sb{display:flex;gap:6px;flex:none}.sl .pbtn{min-height:36px;padding:6px 12px;font-size:13px;white-space:nowrap;flex:none;width:auto;margin:0}.si{flex:1}
+#slotDlg{position:absolute;inset:0;z-index:40;background:#1b1416f2;color:#fff;padding:16px;overflow:auto;display:flex;flex-direction:column}
 .afl{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.afl button{border:2px solid #fff;background:#ffffff22;color:#fff;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700}.afl button.on{background:#fff;color:var(--rose)}
 .gal button{font-size:12px}
 .gal button{aspect-ratio:9/16;border:0;border-radius:8px;overflow:hidden;background:#ffffff14;color:#fff9;font-size:11px;padding:0;position:relative}
@@ -789,6 +792,7 @@ function guide(){const L=[
  ['約束','ヒロインから「明日の夕方、屋上に来てくれる？」のように約束を持ちかけられることがあります。約束の時間にメニューの「約束の場所へ行く」を選ぶと大きく上がり、すっぽかすと下がります。カレンダーにも載ります。'],
  ['嫉妬','ひとりばかり呼んでいると、ほかのヒロインがすねることがあります。触れ合いを見られると、いちばん親しいヒロインの親密度が大きく下がります。'],
  ['エンディング','恋人がいれば、親密度900以上でハッピー、さらに回復100％と「大事なイベント」を見ているとトゥルー。恋人がいなければ、片思い・友情・ノーマルのどれかになります。ステータス画面に条件の達成状況が出ます。'],
+ ['セーブ','行動するたびに自動でセーブされ、タイトルの「つづきから」で再開できます。メニューの「セーブ・ロード」では、5つのスロットに手動で保存できます。分かれ道の前に保存しておくと、ほかのエンディングを取り直せます。'],
  ['便利な機能','会話ウィンドウの右上の「AUTO」で自動送り、「SKIP」で一度読んだ文章を飛ばせます。アルバムの一枚絵から「回想する」で場面を見直せます。']];
  return `<h2>遊び方</h2>`+L.map(([t,x])=>`<div class="gd"><b>${t}</b><p>${x}</p></div>`).join('')}
 
@@ -850,7 +854,7 @@ async function promOffer(id){const o=promAsk(id);if(!o)return;const P3=PROM[id];
  if(v){S.prom=o;await say(H[id].d,{kaori:'「……そう。待ってるわ」',makoto:'「ほんと！？　約束だよ！」',mio:'「……はい。約束、です」',yuzu:'「やった〜！　約束ですよ〜！」'}[id]);toast(`📌 ${dateOf(o.day).getMonth()+1}/${dateOf(o.day).getDate()} ${SLOTS[o.slot].n}・${P3.place}`)}
  else await say(H[id].d,'「そっか。じゃあ、また今度ね」')}
 async function promKeep(){const o=S.prom,id=o.id,P3=PROM[id];dl(id,'prom');S.prom=null;ACH.prom++;saveAch();S.ev.promKept=(S.ev.promKept||0)+1;
- hideChar();setBG(P3.bg);showCG(id,id+'_promise','約束の場所');await run(stage(id)>=3?P3.hi:P3.lo,id);hideCG();gain(id,30)}
+ hideChar();setBG(P3.bg);showCG(id,id+'_promise','約束の場所');await run(stage(id)>=3?P3.hi:P3.lo,id);await takePhoto(id,'shot_promise','約束の場所');hideCG();gain(id,30)}
 function promMissed(){const o=S.prom;if(!o)return null;if(S.day>o.day||(S.day===o.day&&S.slot>o.slot)){S.prom=null;S.aff[o.id]=Math.max(0,S.aff[o.id]-20);heartFx(o.id,-20);{const dd=S.day;S.day=o.day;dl(o.id,'pmiss');S.day=dd}return PROM[o.id].miss+`（${H[o.id].d}の親密度 -20）`}return null}
 
 /* 退院が近づく演出：残り5日から、会話のはじめに寂しさがにじむ */
@@ -949,8 +953,53 @@ function diaryLinks(){const A=ACH.diary||{};return `<div class="afl" style="marg
 const PHOTO_T=()=>Object.assign({selfie:'部屋着の写真',bathing:'お風呂の写真',towel:'湯上がりの写真',loungewear:'おやすみ前の写真'},PHT);
 function photoLog(id,key){ACH.ph=ACH.ph||{};if(!ACH.ph[id+':'+key]){ACH.ph[id+':'+key]=1;saveAch()}}
 function photoPage(){const T=PHOTO_T(),A=ACH.ph||{};Object.keys(S.cg||{}).forEach(k=>{const [i,kk]=k.split(':');if(T[kk]&&H[i])A[i+':'+kk]=1});ACH.ph=A;
- return `<h2>写真 <small>${Object.keys(A).length}枚</small></h2><p class="note">LINEで届いた写真です。押すと大きく表示します。</p>`+IDS.map(i=>{const ks=Object.keys(T).filter(k=>A[i+':'+k]);
-  return `<h3 style="color:#fff;font-size:15px;margin:12px 0 6px">${H[i].name} <small>${ks.length}枚</small></h3>`+(ks.length?`<div class="phg">${ks.map(k=>`<button data-ph="${i}|${k}"><img alt="" src="${P()}/${i}/${k}.webp" onerror="this.style.visibility='hidden'"><span>${T[k]}</span></button>`).join('')}</div>`:'<p class="note">まだ写真がありません。</p>')}).join('')}
+ const SH=ACH.shot||{};return `<h2>写真 <small>${Object.keys(A).length+Object.keys(SH).length}枚</small></h2><p class="note">LINEで届いた写真と、あなたが撮った写真です。押すと大きく表示します。</p>`+IDS.map(i=>{const ks=Object.keys(T).filter(k=>A[i+':'+k]);
+  return `<h3 style="color:#fff;font-size:15px;margin:12px 0 6px">${H[i].name} <small>${ks.length}枚</small></h3>`+(ks.length?`<div class="phg">${ks.map(k=>`<button data-ph="${i}|${k}"><img alt="" src="${P()}/${i}/${k}.webp" onerror="this.style.visibility='hidden'"><span>${T[k]}</span></button>`).join('')}</div>`:'<p class="note">まだ写真がありません。</p>')+((sk=>sk.length?`<div style="color:#fff9;font-size:12px;margin:8px 0 4px">📷 あなたが撮った写真</div><div class="phg">${sk.map(k=>{const kk=k.split(':')[1];return `<button data-ph="${i}|${kk}"><img alt="" src="${P()}/${i}/${kk}.webp" onerror="this.style.visibility='hidden'"><span>${SH[k]}</span></button>`}).join('')}</div>`:'')(Object.keys(SH).filter(k=>k.startsWith(i+':'))))}).join('')}
+
+/* ========== 呼び方の変化／主人公が写真を撮る ========== */
+/* ヒロインからの呼ばれ方（親密度の段階ごと：知り合い,友達,気になる人,特別な人,恋人,スペシャル） */
+const CALLN={kaori:['さん','さん','さん','くん','',''],makoto:['くん','くん','くん','くん','',''],mio:['さん','さん','さん','くん','くん',''],yuzu:['さん','くん','くん','くん','','']};
+const callName=id=>{const st=stage(id),k=S.ev['cn'+id]?st:Math.min(st,2);return S.name+CALLN[id][k]};
+/* ヒロインの台詞の中の「悠真くん／さん」を、今の呼び方に置き換える */
+function callFix(id,t){if(!id||!CALLN[id]||!S.name)return t;return t.replace(new RegExp(S.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(くん|さん|君|ちゃん)?','g'),callName(id))}
+const spId=sp=>IDS.find(i=>H[i].d===sp);
+/* 特別な人になったとき：呼び方を変える場面。主人公からの呼び方も選べる */
+const HCALL={kaori:{def:'香先生',opt:['香さん','香'],ask:[['h','「ねえ。……病院の外でも『先生』って呼ぶつもり？」','shy'],['h','「私も、あなたのこと、名前で呼ぶことにするわ。……{c}」','love']],ok:{'香さん':'「……香さん。ふふ、悪くないわね」','香':'「っ……いきなり呼び捨て？　……もう一回、言って」','香先生':'「……そう。まあ、それもあなたらしいわね」'}},
+ makoto:{def:'真琴',opt:['まこ','真琴'],ask:[['h','「ねえ{p}くん。……小さい頃、わたしのこと何て呼んでたか覚えてる？」','shy'],['h','「わたしも、そろそろ変えようかな。……{c}、なんてね」','love']],ok:{'まこ':'「……！　覚えててくれたんだ。まこ、って……えへへ、久しぶり」','真琴':'「うん。……やっぱり、{p}くんに呼ばれる『真琴』が一番好き」'}},
+ mio:{def:'澪さん',opt:['澪','澪さん'],ask:[['h','「……あの。ひとつ、お願いしてもいいですか」','shy'],['h','「名前、呼び捨てで……呼んでもらえたら。私も、{c}って呼びますから」','love']],ok:{'澪':'「……はい。……もう一度、呼んでください」','澪さん':'「……いえ。今のままでも、うれしいです」'}},
+ yuzu:{def:'柚子さん',opt:['柚子','柚子ちゃん'],ask:[['h','「{p}くん、いつまで『さん』付けなんですか〜？」','laugh'],['h','「わたし、ずっと呼んでほしかったんです。……{c}も、名前で呼んでいいですか？」','shy']],ok:{'柚子':'「えへへ……呼ばれちゃいました。顔、あっついです〜」','柚子ちゃん':'「ちゃん付け……なんか子ども扱いされてる気がします〜。でも、うれしい！」'}}};
+const hName=id=>(S.hc||{})[id]||HCALL[id].def;
+async function callScene(id){if(S.ev['cn'+id]||stage(id)<3)return;S.ev['cn'+id]=1;const C=HCALL[id];
+ await run(C.ask.map(x=>[x[0],x[1].replace('{c}',callName(id)),x[2]]),id);
+ const v=await choose(`${H[id].d}を何て呼ぶ？`,[...C.opt.map(o=>({l:`「${o}」`,v:o})),...(C.opt.includes(C.def)?[]:[{l:`「${C.def}」のまま`,v:C.def}])]);
+ S.hc=S.hc||{};S.hc[id]=v;await say(S.name,`「……${v}」`);showChar(id,'love');await say(H[id].d,fmt(C.ok[v]||C.ok[C.def]||'「……うん」'));gain(id,15);dl(id,'callname',v)}
+
+/* 主人公が写真を撮る：デートや約束の場所で。写真フォルダの「あなたが撮った写真」に入る
+   一枚絵：real_img/<id>/shot_<デートの一枚絵の名前>.webp ／ shot_promise.webp */
+const SHOTR={kaori:{lo:'「……写真？　撮るなら、ちゃんと撮りなさいよ」',hi:'「……もう。可愛く撮れてなかったら、消すから」'},makoto:{lo:'「え、撮るの？　ちょっと待って、前髪！」',hi:'「えへへ、ピース！　……あとで送ってね」'},mio:{lo:'「……写真、ですか。……慣れていなくて」',hi:'「……あなたにだけ、ですよ」'},yuzu:{lo:'「わっ、撮ってくれるんですか〜！　はい、にっこり〜！」',hi:'「ちゃんと可愛く撮ってくださいね、{p}くん！」'}};
+async function takePhoto(id,key,t){if(S.ev['shot'+id+key])return;const v=await choose('写真を撮る？',[{ic:'📷',l:'写真を撮る',v:1},{ic:'…',l:'撮らない',v:0}]);if(!v)return;
+ S.ev['shot'+id+key]=1;await say(H[id].d,callFix(id,fmt(SHOTR[id][stage(id)>=3?'hi':'lo'])));
+ const f=document.createElement('div');f.className='flash';$('#game').appendChild(f);setTimeout(()=>f.remove(),500);
+ showCG(id,key,'写真：'+t);ACH.shot=ACH.shot||{};ACH.shot[id+':'+key]=t;saveAch();toast('📷 写真フォルダに保存しました');await say('','カシャッ。……いい写真が撮れた。');gain(id,3)}
+
+/* ========== セーブスロット（手動5つ＋オートセーブ） ========== */
+const SLOTN=5,slotKey=n=>'hwy_slot'+n;
+const readSlot=n=>{try{return JSON.parse(localStorage.getItem(slotKey(n))||'null')}catch(e){return null}};
+function slotInfo(sv){if(!sv)return '<small>― 空き ―</small>';const d=dateOf(sv.day),l=sv.lover&&H[sv.lover]?`恋人：${H[sv.lover].d}`:(()=>{const t=IDS.filter(i=>(sv.met||{})[i]).sort((a,b)=>(sv.aff[b]||0)-(sv.aff[a]||0))[0];return t?`${H[t].d} ${STAGES[Math.min(5,[100,250,450,700,900].filter(x=>(sv.aff[t]||0)>=x).length)]}`:''})();
+ return `<b>入院${sv.day}日目（${d.getMonth()+1}/${d.getDate()}）${SLOTS[sv.slot]?SLOTS[sv.slot].n:''}</b><small>${sv.name||''}・${l}・回復${Math.min(100,sv.rec||0)}％</small>`}
+function slotList(canSave){const fmtT=ts=>{const d=new Date(ts);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+ let h=`<h2>${canSave?'セーブ・ロード':'ロード'}</h2><p class="note">${canSave?'行動メニューが出ているときにセーブできます。ロードすると、その時間帯のはじめから再開します。':'セーブした場所から再開します。'}</p><div class="sll">`;
+ const auto=load();h+=`<div class="sl"><div class="si"><small>オートセーブ（つづきから）</small>${slotInfo(auto)}</div><div class="sb">${auto?'<button class="pbtn" data-sl="load" data-n="0">ロード</button>':''}</div></div>`;
+ for(let n=1;n<=SLOTN;n++){const x=readSlot(n);h+=`<div class="sl"><div class="si"><small>スロット${n}${x?'　'+fmtT(x.ts):''}</small>${slotInfo(x&&x.S)}</div><div class="sb">${canSave?`<button class="pbtn" data-sl="save" data-n="${n}">セーブ</button>`:''}${x?`<button class="pbtn" data-sl="load" data-n="${n}">ロード</button>`:''}${x?`<button class="pbtn" data-sl="del" data-n="${n}" style="opacity:.6">消す</button>`:''}</div></div>`}
+ return h+'</div>'}
+function bindSlots(root,canSave,after){root.querySelectorAll('[data-sl]').forEach(b=>b.onclick=e=>{e.stopPropagation();const n=+b.dataset.n,k=b.dataset.sl,x=n?readSlot(n):null;
+  if(!b.dataset.ok&&(k==='del'||(k==='save'&&x)||(k==='load'&&canSave))){b.dataset.ok=1;b.textContent=k==='save'?'上書きする？':k==='load'?'本当にロード？':'本当に消す？';b.style.background='var(--rose)';return}
+  if(k==='save'){if($('#box').classList.contains('on')&&!$('#acts').classList.contains('on')){toast('会話中はセーブできません');return}try{localStorage.setItem(slotKey(n),JSON.stringify({ts:Date.now(),S}));toast(`スロット${n}にセーブしました`)}catch(er){toast('セーブできませんでした')}after()}
+  else if(k==='del'){localStorage.removeItem(slotKey(n));toast(`スロット${n}を消しました`);after()}
+  else{const sv=n?x&&x.S:load();if(!sv)return;loadState(sv);toast(n?`スロット${n}をロードしました`:'オートセーブから再開します')}})}
+function loadState(sv){const keep={endSeen:Object.assign({},S.endSeen||{},sv.endSeen||{})};S=Object.assign(NEW(),fixHp(JSON.parse(JSON.stringify(sv))),keep);migCG(S.cg);S.img=prefs.img||'img';
+ $('#panel').classList.remove('on');$('#slotDlg')?.remove();$('#title').style.display='none';hideCG();hideChar();$('#box').classList.remove('on');$('#acts').classList.remove('on');onBox=null;save();slot()}
+function slotDialog(){let d=$('#slotDlg');if(d)d.remove();d=document.createElement('div');d.id='slotDlg';const r=()=>{d.innerHTML=`<button class="close" id="sdClose">閉じる</button>`+slotList(false);d.querySelector('#sdClose').onclick=()=>d.remove();bindSlots(d,false,r)};r();$('#game').appendChild(d)}
 
 async function sick(){S.ev.sickDone=1;const n=IDS.filter(i=>S.met[i]).sort((a,b)=>S.aff[b]-S.aff[a])[0];setBG('room_day');hideChar();
  await say('','……体が重い。頭がぼうっとする。どうやら、熱を出してしまったらしい。');
@@ -958,7 +1007,7 @@ async function sick(){S.ev.sickDone=1;const n=IDS.filter(i=>S.met[i]).sort((a,b)
  await say('','その日は一日、ベッドの中で過ごした。……夜には、熱もすっかり下がっていた。');S.hp=S.mhp;S.slot=4;hud()}
 
 function say(sp,text){return new Promise(res=>{const b=$('#box'),nm=b.querySelector('.nm'),tx=b.querySelector('.tx');$('#acts').classList.remove('on');b.classList.add('on');
- nm.textContent=sp;nm.classList.toggle('on',!!sp);const full=fmt(text);if(CA.id&&sp===H[CA.id].d)CA.talkUntil=performance.now()+full.length*28+200;if(CA.studio&&sp===H[CA.studio].d){const dur=full.length*28+400,ap=((HERO_POSE[CA.studio]||[]).find(([re])=>re.test(full))||[])[1]||autoPose(full),fp=CA.nextPose;CA.nextPose=null;const m=fp||((HERO_POSE[CA.studio]||[]).some(([re])=>re.test(full))||PRIO_POSE.includes(ap)||CA.lastEx==='normal'||!CA.lastEx?ap:null);studioSend(m?{mode:m,ret:dur+900,auto:1}:{talk:dur})}else if(CA.studio&&!sp){const np=narrPose(full);if(np)CA.nextPose=np}let i=0,done=false;tx.textContent='';
+ nm.textContent=sp;nm.classList.toggle('on',!!sp);const full=INREP?fmt(text):callFix(spId(sp),fmt(text));if(CA.id&&sp===H[CA.id].d)CA.talkUntil=performance.now()+full.length*28+200;if(CA.studio&&sp===H[CA.studio].d){const dur=full.length*28+400,ap=((HERO_POSE[CA.studio]||[]).find(([re])=>re.test(full))||[])[1]||autoPose(full),fp=CA.nextPose;CA.nextPose=null;const m=fp||((HERO_POSE[CA.studio]||[]).some(([re])=>re.test(full))||PRIO_POSE.includes(ap)||CA.lastEx==='normal'||!CA.lastEx?ap:null);studioSend(m?{mode:m,ret:dur+900,auto:1}:{talk:dur})}else if(CA.studio&&!sp){const np=narrPose(full);if(np)CA.nextPose=np}let i=0,done=false;tx.textContent='';
  const rk=hsh(sp+'|'+full),wasRead=READ[rk];if(!INREP){markRead(rk);if(CA.memo){const m=MEMO[CA.memo];if(m&&m.length<24)m.push([sp,full])}}if(MODE.skip&&!wasRead&&!INREP)setMode('skip',0);
  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
  let at=null;const fin=()=>{clearTimeout(at);onBox=null;res()};
@@ -1094,7 +1143,7 @@ async function shop(){while(true){const v=await choose(`売店（所持金 ${S.m
 
 const sleep=ms=>new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion:reduce)').matches?0:ms));
 function phLog(){return $('#phLog')}
-function bub(who,t){const d=document.createElement('div');d.className='bb '+who;d.textContent=fmt(t);phLog().appendChild(d);phLog().scrollTop=1e6;
+function bub(who,t){const d=document.createElement('div');d.className='bb '+who;d.textContent=who==='her'?callFix(S._chat,fmt(t)):fmt(t);phLog().appendChild(d);phLog().scrollTop=1e6;
  if(who!=='sys'&&S._chat){(S.mlog[S._chat]=S.mlog[S._chat]||[]).push([who,fmt(t)]);if(S.mlog[S._chat].length>40)S.mlog[S._chat].shift()}}
 function phChoose(opts){return new Promise(res=>{const c=$('#phCh');c.innerHTML=opts.map((o,i)=>`<button data-i="${i}">${o.l}</button>`).join('');
  c.querySelectorAll('button').forEach(b=>b.onclick=()=>{c.innerHTML='';res(opts[+b.dataset.i].v)})})}
@@ -1228,7 +1277,9 @@ const YUZU_OEN=[[['「こんばんは〜。小児科のお仕事終わったの�
  [['「えへへ、小児科のお仕事、急いで終わらせてきちゃいました〜」','shy'],['「夕方の応援、自分から立候補したんです。……理由は、ないしょです」','love'],['「今日は会えない日だと思ってました？　……来ちゃいました〜」','laugh']]];
 async function talk(id){const h=H[id];setBG(roomBG());const st=stage(id);let g=pickGreet(id,st);if(id==='yuzu'&&S.day%2===1&&!used('oen')){use('oen');g=rnd(YUZU_OEN[st>=3?1:0])}showChar(id,g[1]);if(CA.studio===id)CA.nextPose='wave';await say(h.d,g[0]);await byeLine(id);logTalk(id);
  {const j=jealous(id);if(j){showChar(id,JL[id][0][2]);await run(JL[id].map(x=>[x[0],x[1].replace('{j}',NICK[j]),x[2]]),id);gain(id,-10);dl(id,'jealous',j)}}
+ if(S.hc&&S.hc[id]&&!used('hcg'+id)){use('hcg'+id);await say(S.name,`「${['おはよう','やあ','お疲れさま','こんばんは','……起きてたの'][S.slot]}、${S.hc[id]}」`)}
  if(S.day===BDAY[id]&&!S.ev['bd'+id]&&stage(id)>=1)await birthday(id);
+ await callScene(id);
  if(!used('greet'+id)){use('greet'+id);gain(id,5)}
  let n=0;while(n<3){const s=stage(id),inv=S.inv||{},has=Object.keys(inv).some(k=>inv[k]>0&&!HPI[k]);
   const ds=h.dates.filter(d=>d.slots.includes(S.slot)&&S.rec>=d.rec&&(!d.talk||S.ev['dt'+id+d.cg])&&(!d.until||md(S.day)<=d.until));
@@ -1259,7 +1310,7 @@ S.seen=S.seen||{};const pool=CONV[id].filter(c=>c.st<=s0).sort((a,b)=>(!!S.seen[
    else{showChar(id,h.ng[1]);await say(h.d,h.ng[0]);gain(id,-8)}}
   if(v==='date'){const d=ds.length===1?ds[0]:await choose('どこへ行く？',ds.map(x=>({l:x.loc,s:x.t,v:x})));use('date'+id);useHp('date');dl(id,'date',d.loc);if(CA.studio===id&&WALK_POSE[id]){studioSend({mode:'walk'});await sleep(1400)}hideChar();setBG(d.bg);await showCGL(id,d.cg,d.t,S.lover===id&&LOVER_DATE.includes(d.cg));const dv=S.ev['dv'+id+d.cg]=(S.ev['dv'+id+d.cg]||0)+1;
    if(dv===1)await run(d.lines,id);else{/* 2回目以降：天気・季節の一文と、恋人前/恋人の短い会話 */const se=season(),w=wx();await say('',`${d.loc}。`+(DREPN[se]||DREPN[w]||DREPN.base));const L=rnd(DREP[id][S.lover===id?1:0]);await say(h.d,fmt(L[0]))}
-   hideCG();gain(id,dv===1?40:20);break}
+   await takePhoto(id,'shot_'+d.cg,d.t);hideCG();gain(id,dv===1?40:20);break}
  }
  if(!used('enc')&&Math.random()<.15){const oth=IDS.filter(i=>i!==id&&S.met[i]&&stage(i)>=1);if(oth.length){use('enc');await encounter(id,rnd(oth))}}
  await promOffer(id);
@@ -1418,15 +1469,16 @@ $('#menuBtn').onclick=()=>openPanel('status');
 function endList(){const E=S.endSeen||{},T=['true','happy','lover','bad','unrequited','friend'];const n=IDS.reduce((a,i)=>a+T.filter(t=>E[i+':'+t]).length,0)+(E.normal?1:0);
  return `<h2 style="font-size:16px">エンディング <small style="font-size:13px">${n}/${IDS.length*T.length+1}</small></h2><div class="endl">${IDS.map(i=>`<div><b>${H[i].d}</b>${T.map(t=>`<span class="${E[i+':'+t]?'on':''}">${E[i+':'+t]?END_NAME[t].replace('エンド',''):'？？？'}</span>`).join('')}</div>`).join('')}<div><b>共通</b><span class="${E.normal?'on':''}">${E.normal?'ノーマル':'？？？'}</span></div></div>`}
 function openPanel(tab){$('#notif')?.classList.remove('on');const p=$('#panel');p.classList.add('on');
- const tabs=[['status','ステータス'],['cal','カレンダー'],['album','アルバム'],['photo','写真'],['ach','実績'],['guide','遊び方'],['set','設定'],['files','画像ファイル一覧']];
+ const tabs=[['save','セーブ・ロード'],['status','ステータス'],['cal','カレンダー'],['album','アルバム'],['photo','写真'],['ach','実績'],['guide','遊び方'],['set','設定'],['files','画像ファイル一覧']];
  let h=`<button class="close" id="pClose">閉じる</button><div class="row2" style="margin:6px 0 12px">${tabs.map(([k,n])=>`<button class="pbtn ${k===tab?'on':''}" data-t="${k}">${n}</button>`).join('')}</div>`;
  if(tab==='status'){h+=`<h2>${S.name}の入院カルテ</h2><p class="note">入院${S.day}日目／退院まであと${Math.max(0,LAST-S.day)}日・回復度${Math.min(100,S.rec)}%・体力${S.hp}/${S.mhp}</p><p class="note">体力は行動するたびに減り、ベッドで休むと回復します（夜に眠ると全回復）。最大体力はリハビリでしか上がりません。</p>`+
   IDS.map(id=>{const x=H[id];if(!S.met[id])return `<div class="hcard"><div class="fc"></div><div><b>？？？</b><div class="note">まだ出会っていない</div></div></div>`;
    const sched=['朝','昼','夕方','夜','深夜'].filter((_,s)=>avail(id,S.day,s)).join('・')||'お休み';
    return `<div class="hcard"><div class="fc" style="background:#fbe9ee url('${FI(id)}') 50% 4%/300% no-repeat"></div><div style="flex:1"><b>${x.name}</b><span class="tag">${STAGES[stage(id)]}</span>
    <div class="note" style="margin:2px 0">${x.age}歳・${x.job}<br>${x.prof}</div><div class="bar"><i style="width:${S.aff[id]/10}%"></i></div>
-   <div class="note" style="margin:0">親密度 ${S.aff[id]}　今日の勤務：${sched}<br>好きな話題：${x.likes.join('・')}<br>誕生日：${S.ev['bdk'+id]||S.ev['bd'+id]?bdStr(id)+(S.ev['bd'+id]===1?'（お祝いした）':''):'？？？（LINEでわかる）'}　大事なイベント：${S.ev[id+x.ev.key]?'✓ 見た':'まだ'}${S.lover===id?`<br>トゥルーエンドへ：親密度900 ${S.aff[id]>=900?'✓':'✗'}・回復100％ ${S.rec>=100?'✓':'✗'}・大事なイベント ${S.ev[id+x.ev.key]?'✓':'✗'}`:''}</div></div></div>`}).join('')+
+   <div class="note" style="margin:0">親密度 ${S.aff[id]}　今日の勤務：${sched}<br>好きな話題：${x.likes.join('・')}<br>呼ばれ方：${callName(id)}　呼び方：${hName(id)}<br>誕生日：${S.ev['bdk'+id]||S.ev['bd'+id]?bdStr(id)+(S.ev['bd'+id]===1?'（お祝いした）':''):'？？？（LINEでわかる）'}　大事なイベント：${S.ev[id+x.ev.key]?'✓ 見た':'まだ'}${S.lover===id?`<br>トゥルーエンドへ：親密度900 ${S.aff[id]>=900?'✓':'✗'}・回復100％ ${S.rec>=100?'✓':'✗'}・大事なイベント ${S.ev[id+x.ev.key]?'✓':'✗'}`:''}</div></div></div>`}).join('')+
    `<p class="note">親密度：友達100／気になる人250／特別な人450／700で告白イベント／スペシャル900</p>`}
+ if(tab==='save')h+=slotList(true);
  if(tab==='cal')h+=calendar();
  if(tab==='guide')h+=guide();
  if(tab==='photo')h+=photoPage();
@@ -1444,7 +1496,7 @@ function openPanel(tab){$('#notif')?.classList.remove('on');const p=$('#panel');
   <button class="pbtn" data-dbg="rec">回復度・体力を100にする</button><button class="pbtn" data-dbg="money">所持金 +10,000円</button><button class="pbtn ${S.free?'on':''}" data-dbg="free">ふれあい制限なし・アルバム全開放：${S.free?'ON':'OFF'}</button>
   <button class="pbtn" data-dbg="title">タイトルへ戻る（自動保存済み）</button>`}
  if(tab==='files'){const L=[`背景：${P()}/bg/`,'  '+Object.keys(BGS).filter(k=>k!=='black').map(k=>k+'.webp').join('  ')];
-  IDS.forEach(id=>{const x=H[id];L.push('',`${H[id].name}：${P()}/${id}/`,'  立ち絵：'+EXPR.map(e=>e+'.webp').join('  '),'  一枚絵：'+['meet',...x.dates.map(d=>d.cg),x.ev.key,'wipe','bath','wet','foam','xmas','newyear','nade','hand','lean','hug','xmas_hug','kiss','found','bandage','shoulder','twoshot','whisper','hairtie','muffler','kiss_cheek','hightouch','pinky','poke','palm','forehead','hair','aan','arm','backhug','kiss_forehead','confess','visit','yakin','heart','lap','yakin_blanket','yakin_doze','yakin_snack','yakin_window','yakin_story','yakin_photo','yakin_dawn','ending','selfie','bathing','towel','loungewear','ph_morning','ph_lunch','ph_commute','ph_night','ph_rain','ph_snow','ph_xmas','ph_newyear','ph_cafe','ph_home',...Object.keys(END_T).map(k=>id+'_end_'+k),id+'_birthday',id+'_promise',id+'_sick',id+'_countdown',id+'_end_invite',id+'_end_hotel',id+'_end_witness'].map(k=>k+'.webp').join('  '))});
+  IDS.forEach(id=>{const x=H[id];L.push('',`${H[id].name}：${P()}/${id}/`,'  立ち絵：'+EXPR.map(e=>e+'.webp').join('  '),'  一枚絵：'+['meet',...x.dates.map(d=>d.cg),x.ev.key,'wipe','bath','wet','foam','xmas','newyear','nade','hand','lean','hug','xmas_hug','kiss','found','bandage','shoulder','twoshot','whisper','hairtie','muffler','kiss_cheek','hightouch','pinky','poke','palm','forehead','hair','aan','arm','backhug','kiss_forehead','confess','visit','yakin','heart','lap','yakin_blanket','yakin_doze','yakin_snack','yakin_window','yakin_story','yakin_photo','yakin_dawn','ending','selfie','bathing','towel','loungewear','ph_morning','ph_lunch','ph_commute','ph_night','ph_rain','ph_snow','ph_xmas','ph_newyear','ph_cafe','ph_home',...Object.keys(END_T).map(k=>id+'_end_'+k),id+'_birthday',id+'_promise','shot_promise',...x.dates.map(d=>'shot_'+d.cg),id+'_sick',id+'_countdown',id+'_end_invite',id+'_end_hotel',id+'_end_witness'].map(k=>k+'.webp').join('  '))});
   L.push('',`共通：${P()}/common/`,'  '+['common_end_normal','common_end_bad','omake',...Object.keys(PAIRS).map(k=>'talk_'+k.replace('|','_'))].map(k=>k+'.webp').join('  '));
   h+=`<h2>画像ファイル一覧</h2><p class="note">index.html と同じ場所に、この名前で置くと自動で差し替わります（実写風は real_img/ に同じ構成で）。立ち絵は透過PNGをwebp化した縦長がおすすめです。</p><div class="files">${L.join('\n')}</div>`}
  p.innerHTML=h;
@@ -1452,6 +1504,7 @@ function openPanel(tab){$('#notif')?.classList.remove('on');const p=$('#panel');
  p.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>openPanel(b.dataset.t));
  p.querySelectorAll('[data-fb]').forEach(im=>{const id=im.dataset.fb;im.onerror=()=>{if(S.img==='real'&&im.dataset.k&&!im.dataset.tried){im.dataset.tried=1;im.src=`img/${id}/${im.dataset.k}.webp`;return}im.onerror=null;im.src=svgChar(id,'smile');im.style.objectFit='contain';im.style.background=BGS.room_eve}});
  p.querySelector('[data-omake]')?.addEventListener('click',omake);
+ if(tab==='save')bindSlots(p,true,()=>openPanel('save'));
  p.querySelectorAll('[data-diary]').forEach(b=>b.onclick=()=>{openPanel('diary:'+b.dataset.diary);p.scrollTop=0});
  p.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{const [i,k]=b.dataset.ph.split('|');const v=$('#viewer'),im=v.querySelector('img');v.querySelector('.rp')?.remove();im.src=`${P()}/${i}/${k}.webp`;v.classList.add('on')});
  p.querySelectorAll('[data-af]').forEach(b=>b.onclick=()=>{const af=openPanel.af;af[b.dataset.af]=!af[b.dataset.af];const sc=p.scrollTop;openPanel('album');p.scrollTop=sc});
@@ -1500,7 +1553,8 @@ function titleScreen(){const t=$('#title');t.style.display='flex';{const ks=(pre
  b.innerHTML=`${IMGSEL_TITLE}
  <label style="color:#fff;font-size:12px;position:relative">主人公の名前<input id="nm" maxlength="8" value="${(sv&&sv.name)||'悠真'}"></label>
  <div class="tbtns"><button class="btn pri" id="bNew"><span>はじめから</span><small>12月6日 入院</small></button>
- ${sv?`<button class="btn" id="bCont"><span>つづきから</span><small>入院${sv.day}日目・${SLOTS[sv.slot].n}</small></button>`:''}</div>`;
+ ${sv?`<button class="btn" id="bCont"><span>つづきから</span><small>入院${sv.day}日目・${SLOTS[sv.slot].n}</small></button>`:''}</div>${[1,2,3,4,5].some(n=>readSlot(n))?'<button class="btn" id="bLoad" style="margin-top:8px;justify-content:center"><span>ロード</span></button>':''}`;
+ $('#bLoad')&&($('#bLoad').onclick=slotDialog);
  $('#bNew').onclick=()=>{const n=$('#nm').value.trim()||'悠真';const keep=sv?{cg:migCG(sv.cg||{}),endSeen:sv.endSeen||{}}:{};S=NEW();Object.assign(S,keep);S.name=n.replace(/[<>&"']/g,'');S.img=prefs.img||'img';prologue()};
  if(sv)$('#bCont').onclick=()=>{S=Object.assign(NEW(),fixHp(sv));migCG(S.cg);S.img=prefs.img||'img';t.style.display='none';slot()};
  b.querySelectorAll('[data-ti]').forEach(x=>x.onclick=e=>{e.stopPropagation();const nm=$('#nm').value;prefs.img=x.dataset.ti;S.img=prefs.img;savePrefs();titleScreen();$('#nm').value=nm});
