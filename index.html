@@ -87,6 +87,9 @@ button{font:inherit;cursor:pointer}
 .flash{position:absolute;inset:0;background:#fff;z-index:60;pointer-events:none;animation:flash .5s ease-out forwards}@keyframes flash{0%{opacity:.95}100%{opacity:0}}
 .sll{display:grid;gap:8px}.sl{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#ffffff14;border-radius:10px;padding:10px 12px}.si{display:flex;flex-direction:column;gap:2px;font-size:13px;min-width:0}.si small{opacity:.8;font-size:11px}.sb{display:flex;gap:6px;flex:none}.sl .pbtn{min-height:36px;padding:6px 12px;font-size:13px;white-space:nowrap;flex:none;width:auto;margin:0}.si{flex:1}
 #slotDlg{position:absolute;inset:0;z-index:40;background:#1b1416f2;color:#fff;padding:16px;overflow:auto;display:flex;flex-direction:column}
+#logDlg{position:absolute;inset:0;z-index:45;background:#1b1416f2;color:#fff;padding:16px;overflow:auto;display:flex;flex-direction:column}#logDlg .close{position:sticky;top:0;align-self:flex-end;background:#fff;color:var(--ink);border:0;border-radius:10px;padding:6px 14px;font-weight:700;min-height:40px}
+.lg{border-bottom:1px solid #ffffff1a;padding:8px 2px}.lg b{display:block;color:#ffb3c8;font-size:13px}.lg p{margin:2px 0 0;font-size:14px;line-height:1.7}
+.btn .chk{font-style:normal;font-size:10px;background:#00000014;color:#8a7a80;border-radius:6px;padding:1px 6px;margin-left:6px;flex:none}
 .afl{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.afl button{border:2px solid #fff;background:#ffffff22;color:#fff;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700}.afl button.on{background:#fff;color:var(--rose)}
 .gal button{font-size:12px}
 .gal button{aspect-ratio:9/16;border:0;border-radius:8px;overflow:hidden;background:#ffffff14;color:#fff9;font-size:11px;padding:0;position:relative}
@@ -153,7 +156,7 @@ button{font:inherit;cursor:pointer}
     <div class="row2"><span class="pill" id="tRec"></span><span class="pill" id="tHp"></span><span class="pill" id="tMoney"></span></div>
   </div>
   <div id="toast"></div>
-  <div id="box"><div class="ctl"><button id="bAuto" type="button">AUTO</button><button id="bSkip" type="button">SKIP</button></div><div class="nm"></div><div class="tx"></div><div class="nx">▼</div></div>
+  <div id="box"><div class="ctl"><button id="bLog" type="button">LOG</button><button id="bAuto" type="button">AUTO</button><button id="bSkip" type="button">SKIP</button></div><div class="nm"></div><div class="tx"></div><div class="nx">▼</div></div>
   <div id="acts"></div>
   <div id="panel"></div>
   <div id="viewer" role="dialog" aria-label="画像を表示"><img alt=""></div>
@@ -687,6 +690,17 @@ let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on
 
 /* ========== メッセージと選択肢 ========== */
 let onBox=null;$('#box').onclick=()=>onBox&&onBox();$('#cg').onclick=()=>onBox&&onBox();
+
+/* ========== バックログ／文字速度／選んだ選択肢の印 ========== */
+const SPD={slow:[55,1.5],normal:[28,1],fast:[12,.7],instant:[0,.5]};/* [1文字の間隔ms, オートの待ち時間の倍率] */
+const spd=()=>SPD[prefs.spd||'normal']||SPD.normal;
+let LOGS=[];function logLine(sp,t){LOGS.push([sp,t]);if(LOGS.length>200)LOGS.shift()}
+function openLog(){let d=$('#logDlg');if(d)d.remove();d=document.createElement('div');d.id='logDlg';
+ d.innerHTML=`<button class="close" id="lgClose">閉じる</button><h2>バックログ</h2>`+(LOGS.length?LOGS.map(([sp,t])=>`<div class="lg">${sp?`<b>${sp}</b>`:''}<p>${t.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}</p></div>`).join(''):'<p class="note">まだ会話がありません。</p>');
+ d.onclick=e=>e.stopPropagation();d.querySelector('#lgClose').onclick=e=>{e.stopPropagation();d.remove()};$('#game').appendChild(d);d.scrollTop=d.scrollHeight}
+let CHO={};try{CHO=JSON.parse(localStorage.getItem('hwy_cho')||'{}')}catch(e){}
+const choKey=(h,l)=>hsh((h||'')+'|'+String(l).replace(/<[^>]*>/g,''));
+function choMark(h,l){CHO[choKey(h,l)]=1;clearTimeout(choMark.t);choMark.t=setTimeout(()=>{try{localStorage.setItem('hwy_cho',JSON.stringify(CHO))}catch(e){}},500)}
 /* ========== 追加機能：既読スキップ・オート／回想／誕生日／嫉妬／体調不良 ========== */
 /* 既読スキップ・オート */
 let MODE={auto:0,skip:0},INREP=false,READ={},MEMO={};
@@ -1008,16 +1022,16 @@ async function sick(){S.ev.sickDone=1;const n=IDS.filter(i=>S.met[i]).sort((a,b)
 
 function say(sp,text){return new Promise(res=>{const b=$('#box'),nm=b.querySelector('.nm'),tx=b.querySelector('.tx');$('#acts').classList.remove('on');b.classList.add('on');
  nm.textContent=sp;nm.classList.toggle('on',!!sp);const full=INREP?fmt(text):callFix(spId(sp),fmt(text));if(CA.id&&sp===H[CA.id].d)CA.talkUntil=performance.now()+full.length*28+200;if(CA.studio&&sp===H[CA.studio].d){const dur=full.length*28+400,ap=((HERO_POSE[CA.studio]||[]).find(([re])=>re.test(full))||[])[1]||autoPose(full),fp=CA.nextPose;CA.nextPose=null;const m=fp||((HERO_POSE[CA.studio]||[]).some(([re])=>re.test(full))||PRIO_POSE.includes(ap)||CA.lastEx==='normal'||!CA.lastEx?ap:null);studioSend(m?{mode:m,ret:dur+900,auto:1}:{talk:dur})}else if(CA.studio&&!sp){const np=narrPose(full);if(np)CA.nextPose=np}let i=0,done=false;tx.textContent='';
- const rk=hsh(sp+'|'+full),wasRead=READ[rk];if(!INREP){markRead(rk);if(CA.memo){const m=MEMO[CA.memo];if(m&&m.length<24)m.push([sp,full])}}if(MODE.skip&&!wasRead&&!INREP)setMode('skip',0);
+ const rk=hsh(sp+'|'+full),wasRead=READ[rk];if(!INREP){logLine(sp,full);markRead(rk);if(CA.memo){const m=MEMO[CA.memo];if(m&&m.length<24)m.push([sp,full])}}if(MODE.skip&&!wasRead&&!INREP)setMode('skip',0);
  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
  let at=null;const fin=()=>{clearTimeout(at);onBox=null;res()};
- const sched=()=>{clearTimeout(at);if(!done)return;if(MODE.skip)at=setTimeout(()=>onBox===hb&&fin(),70);else if(MODE.auto)at=setTimeout(()=>onBox===hb&&fin(),1000+full.length*45)};
- if(MODE.skip){tx.textContent=full;done=true}
- const iv=done?0:setInterval(()=>{i+=1;tx.textContent=full.slice(0,i);if(i>=full.length){clearInterval(iv);done=true;sched()}},reduce?0:28);
+ const sched=()=>{clearTimeout(at);if(!done)return;if(MODE.skip)at=setTimeout(()=>onBox===hb&&fin(),70);else if(MODE.auto)at=setTimeout(()=>onBox===hb&&fin(),(1000+full.length*45)*spd()[1])};
+ if(MODE.skip||!spd()[0]){tx.textContent=full;done=true}
+ const iv=done?0:setInterval(()=>{i+=1;tx.textContent=full.slice(0,i);if(i>=full.length){clearInterval(iv);done=true;sched()}},reduce?0:spd()[0]);
  const hb=()=>{if(!done){clearInterval(iv);tx.textContent=full;done=true;sched()}else fin()};hb.sched=sched;onBox=hb;if(done)sched()})}
 function choose(head,opts){if(MODE.skip)setMode('skip',0);return new Promise(res=>{$('#box').classList.remove('on');const a=$('#acts');
- a.innerHTML=(head?`<div class="hd">${head}</div>`:'')+opts.map((o,i)=>`<button class="btn ${o.pri?'pri':''}" data-i="${i}" ${o.dis?'disabled':''}>${o.img?`<span class="ic im ${o.face?'face':''}" style="background-image:url('${o.img}')"></span>`:o.ic?`<span class="ic">${o.ic}</span>`:''}<span>${o.l}</span>${o.s?`<small>${o.s}</small>`:''}</button>`).join('');
- a.classList.add('on');a.querySelectorAll('button').forEach(b=>b.onclick=()=>{a.classList.remove('on');res(opts[+b.dataset.i].v)})})}
+ a.innerHTML=(head?`<div class="hd">${head}</div>`:'')+opts.map((o,i)=>`<button class="btn ${o.pri?'pri':''}" data-i="${i}" ${o.dis?'disabled':''}>${o.img?`<span class="ic im ${o.face?'face':''}" style="background-image:url('${o.img}')"></span>`:o.ic?`<span class="ic">${o.ic}</span>`:''}<span>${o.l}</span>${!o.img&&CHO[choKey(head,o.l)]?'<em class="chk">選択済</em>':''}${o.s?`<small>${o.s}</small>`:''}</button>`).join('');
+ a.classList.add('on');a.querySelectorAll('button').forEach(b=>b.onclick=()=>{a.classList.remove('on');const o=opts[+b.dataset.i];if(!o.img)choMark(head,o.l);res(o.v)})})}
 async function run(lines,id){for(const [sp,t,ex] of lines){if(id&&sp==='h'&&ex)showChar(id,ex);await say(sp==='h'?H[id].d:sp==='me'?S.name:sp,t)}}
 
 /* ========== 画面上部 ========== */
@@ -1462,7 +1476,7 @@ async function prologue(){$('#title').style.display='none';hud();setBG('black');
 
 /* ========== メニュー画面 ========== */
 $('#viewer').onclick=()=>$('#viewer').classList.remove('on');
-$('#bAuto').onclick=e=>{e.stopPropagation();setMode('auto')};$('#bSkip').onclick=e=>{e.stopPropagation();setMode('skip')};
+$('#bLog').onclick=e=>{e.stopPropagation();openLog()};$('#bAuto').onclick=e=>{e.stopPropagation();setMode('auto')};$('#bSkip').onclick=e=>{e.stopPropagation();setMode('skip')};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#viewer').classList.remove('on')});
 $('#menuBtn').onclick=()=>openPanel('status');
 /* エンディング一覧（アルバムの上に表示） */
@@ -1491,7 +1505,7 @@ function openPanel(tab){$('#notif')?.classList.remove('on');const p=$('#panel');
  if(tab==='set'){const IMGSEL_SET='';/* イラスト版／実写版の切替（一時停止中）
  const IMGSEL_SET=`<button class="pbtn ${S.img==='img'?'on':''}" data-img="img">イラスト（img/）</button><button class="pbtn ${S.img==='real'?'on':''}" data-img="real">実写風（real_img/）</button>`; */
  h+=`<h2>設定</h2>${IMGSEL_SET}
-  <p class="note">実写風の画像がまだない場合は、イラストで表示されます。</p><button class="pbtn ${prefs.bgm?'on':''}" data-bgm="1">BGM：${prefs.bgm?'ON':'OFF'}</button><h2>確認用</h2>
+  <p class="note">実写風の画像がまだない場合は、イラストで表示されます。</p><button class="pbtn ${prefs.bgm?'on':''}" data-bgm="1">BGM：${prefs.bgm?'ON':'OFF'}</button><h3 style="font-size:14px;margin:10px 0 6px">文字の表示速度</h3><div class="row2">${[['slow','遅い'],['normal','普通'],['fast','速い'],['instant','一瞬']].map(([k,n])=>`<button class="pbtn ${(prefs.spd||'normal')===k?'on':''}" data-spd="${k}">${n}</button>`).join('')}</div><p class="note">オート（AUTO）で次に進むまでの時間も、速さに合わせて変わります。</p><button class="pbtn" data-chorst="1">選択肢の「選択済」の印をリセット</button><h2>確認用</h2>
   <button class="pbtn" data-dbg="anim" data-id="kaori">立ち絵アニメーションを確認（香）</button><button class="pbtn" data-dbg="anim" data-id="makoto">立ち絵アニメーションを確認（真琴）</button><button class="pbtn" data-dbg="anim" data-id="mio">立ち絵アニメーションを確認（澪）</button><button class="pbtn" data-dbg="anim" data-id="yuzu">立ち絵アニメーションを確認（柚子）</button><button class="pbtn" data-dbg="slot">次の時間帯へ進める</button><button class="pbtn" data-dbg="day">1日進める</button><button class="pbtn" data-dbg="aff">出会った全員の親密度 +100</button>
   <button class="pbtn" data-dbg="rec">回復度・体力を100にする</button><button class="pbtn" data-dbg="money">所持金 +10,000円</button><button class="pbtn ${S.free?'on':''}" data-dbg="free">ふれあい制限なし・アルバム全開放：${S.free?'ON':'OFF'}</button>
   <button class="pbtn" data-dbg="title">タイトルへ戻る（自動保存済み）</button>`}
@@ -1510,6 +1524,8 @@ function openPanel(tab){$('#notif')?.classList.remove('on');const p=$('#panel');
  p.querySelectorAll('[data-af]').forEach(b=>b.onclick=()=>{const af=openPanel.af;af[b.dataset.af]=!af[b.dataset.af];const sc=p.scrollTop;openPanel('album');p.scrollTop=sc});
  p.querySelectorAll('[data-cg]').forEach(b=>b.onclick=()=>{const [id,k]=b.dataset.cg.split('|');const v=$('#viewer'),im=v.querySelector('img');const tp=[...new Set([P(),'img'])].flatMap(d=>[`${d}/${cgDir(id,k)}/${k}.webp`,`${d}/${cgDir(id,k)}/${k}.jpg`]);let ti=0;im.onerror=()=>{ti++;if(ti<tp.length)im.src=tp[ti];else{im.onerror=null;im.src=svgChar(id,'smile')}};im.src=tp[0];v.classList.add('on');v.querySelector('.rp')?.remove();if(MEMO[id+':'+k]){const rb=document.createElement('button');rb.className='rp';rb.textContent='▶ 回想する';rb.onclick=e=>{e.stopPropagation();replay(id,k,b.dataset.cg.split('|')[2])};v.appendChild(rb)}});
  p.querySelectorAll('[data-bgm]').forEach(b=>b.onclick=()=>{toggleBGM();openPanel('set')});
+ p.querySelectorAll('[data-spd]').forEach(b=>b.onclick=()=>{prefs.spd=b.dataset.spd;savePrefs();openPanel('set')});
+ p.querySelector('[data-chorst]')?.addEventListener('click',()=>{CHO={};try{localStorage.removeItem('hwy_cho')}catch(e){}toast('選択済の印をリセットしました')});
  p.querySelectorAll('[data-img]').forEach(b=>b.onclick=()=>{S.img=b.dataset.img;prefs.img=S.img;savePrefs();save();openPanel('set');setBG(roomBG())});
  p.querySelectorAll('[data-dbg]').forEach(b=>b.onclick=async()=>{const k=b.dataset.dbg;
   if(k==='aff'){IDS.forEach(i=>{if(S.met[i]){S.aff[i]=Math.min(S.lover===i?1000:720,S.aff[i]+100)}});toast('親密度 +100');openPanel('set')}
