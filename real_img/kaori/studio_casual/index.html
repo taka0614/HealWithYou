@@ -1,0 +1,56 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>studio casual kaori</title>
+<style>html,body{margin:0;height:100%;background:transparent;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%}</style><body>
+<script src="https://cdn.jsdelivr.net/npm/pixi.js@7.4.3/dist/pixi.min.js"></script>
+<script>
+/* 白石香の私服の立ち絵モーション（idle.webp だけでも動く。doctor_v2 を元に、ゲーム用に組み替え）
+   ポーズ画像をクロスフェードで切り替え、メッシュで呼吸・揺れ・口パクなどを付ける */
+(async function(){
+const POSES=['idle','talk','happy','surprise','angry','think','sad','wave','walk','lean','crouch','mid','shy'];
+// ゲーム側のモード名 → この立ち絵で使うポーズ
+const MAP={idle:'idle',talk:'talk',happy:'happy',laugh:'happy',smile:'happy',surprise:'surprise',angry:'angry',think:'think',sad:'sad',wave:'wave',greet:'wave',walk:'walk',lean:'lean',bow:'lean',crouch:'crouch',stand:'idle',shy:'shy',wink:'happy',sleepy:'idle',nod:'idle',tilt:'think'};
+const app=new PIXI.Application({resizeTo:window,backgroundAlpha:0,antialias:true});document.body.appendChild(app.view);
+const tex={};await Promise.all(POSES.map(async k=>{try{tex[k]=await PIXI.Assets.load(k+'.webp')}catch(e){}}));for(const k of POSES)if(!tex[k])tex[k]=tex.idle;/* 足りないポーズは待機で代用 */
+const NX=33,NY=49,root=new PIXI.Container();app.stage.addChild(root);
+const mk=()=>{const m=new PIXI.SimplePlane(tex.idle,NX,NY);root.addChild(m);return m};
+const A=mk(),B=mk();B.alpha=0;const base=Float32Array.from(A.geometry.getBuffer('aVertexPosition').data);
+let cur='idle',logical='idle',queue=[],fade=null,t=0,el=0;
+function layout(){const s=Math.min(app.screen.width/1024,app.screen.height/1536)*.98;root.scale.set(s);root.position.set((app.screen.width-1024*s)/2,app.screen.height-1536*s)}
+layout();
+function go(k){if(!(k in MAP))return;logical=k;el=0;const p=MAP[k];
+ const crouched=['crouch','mid'].includes(cur)||['crouch','mid'].includes(queue[queue.length-1]);
+ if(p==='crouch'&&cur!=='crouch')queue=['lean','mid','crouch'];
+ else if(p!=='crouch'&&crouched)queue=['mid','lean',p];
+ else queue=[p];
+ queue=queue.filter((v,i)=>i||v!==cur)}
+function next(){if(fade||!queue.length)return;const k=queue.shift();if(k===cur)return next();
+ B.texture=tex[k];B.alpha=0;fade={to:k,time:0,dur:queue.length?.22:.34}}
+function deform(m,w){const b=m.geometry.getBuffer('aVertexPosition'),a=b.data;
+ const breath=Math.sin(t*2.1)*1.6,sway=Math.sin(t*1.7)*1.2,L=logical;
+ for(let i=0;i<a.length;i+=2){const x=base[i],y=base[i+1],u=x/1024,v=y/1536,up=Math.max(0,1-v/.75),torso=Math.exp(-Math.pow((v-.33)/.22,2)),head=Math.max(0,1-v/.3);
+  let dx=sway*up+breath*(u-.5)*torso,dy=-breath*torso;
+  if(L==='talk')dy+=Math.sin(t*9)*.7*head;
+  if(L==='wave')dx+=Math.sin(t*6)*3*Math.exp(-Math.pow((u-.2)/.16,2)-Math.pow((v-.22)/.17,2));
+  if(L==='walk'){dx+=Math.sin(t*5)*2*up;dy-=Math.abs(Math.sin(t*5))*3*up}
+  if(L==='happy'||L==='laugh')dy-=Math.abs(Math.sin(el*5))*4*up*Math.exp(-el*.6);
+  if(L==='surprise')dy-=6*up*Math.exp(-el*4);
+  if(L==='angry')dx+=Math.sin(el*30)*2*up*Math.exp(-el*5);
+  if(L==='nod')dy+=Math.max(0,Math.sin(el*5))*6*head*(el<1.3);
+  if(L==='tilt'||L==='wink')dx+=(y-460)*-.025*head*Math.min(1,el*3);
+  if(L==='sleepy')dy+=(1+Math.sin(t*1.3))*3*head;
+  if(L==='bow')dy+=Math.min(1,el*2)*10*up;
+  a[i]=x+dx;a[i+1]=y+dy}b.update()}
+app.ticker.add(()=>{const dt=Math.min(app.ticker.deltaMS/1000,.05);t+=dt;el+=dt;layout();next();
+ if(fade){fade.time+=dt;const q=Math.min(1,fade.time/fade.dur),e=q*q*(3-2*q);B.alpha=e;
+  if(q>=1){A.texture=tex[fade.to];cur=fade.to;B.alpha=0;fade=null;next()}}
+ deform(A);deform(B)});
+window.character={play:go,getMode:()=>logical};
+})().catch(e=>console.error(e));
+</script>
+<script>
+/* ゲーム本体からの指示を受け取る（postMessage）。{mode:'happy',ret:ミリ秒} / {talk:ミリ秒} */
+(function(){let q=[],talkT=null,retT=null,base='idle';const ready=()=>window.character&&typeof character.play==='function';
+ function apply(d){if(d.mode){base=d.mode;clearTimeout(talkT);clearTimeout(retT);character.play(d.mode);if(d.ret){const m=d.mode;retT=setTimeout(()=>{if(character.getMode()===m){base='idle';character.play(m==='crouch'?'stand':'idle')}},d.ret)}}
+  if(d.talk){if(base==='idle'||base==='talk'){character.play('talk');clearTimeout(talkT);talkT=setTimeout(()=>{if(character.getMode()==='talk')character.play('idle')},d.talk)}}}
+ addEventListener('message',e=>{const d=e.data||{};if(ready())apply(d);else q.push(d)});
+ const iv=setInterval(()=>{if(ready()){clearInterval(iv);q.forEach(apply);q=[];parent.postMessage({studioReady:1},'*')}},100);})();
+</script></html>
