@@ -783,10 +783,10 @@ async function overhear(){if(used('ovh'))return;const ks=Object.keys(PAIRS).filt
 /* 年越し：12月31日の夜、誰と年越しを迎えるか選ぶ。元日の「病院のお正月」はその相手になる
    一枚絵：real_img/<id>/<id>_countdown.webp */
 const NYE={
- kaori:[['','当直の合間に、香先生が屋上に連れ出してくれた。遠くで除夜の鐘が鳴っている。'],['h','「……ここなら、誰にも見つからないでしょう」','smile'],['h','「10、9、8……ふふ、子どもみたいね、私」','laugh'],['h','「あけましておめでとう。……今年も、あなたの主治医でいさせて」','love']],
- makoto:[['','消灯後、真琴がそっと病室に入ってきた。手には年越しそばのカップ。'],['h','「えへへ、内緒で持ってきちゃった。毎年一緒に食べてたでしょ？」','laugh'],['h','「あ、もうすぐ！　3、2、1……」','surprise'],['h','「あけましておめでとう、{p}くん！　今年もよろしくね！」','love']],
+ kaori:[['','仕事を終えた香先生が、コート姿で病室に顔を出し、そのまま屋上に連れ出してくれた。遠くで除夜の鐘が鳴っている。'],['h','「……ここなら、誰にも見つからないでしょう」','smile'],['h','「10、9、8……ふふ、子どもみたいね、私」','laugh'],['h','「あけましておめでとう。……今年も、あなたの主治医でいさせて」','love']],
+ makoto:[['','消灯後、仕事帰りの真琴がそっと病室に入ってきた。手には年越しそばのカップ。'],['h','「えへへ、内緒で持ってきちゃった。毎年一緒に食べてたでしょ？」','laugh'],['h','「あ、もうすぐ！　3、2、1……」','surprise'],['h','「あけましておめでとう、{p}くん！　今年もよろしくね！」','love']],
  mio:[['','夜勤中の澪さんが、窓辺に呼んでくれた。冬の星が、いつもよりくっきり見える。'],['h','「……年が変わる瞬間、星を見ているのが好きなんです」','smile'],['h','「…………」','shy'],['h','「……あけましておめでとうございます。今年最初に話したのが、あなたでよかった」','love']],
- yuzu:[['','誕生日の夜。柚子さんが、休憩時間に病室へ駆け込んできた。'],['h','「間に合った〜！　誕生日の最後と、新しい年の最初、{p}くんと一緒がよかったんです」','laugh'],['h','「せーのっ……ハッピーニューイヤー！」','laugh'],['h','「えへへ……今年も、いっぱい一緒にいてくださいね」','love']]};
+ yuzu:[['','誕生日の夜。仕事を終えた柚子さんが、私服のまま病室へ駆け込んできた。'],['h','「間に合った〜！　誕生日の最後と、新しい年の最初、{p}くんと一緒がよかったんです」','laugh'],['h','「せーのっ……ハッピーニューイヤー！」','laugh'],['h','「えへへ……今年も、いっぱい一緒にいてくださいね」','love']]};
 async function newYearEve(){if(md(S.day)!==1231||S.slot!==3||S.ev.nye)return;S.ev.nye=1;
  const can=IDS.filter(i=>S.met[i]&&stage(i)>=1);setBG('room_night');hideChar();
  await say('','12月31日、大晦日の夜。今年も、あと少しで終わる。……誰と、年越しの瞬間を迎えよう。');
@@ -801,7 +801,11 @@ const NOTI={/* 勤務外のときにだけ出る通知。d＝勤務日の朝・�
  makoto:{d:['今日は遅番だから、午前中ひま〜','お昼なに食べた？','見て見て！'],n:['仕事終わった〜！','ねえ、起きてる？','おやすみの前に一言！'],o:['今日はお休み〜！','見て見て！']},
  mio:{d:['……起きました','……今日は晴れですね','……夕方から勤務です'],n:['……今夜は星がきれいです'],o:['……今日はお休みです','……今夜は星がきれいです']},
  yuzu:{d:['おはようございます〜！','{p}くん、元気ですか〜？'],n:['お仕事終わりました〜！','おやすみなさい〜','今日も一日おつかれさまでした〜！'],o:['今日はお休みです〜🍮','{p}くん、元気ですか〜？']}};
-function notify(){if(used('nt'+S.slot))return;const c=IDS.filter(i=>S.ev['tel'+i]&&!used('msg'+i)&&!avail(i));if(!c.length||Math.random()>=.4)return;
+/* LINEが届く日：性格ごと。真琴は2日に1回、香・柚子は3日に1回、澪は4日に1回。恋人と誕生日は毎日
+   届く日をずらして、1日に0〜2通に収まるようにしている */
+const MSG_EVERY={makoto:2,kaori:3,yuzu:3,mio:4},MSG_OFF={makoto:0,kaori:0,yuzu:1,mio:3};
+const msgDay=(i,d=S.day)=>S.lover===i||BDAY[i]===d||(d+MSG_OFF[i])%MSG_EVERY[i]===0;
+function notify(){if(used('nt'+S.slot))return;const c=IDS.filter(i=>S.ev['tel'+i]&&msgDay(i)&&!used('msg'+i)&&!avail(i));if(!c.length||Math.random()>=.4)return;
  use('nt'+S.slot);const i=rnd(c),m=rnd(NOTI[i][![0,1,2,3].some(k=>avail(i,S.day,k))?'o':S.slot>=2?'n':'d']).replace('{p}',S.name);let n=$('#notif');
  if(!n){n=document.createElement('div');n.id='notif';$('#game').appendChild(n)}
  n.innerHTML=`<span class="ph-face" style="background-image:url('${FI(i)}')"></span><span><b>${H[i].d}</b><br>${m}</span>`;n.classList.add('on');
@@ -813,7 +817,7 @@ function guide(){const L=[
  ['体力','行動するたびに体力が減ります。ナースコールでの会話・触れ合い・プレゼントは1回5、リハビリ15、散歩・入浴10、デート10。「ベッドで休む」で半分、夜に「眠る」と全回復します。最大体力はリハビリでしか上がりません。売店の体力回復アイテムは1日2本まで、使っても時間は進みません。'],
  ['体調不良','体力5以下のまま夜を越える日が2日続くと、熱を出して1日寝込みます。いちばん親しいヒロインが看病に来てくれます。'],
  ['親密度','知り合い→友達（100）→気になる人（250）→特別な人（450）→700で告白イベント→恋人→スペシャル（900）。会話、プレゼント、デート、触れ合いで上がります。'],
- ['LINE','スマホで連絡先を交換したヒロインとやり取りできます。その日に一度もトークを開かないと「未読」（-5）、読んで返さないと「既読スルー」（-10）で、翌朝に親密度が下がります。恋人は1.5倍です。'],
+ ['LINE','スマホで連絡先を交換したヒロインとやり取りできます。メッセージが届く日は、真琴は2日に1回、香と柚子は3日に1回、澪は4日に1回です（恋人と誕生日は毎日）。届いた日に一度もトークを開かないと「未読」（-5）、読んで返さないと「既読スルー」（-10）で、翌朝に親密度が下がります。恋人は1.5倍です。'],
  ['誕生日','LINEの一覧に「誕生日が近い友だち」が出ます。当日に会うかLINEで祝うと親密度アップ。好きなものを贈ると大きく上がります。忘れると翌朝すねられます。'],
  ['約束','ヒロインから「明日の夕方、屋上に来てくれる？」のように約束を持ちかけられることがあります。約束の時間にメニューの「約束の場所へ行く」を選ぶと大きく上がり、すっぽかすと下がります。カレンダーにも載ります。'],
  ['嫉妬','ひとりばかり呼んでいると、ほかのヒロインがすねることがあります。触れ合いを見られると、いちばん親しいヒロインの親密度が大きく下がります。'],
@@ -1061,7 +1065,7 @@ function fixHp(o){if(o.slot>3){o.slot=0;o.day=(o.day||1)+1}if(o.mhp==null){o.mhp
 const MSG_PEN={unread:5,ignore:10},MSG_PEN_LOVER=1.5;
 const MSG_SULK={kaori:{unread:'香先生からのメッセージ、未読のままだった……。',ignore:'香先生から「……既読、ついてるわよ」とだけ届いていた。'},makoto:{unread:'真琴から「おーい、生きてる？」とスタンプが3つ届いていた。',ignore:'真琴から「既読スルーはひどくない！？」と届いていた。'},mio:{unread:'澪さんからのメッセージ、開かないままだった……。',ignore:'澪さんから「……忙しかったですよね。すみません」と届いていた。'},yuzu:{unread:'柚子さんから「{p}くん、見てます〜？」と届いていた。',ignore:'柚子さんから「むぅ……既読ついてるのに〜」と届いていた。'}};
 function msgPenalty(d){const out=[];IDS.forEach(i=>{if(BDAY[i]===d&&S.met[i]&&stage(i)>=1&&!S.ev['bd'+i]){S.ev['bd'+i]=-1;S.aff[i]=Math.max(0,S.aff[i]-15);heartFx(i,-15);{const dd=S.day;S.day=d;dl(i,'bdmiss');S.day=dd}out.push(BD[i].sulk+`（${H[i].d}の親密度 -15）`)}});IDS.filter(i=>S.ev['tel'+i]&&S.met[i]).forEach(i=>{const k=x=>S.daily[d+':'+x+i];let t=null;
- if(!k('msg'))t='unread';else if(k('read')&&!k('rep'))t='ignore';if(!t)return;
+ if(!msgDay(i,d))return;if(!k('msg'))t='unread';else if(k('read')&&!k('rep'))t='ignore';if(!t)return;
  const n=Math.round(MSG_PEN[t]*(S.lover===i?MSG_PEN_LOVER:1));S.aff[i]=Math.max(0,S.aff[i]-n);{const dd=S.day;S.day=d;dl(i,t);S.day=dd}heartFx(i,-n);out.push(MSG_SULK[i][t].replace('{p}',S.name)+`（${H[i].d}の親密度 -${n}）`)});return out}
 async function advance(){S.slot++;let pen=[];if(S.slot>3){S.slot=0;S.day++;S.low=S.hp<=5?(S.low||0)+1:0;if(!S.slept)healHp(Math.round(S.mhp*.3));S.slept=0;if(S.day>1&&S.day<LAST)pen=msgPenalty(S.day-1)}save();
  {const pm=promMissed();if(pm){hideChar();await say('','……しまった。約束の時間を、すっぽかしてしまった。');await say('',pm);hud()}}
@@ -1117,7 +1121,7 @@ async function slot(){setBGM(S.slot>=3?'night':'day');hud();hideCG();hideChar();
  save();menu()}
 
 async function menu(){hud();setBG(roomBG());hideChar();notify();
- const on=IDS.filter(i=>S.met[i]&&avail(i));const bath=on.filter(i=>stage(i)>=1);const tel=IDS.filter(i=>S.ev['tel'+i]).sort((a,b)=>S.aff[b]-S.aff[a]);const unread=tel.filter(i=>!used('msg'+i)&&!avail(i)).length;
+ const on=IDS.filter(i=>S.met[i]&&avail(i));const bath=on.filter(i=>stage(i)>=1);const tel=IDS.filter(i=>S.ev['tel'+i]).sort((a,b)=>S.aff[b]-S.aff[a]);const unread=tel.filter(i=>msgDay(i)&&!used('msg'+i)&&!avail(i)).length;
  const pr=S.prom&&S.prom.day===S.day&&S.prom.slot===S.slot?S.prom:null;
  const v=await choose(`入院${S.day}日目・${SLOTS[S.slot].n}　体力 ${S.hp}/${S.mhp}${S.hp<10?'　……体が重い。少し休もう':''}`,[...(pr?[{ic:'📌',img:BI(PROM[pr.id].bg),l:'約束の場所へ行く',s:`${H[pr.id].d}・${PROM[pr.id].place}`,v:'prom',pri:true}]:[]),
   {ic:'☎',img:on.length?FI([...on].sort((a,b)=>(S.lover===b)-(S.lover===a)||S.aff[b]-S.aff[a])[0]):BI('station'),face:!!on.length,l:'ナースコール',s:on.length?on.map(i=>H[i].d).join('・'):'今は誰も来られない',v:'call',dis:!on.length||!okHp('talk'),pri:true},
@@ -1213,10 +1217,16 @@ async function bathPhoto(id){const B=BATHPH[id];S.ev['ph'+id+'_'+S.day]=1;
 const PHX={"kaori": {"selfie": {"lo": ["今日も部屋着。……変わり映えしないわよ？", "はい。……これで満足？"], "hi": ["また？　……あなたも飽きないわね", "……毎日送ってると、照れなくなってきたかも。嘘、まだ照れる"]}, "ph_lunch": {"lo": ["ちょうどお昼。職員食堂の定食よ", "栄養バランスは完璧。……見せる相手がいるのは、悪くないわね"], "hi": ["お昼なの。あなたと一緒に食べたかったな", "……今日の唐揚げ、ひとつ取っておけばよかった"]}, "ph_commute": {"lo": ["帰り道。駅のホーム、寒いわ", "明日も回診、行くわね"], "hi": ["仕事終わり。……真っ先にあなたに送っちゃった", "早く明日にならないかしら"]}, "ph_rain": {"lo": ["すごい雨。傘、持ってきてよかった", "あなたは病室で濡れなくていいわね"], "hi": ["雨の日は、なんだか人恋しくなるの", "……あなたの病室に寄り道したくなる天気ね"]}, "ph_xmas": {"lo": ["駅前のイルミネーション。……医者だってこういうの見るのよ", "サンタ帽は、看護師さんにかぶせられたの"], "hi": ["イルミネーション、あなたと見たかった", "来年は、隣で見ましょう。……約束よ"]}, "ph_newyear": {"lo": ["初詣に来たわ。おみくじ、大吉", "健康運は「回復に向かう」ですって。あなたのことかしら"], "hi": ["初詣。……あなたの回復を、ちゃんとお願いしてきたわ", "恋愛運は「待ち人来たる」。……もう来てるけど"]}, "ph_morning": {"hi": ["おはよう。……寝起きなの、見ないで", "でも、一番にあなたに送りたかったの"]}, "ph_night": {"hi": ["当直明けの帰り道。白い息、見える？", "疲れたけど……あなたの顔を思い出したら、少し元気になった"]}, "ph_snow": {"hi": ["雪よ。手袋の上に、ほら", "あなたと雪、見たかったな。屋上なら見えるかしら"]}, "ph_cafe": {"hi": ["お休みの日のカフェ。ブラックコーヒーよ", "……向かいの席が空いてるの、ちょっとさびしいわね"]}, "ph_home": {"hi": ["久しぶりにピアノ弾いてたの", "今度、あなたのために一曲弾いてあげる"]}, "towel": {"hi": ["お風呂上がり。……髪、まだ乾いてないわ", "あなたも早く寝なさい。主治医命令よ"]}, "loungewear": {"hi": ["もう寝るところ。……おやすみの写真", "今日もお疲れさま。夢で回診に行くわね"]}}, "makoto": {"selfie": {"lo": ["また〜？　しょうがないなぁ", "はい、今日の部屋着！"], "hi": ["えへへ、待ってた？　はい！", "毎日送ってるのに、まだドキドキするの、なんでだろ"]}, "ph_lunch": {"lo": ["お昼〜！　今日はコンビニのメロンパン", "{p}くんの病院食より、たぶんおいしい（笑）"], "hi": ["お昼休み！　{p}くんの分も買っちゃいそうになった", "……退院したら、一緒にお昼食べようね"]}, "ph_commute": {"lo": ["帰り道〜！　駅、さむっ", "明日も検温、行くからね！"], "hi": ["仕事終わった〜！　……{p}くんに一番に報告", "マフラーの中で、ずっとにやけてた"]}, "ph_rain": {"lo": ["雨！　傘忘れて、コンビニで買った（泣）", "ビニール傘、これで三本目……"], "hi": ["雨だよ〜。昔、相合い傘したの覚えてる？", "……また、しようね"]}, "ph_xmas": {"lo": ["駅前のツリー！　サンタ帽、似合う？", "ナースステーションの飾り、あたしが選んだやつ"], "hi": ["イルミネーション、きれいでしょ？", "来年は、ふたりで見に行こうね！　約束！"]}, "ph_newyear": {"lo": ["あけおめ〜！　初詣来たよ", "おみくじ、中吉！　まあまあ！"], "hi": ["初詣！　{p}くんの分もお願いしてきた", "……「縁談：近くにあり」だって。えへへ"]}, "ph_morning": {"hi": ["おはよ……寝ぐせやばい", "でも、{p}くんにだけは見せてあげる"]}, "ph_night": {"hi": ["遅番終わり〜！　夜の帰り道", "白い息で、ハート作ってみた……見える？"]}, "ph_snow": {"hi": ["雪〜！！　見て見て！", "雪だるま作りたい！　退院したら一緒に作ろ！"]}, "ph_cafe": {"hi": ["お休み〜！　パンケーキのお店来た！", "今度、{p}くんも連れてくるからね"]}, "ph_home": {"hi": ["休みの日はゲーム三昧〜", "昔一緒にやったやつ。……勝負、まだついてないからね"]}, "towel": {"hi": ["お風呂上がり〜！", "ほかほか。……{p}くんも、あったかくしてね"]}, "loungewear": {"hi": ["もう寝るね〜", "おやすみ、{p}くん。夢で会おうね♡"]}}, "mio": {"selfie": {"lo": ["……また、ですか", "……部屋着です。どうぞ"], "hi": ["……待っていると思ったので", "……毎日送っていると、少し慣れてきました。……少しだけ"]}, "ph_lunch": {"lo": ["……お昼です。おにぎり", "……梅と昆布です"], "hi": ["……お昼です。……あなたの分も、握りたくなりました", "……退院したら、作ります"]}, "ph_commute": {"lo": ["……出勤前です。駅、寒いです", "……今夜も夜勤です"], "hi": ["……出勤前です。今夜も、会えますね", "……マフラーで、顔が隠れてよかったです"]}, "ph_rain": {"lo": ["……雨です", "……雨の音、病室でも聞こえますか"], "hi": ["……雨の夜は好きです", "……あなたと雨の音を聞きたいです"]}, "ph_xmas": {"lo": ["……イルミネーションです", "……帽子は、かぶりません"], "hi": ["……イルミネーションです。……少し、照れます", "……来年は、一緒に見られたら"]}, "ph_newyear": {"lo": ["……初詣です。おみくじ、小吉でした", "……「急がず進め」だそうです"], "hi": ["……初詣です。あなたのことを、お願いしました", "……恋愛運は、内緒です"]}, "ph_morning": {"hi": ["……おはようございます。夜勤明けで、ひどい顔です", "……でも、あなたには見てほしかったので"]}, "ph_night": {"hi": ["……夜勤前の帰り道、ではなく、行き道です", "……星がきれいです。あとで、窓から見てください"]}, "ph_snow": {"hi": ["……雪です", "……手袋の上で、すぐ溶けてしまいます。……あなたにも見せたかった"]}, "ph_cafe": {"hi": ["……お休みです。ココアを飲んでいます", "……向かいに、誰かいたらいいのに、と思いました"]}, "ph_home": {"hi": ["……星座の本を読んでいました", "……今度、あなたにも教えます"]}, "towel": {"hi": ["……お風呂上がりです", "……髪、まだ濡れているので。じっと見ないでください"]}, "loungewear": {"hi": ["……もう、寝ます", "……おやすみなさい。……{p}"]}}, "yuzu": {"selfie": {"lo": ["また見たいんですか〜？", "はい、今日の部屋着です〜"], "hi": ["えへへ、待ってました〜", "毎日送ってるのに、毎日照れちゃいます"]}, "ph_lunch": {"lo": ["お昼です〜！　手作りのお弁当", "卵焼き、甘めです〜"], "hi": ["お昼です〜。{p}くんの分も作りたかったな", "退院したら、毎日作っちゃいます"]}, "ph_commute": {"lo": ["帰り道です〜。さむいです", "明日もお仕事がんばります〜"], "hi": ["お仕事終わりました〜！", "真っ先に{p}くんに送りたくて〜"]}, "ph_rain": {"lo": ["雨です〜。お気に入りの傘、さしてます", "傘の柄、くまさんなんです〜"], "hi": ["雨の日は、おうちでお菓子作りしたくなります", "……一緒に、作れたらいいな"]}, "ph_xmas": {"lo": ["イルミネーションです〜！　サンタ帽、どうですか？", "小児科のクリスマス会で使ったやつです"], "hi": ["イルミネーション、すっごくきれいです〜", "来年は、{p}くんと一緒に見たいです"]}, "ph_newyear": {"lo": ["あけましておめでとうございます〜！　着物、着てみました", "おみくじ、大吉でした〜！"], "hi": ["初詣です〜。着物、どうですか？", "……{p}くんのこと、いっぱいお願いしてきました"]}, "ph_morning": {"hi": ["おはようございます〜……まだ眠いです", "寝ぐせ、ついてますよね……えへへ"]}, "ph_night": {"hi": ["夜の帰り道です〜。星が出てます", "{p}くんも、同じ空見てたらいいな"]}, "ph_snow": {"hi": ["雪です〜！　手袋に乗せてみました", "雪うさぎ、作ってもいいですか？　病室に持っていきたいです"]}, "ph_cafe": {"hi": ["お休みです〜。ショートケーキのお店に来ました", "いちご、{p}くんにあげたかったな"]}, "ph_home": {"hi": ["おうちでお菓子作り中です〜", "焼けたら、明日持っていきますね"]}, "towel": {"hi": ["お風呂上がりです〜", "ぽかぽかです。……{p}くんも、あったかくしてくださいね"]}, "loungewear": {"hi": ["もう寝ますね〜", "おやすみなさい、{p}くん。また明日です〜"]}}};
 const PHT={"ph_morning": "朝の自撮り", "ph_lunch": "お昼の自撮り", "ph_commute": "帰り道の自撮り", "ph_night": "夜道の自撮り", "ph_rain": "雨の日の自撮り", "ph_snow": "雪の日の自撮り", "ph_xmas": "クリスマスの自撮り", "ph_newyear": "初詣の自撮り", "ph_cafe": "休日のカフェ", "ph_home": "休日のおうち"};
 // 候補（優先順：季節 → 天気 → 休みの日 → 時間帯 → 恋人の夜 → 部屋着）。ph_morning/night/snow/cafe/home は特別な人から
-function photoKey(id){const st=stage(id),se=season(),w=wx(),ok=k=>!((S.ev['pd'+id+k]||-9)>S.day-3)&&(PHX[id][k][st>=3?'hi':'lo']);
- const groups=[[se==='xmas'&&'ph_xmas',se==='shogatsu'&&'ph_newyear'],[w==='rain'&&'ph_rain',w==='snow'&&'ph_snow'],OFFDAY[id](S.day)?['ph_cafe','ph_home'].sort(()=>Math.random()-.5):[],
-  [['ph_morning','ph_lunch','ph_commute','ph_night','ph_night'][S.slot]],S.lover===id&&S.slot>=3?['towel','loungewear'].sort(()=>Math.random()-.5):[]];
- for(const g of groups)for(const k of g)if(k&&ok(k))return k;return 'selfie'}
+/* LINEの写真の選び方：季節・天気・休みの日の写真は、その周回でまだ送っていなければ優先。
+   それ以外は、時間帯に合う写真のうち「まだ送っていないもの」→「いちばん前に送ったもの」の順。selfie は最初の1枚だけ */
+function photoKey(id){const st=stage(id),se=season(),w=wx(),has=k=>k&&PHX[id][k]&&PHX[id][k][st>=3?'hi':'lo'],sent=k=>S.ev['pd'+id+k];
+ for(const k of [se==='xmas'&&'ph_xmas',se==='shogatsu'&&'ph_newyear',w==='rain'&&'ph_rain',w==='snow'&&'ph_snow'])if(has(k)&&!sent(k))return k;
+ let pool=[...(OFFDAY[id](S.day)?['ph_cafe','ph_home']:[]),...(S.slot<=1?['ph_morning','ph_lunch']:['ph_commute','ph_night']),...(S.lover===id&&S.slot>=3?['towel','loungewear']:[])].filter(has);
+ if(!pool.length)pool=Object.keys(PHX[id]).filter(k=>has(k)&&k!=='selfie'&&(S.lover===id||!['towel','loungewear'].includes(k)));
+ const pick=a=>a[Math.floor(Math.random()*a.length)];let fresh=pool.filter(k=>!sent(k));if(fresh.length)return pick(fresh);
+ /* 時間帯の写真を送り切ったら、ほかの時間帯の「今日撮った写真」もまだ送っていなければ使う */
+ fresh=['ph_morning','ph_lunch','ph_commute','ph_night'].filter(k=>has(k)&&!sent(k));if(fresh.length)return pick(fresh);
+ return pool.sort((x,y)=>sent(x)-sent(y))[0]}
 async function sendPhoto(id){const P0=PHOTO[id];
  if(S.ev['ph'+id+'_'+S.day]){for(const m of P0.again){await sleep(700);bub('her',m)}return}
  if(S.lover===id&&S.cg[id+':lap']&&!S.ev['bathph'+id]){S.ev['bathph'+id]=1;await bathPhoto(id);return}/* 湯船→湯上がり→おやすみ は初回だけ */
@@ -1256,7 +1266,7 @@ async function phone(){S.mlog=S.mlog||{};const ph=$('#phone');ph.classList.add('
      b.innerHTML=`<span class="ph-face" style="background-image:url('${FI(i)}')"></span><span><b>${H[i].name}</b><br><small style="color:#c0607e">${d===0?'今日が誕生日です！':`あと${d}日（${bdStr(i)}）`}</small></span>${d===0&&S.ev['bd'+i]!==1?'<span class="dot">🎂</span>':''}`;
      b.onclick=()=>chat(i);phLog().appendChild(b)});
     const hd2=document.createElement('div');hd2.className='ph-bdh';hd2.textContent='トーク';phLog().appendChild(hd2)}
-   tel.forEach(i=>{const b=document.createElement('button');b.className='ph-item';const last=(S.mlog[i]||[]).slice(-1)[0];const nw=!used('msg'+i)&&!avail(i);
+   tel.forEach(i=>{const b=document.createElement('button');b.className='ph-item';const last=(S.mlog[i]||[]).slice(-1)[0];const nw=msgDay(i)&&!used('msg'+i)&&!avail(i);
     b.innerHTML=`<span class="ph-face" style="background-image:url('${FI(i)}')"></span><span><b>${H[i].name}</b><br><small style="color:#8a7a80">${last?last[1].slice(0,18).replace(/[<>&]/g,''):'（まだやり取りがありません）'}</small></span>${nw?'<span class="dot">新着</span>':''}`;
     b.onclick=()=>chat(i);phLog().appendChild(b)})};
   const close=()=>{ph.classList.remove('on');S._chat=null;save();done()};
@@ -1264,6 +1274,7 @@ async function phone(){S.mlog=S.mlog||{};const ph=$('#phone');ph.classList.add('
   const chat=async id=>{S._chat=id;$('#phName').textContent=H[id].name;$('#phFace').style.backgroundImage=`url('${FI(id)}')`;phLog().innerHTML='';
    (S.mlog[id]||[]).forEach(([w,t])=>{if(t.startsWith('📷 写真')){photoBub(id,({bathpic:'bathing',yuagari:'towel',oyasumi:'loungewear'})[t.split(':')[1]]||t.split(':')[1]||'selfie',false);return}const d=document.createElement('div');d.className='bb '+w;d.textContent=t;phLog().appendChild(d)});phLog().scrollTop=1e6;
    if(used('msg'+id)){bub('sys','今日のやり取りはここまで');return}
+   if(!msgDay(id)){bub('sys','今日はまだメッセージが届いていません');return}
    use('msg'+id);
    if(S.day===BDAY[id]&&!S.ev['bd'+id]&&stage(id)>=1){await sleep(600);bub('her',BD[id].line);use('read'+id);const c=await phChoose([{l:'お誕生日おめでとう！',v:1},{l:'返信しないでおく（既読スルー）',v:0}]);if(!c){bub('sys','既読');save();return}
     use('rep'+id);S.ev['bd'+id]=1;ACH.bd[id]=1;saveAch();dl(id,'bday');bub('me','お誕生日おめでとう！');await sleep(800);bub('her',id==='mio'?'……ありがとうございます。うれしいです':id==='kaori'?'……ありがと。覚えててくれたのね':'ありがと〜！　うれしい！');gain(id,15);save();bub('sys','今日のやり取りはここまで');return}
