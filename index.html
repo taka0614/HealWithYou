@@ -566,7 +566,7 @@ function avail(id,d=S.day,s=S.slot){
  if(id==='yuzu')return d%2===0?(s===1||s===2):(s===2&&S.ev.visitDayyuzu!==d);
 }
 const GAIN_MUL=1.2;/* 1日4回になった分、親密度の上がり方を強める */
-function gain(id,n){if(n>0)n=Math.round(n*GAIN_MUL);const before=stage(id),old=S.aff[id];let v=S.aff[id]+n;if(S.lover!==id)v=Math.min(v,720);S.aff[id]=Math.max(0,Math.min(1000,v));
+function gain(id,n){if(n>0)n=Math.round(n*GAIN_MUL*(S.disHalf===id?.5:1));const before=stage(id),old=S.aff[id];let v=S.aff[id]+n;if(S.lover!==id)v=Math.min(v,720);S.aff[id]=Math.max(0,Math.min(1000,v));
  try{heartFx(id,S.aff[id]-old)}catch(e){}const af=stage(id);if(af>before)setTimeout(()=>toast(`${H[id].d}が「${STAGES[af]}」になった`),900);}
 
 /* ========== 画像（無い時は自前の絵） ========== */
@@ -743,6 +743,29 @@ async function birthday(id){const B=BD[id],h=H[id],inv=S.inv||{};S.ev['bd'+id]=1
  if(v!=='say'){inv[v]--;await say(S.name,`「誕生日おめでとう。これ、${v}」`)}else await say(S.name,'「誕生日おめでとう！」');
  ACH.bd[id]=1;saveAch();dl(id,'bday');hideChar();showCG(id,id+'_birthday','誕生日');await run(B.ok,id);gain(id,v==='say'?15:h.gifts.includes(v)?40:25);hideCG()}
 
+/* ========== 不満度：ひとりばかりだと、ほかのヒロインの不満がたまる ========== */
+const DIS_RATE={kaori:1,makoto:1,mio:.7,yuzu:1.2},DIS_HEAL={kaori:1,makoto:1,mio:1,yuzu:1.5},DIS_BIG={kaori:30,makoto:30,mio:40,yuzu:30};
+const DIS_DOWN={talk:20,date:20,visit:20,gift:30,prom:40,xmas:30,nye:30,bday:30,sick:30,confess:100,rep:10};
+const dis=id=>(S.dis||{})[id]||0;
+function disCap(id){return S.lover&&S.lover!==id?59:100}
+function disSet(id,v){S.dis=S.dis||{};S.dis[id]=Math.max(0,Math.min(disCap(id),Math.round(v)))}
+function disDown(id,type){const n=DIS_DOWN[type];if(n&&S.met[id])disSet(id,dis(id)-n*DIS_HEAL[id])}
+function disMark(id){const v=dis(id);return v>=90?'🔥':v>=60?'💢':v>=30?'💭':''}
+function disDay(d){const L=S.dlog||{},met=i=>(L[d+':'+i]||[]).some(x=>DIS_DOWN[x[0]]&&x[0]!=='rep'),cnt=i=>(L[d+':'+i]||[]).filter(x=>DIS_DOWN[x[0]]&&x[0]!=='rep').length;
+ IDS.forEach(i=>{if(!S.met[i]||met(i)||OFFDAY[i](d))return;let add=10;if(IDS.some(j=>j!==i&&cnt(j)>=2))add+=5;if(S.lover&&S.lover!==i)add=5;
+  disSet(i,dis(i)+add*DIS_RATE[i]);if(dis(i)>=60){const dd=S.day;S.day=d;dl(i,'lonely');S.day=dd}})}
+const DIS1={kaori:[['h','「……あら。久しぶりね。忘れられてるのかと思ったわ」','normal']],makoto:[['h','「……あ、来たんだ。最近ぜんぜん呼んでくれないから、忘れられたかと思った」','sad']],mio:[['h','「……お久しぶりです。……いえ、何でもありません」','normal']],yuzu:[['h','「あ〜！　{p}くん、やっと呼んでくれました〜。寂しかったんですよ？」','sad']]};
+const DIS2={kaori:[['h','「……用件は手短にね。私も暇じゃないの」','angry']],makoto:[['h','「……ふーん。今日はあたしの番なんだ。ふーん」','angry']],mio:[['h','「……ご用件は、何でしょうか」','sad']],yuzu:[['h','「……むぅ。わたし、ちょっとすねてますからね」','angry']]};
+const DIS3={
+ kaori:{s:[['h','「ねえ。ひとつだけ聞いていい？」','angry'],['h','「私のこと、ただの主治医だと思ってる？　……最近のあなた、見てて分かるのよ」','sad'],['h','「別に、責めてるわけじゃない。……ただ、少し寂しかっただけ」','sad']],c:['「ごめん。ちゃんと話したかった」','「最近、忙しくて……」'],ok:[['h','「……そう。なら、いいわ。次からは、ちゃんと顔を見せなさい」','smile']],ng:[['h','「……忙しい、ね。そういうことにしておくわ」','sad']]},
+ makoto:{s:[['h','「ねえ、{p}くん。あたし、怒ってるからね」','angry'],['h','「ほかの子とばっかり楽しそうにしてさ。……幼馴染なんて、いつでも会えると思ってるでしょ」','sad'],['h','「……ずっと待ってたの、ばかみたいじゃん」','sad']],c:['「ごめん。真琴に会いたかった」','「たまたまだよ」'],ok:[['h','「……もう。そういうこと言われたら、許すしかないじゃん」','shy']],ng:[['h','「……たまたま、ね。ふーん」','angry']]},
+ mio:{s:[['h','「……あの。少しだけ、いいですか」','sad'],['h','「私は、我慢するのは得意なんです。……でも、ずっと平気なわけじゃ、ないです」','sad'],['','澪さんの目に、うっすらと涙がにじんでいた。']],c:['「寂しい思いをさせてごめん」','「気にしすぎだよ」'],ok:[['h','「……はい。その言葉だけで、十分です」','smile']],ng:[['h','「……そう、ですね。私が気にしすぎでした」','sad']]},
+ yuzu:{s:[['h','「{p}くん！　わたし、今日は本気で怒ってます！」','angry'],['h','「ずーっと呼んでくれないし、ほかの人とばっかりだし……」','sad'],['h','「……わたしだって、{p}くんと話したかったのに」','sad']],c:['「ごめん。柚子と話したかった」','「そんなに怒らなくても」'],ok:[['h','「……えへへ。じゃあ、今日はいっぱいお話ししてくださいね！」','laugh']],ng:[['h','「……むぅ。もういいです」','angry']]}};
+const DISL={kaori:'……最近、あまり話せてないわね',makoto:'てか、最近ぜんぜん呼んでくれないじゃん',mio:'……最近、少し寂しいです',yuzu:'最近、ちょっと寂しいです〜'};
+async function disTalk(id,v){
+ if(v>=90&&disCap(id)>=90){const D=DIS3[id];showChar(id,D.s[0][2]);await run(D.s,id);gain(id,-DIS_BIG[id]);
+  const c=await choose('どう答える？',[{l:D.c[0],v:1},{l:D.c[1],v:0}]);await run(c?D.ok:D.ng,id);disSet(id,c?0:60);return}
+ if(v>=60){showChar(id,DIS2[id][0][2]);await run(DIS2[id],id);S.disHalf=id}else if(v>=30){showChar(id,DIS1[id][0][2]);await run(DIS1[id],id)}}
 /* 嫉妬：特定のヒロインばかり呼んでいると、ほかのヒロインが少しすねる */
 const JL={kaori:[['h','「最近、{j}とよく話してるみたいね。……別に、気にしてないけど」','angry']],makoto:[['h','「ねえ、最近{j}とばっかり話してない？　……ふーん」','angry']],mio:[['h','「……最近、{j}とよく一緒にいますね。……いえ、何でもないです」','sad']],yuzu:[['h','「最近、{j}とばっかりですね〜。……わたしのことも、たまには呼んでくださいね？」','sad']]};
 const NICK={kaori:'香先生',makoto:'真琴',mio:'澪さん',yuzu:'柚子さん'};
@@ -820,7 +843,7 @@ function guide(){const L=[
  ['LINE','スマホで連絡先を交換したヒロインとやり取りできます。メッセージが届く日は、真琴は2日に1回、香と柚子は3日に1回、澪は4日に1回です（恋人と誕生日は毎日）。届いた日に一度もトークを開かないと「未読」（-5）、読んで返さないと「既読スルー」（-10）で、翌朝に親密度が下がります。恋人は1.5倍です。'],
  ['誕生日','LINEの一覧に「誕生日が近い友だち」が出ます。当日に会うかLINEで祝うと親密度アップ。好きなものを贈ると大きく上がります。忘れると翌朝すねられます。'],
  ['約束','ヒロインから「明日の夕方、屋上に来てくれる？」のように約束を持ちかけられることがあります。約束の時間にメニューの「約束の場所へ行く」を選ぶと大きく上がり、すっぽかすと下がります。カレンダーにも載ります。'],
- ['嫉妬','ひとりばかり呼んでいると、ほかのヒロインがすねることがあります。触れ合いを見られると、いちばん親しいヒロインの親密度が大きく下がります。'],
+ ['不満度','会えない日が続くと、ヒロインの不満がたまります（💭寂しい→💢すねている→🔥怒っている）。すねていると親密度が上がりにくくなり、怒ると親密度が下がります。話す・プレゼント・LINEの返信・約束を守ると解消できます。'],['嫉妬','ひとりばかり呼んでいると、ほかのヒロインがすねることがあります。触れ合いを見られると、いちばん親しいヒロインの親密度が大きく下がります。'],
  ['エンディング','恋人がいれば、親密度900以上でハッピー、さらに回復100％と「大事なイベント」を見ているとトゥルー。恋人がいなければ、片思い・友情・ノーマルのどれかになります。ステータス画面に条件の達成状況が出ます。'],
  ['セーブ','行動するたびに自動でセーブされ、タイトルの「つづきから」で再開できます。メニューの「セーブ・ロード」では、5つのスロットに手動で保存できます。分かれ道の前に保存しておくと、ほかのエンディングを取り直せます。'],
  ['便利な機能','会話ウィンドウの右上の「AUTO」で自動送り、「SKIP」で一度読んだ文章を飛ばせます。アルバムの一枚絵から「回想する」で場面を見直せます。']];
@@ -901,8 +924,8 @@ function heartFx(id,n){if(!n||INREP)return;const g=$('#game');if(!g)return;const
  e.innerHTML=`${n>0?'♥':'💔'}<small>${H[id]?H[id].d:''} ${n>0?'+':''}${n}</small>`;e.style.left=(52+Math.random()*16)+'%';g.appendChild(e);setTimeout(()=>e.remove(),1500)}
 
 /* 日記：その周回の出来事を記録し、エンディング後にヒロイン側の日記として読める */
-const DPRI=['confess','key','bday','bdforgot','bdmiss','nye','xmas','visit','date','prom','pmiss','sick','found','jealous','ignore','unread','gift','ov','meet','talk'];
-function dl(id,type,arg){if(!id||!H[id])return;S.dlog=S.dlog||{};const k=S.day+':'+id;(S.dlog[k]=S.dlog[k]||[]).push([type,arg||'',stage(id)])}
+const DPRI=['confess','key','bday','bdforgot','bdmiss','nye','xmas','visit','date','prom','pmiss','sick','found','lonely','jealous','ignore','unread','gift','ov','meet','talk'];
+function dl(id,type,arg){if(!id||!H[id])return;if(type!=='lonely')disDown(id,type);S.dlog=S.dlog||{};const k=S.day+':'+id;(S.dlog[k]=S.dlog[k]||[]).push([type,arg||'',stage(id)])}
 const DIARY={
  kaori:{who:['305号室の患者さん','彼'],
   meet:'新しい担当患者。転んで骨折なんて、子どもみたいな理由。……でも、目がまっすぐな人だった。',
@@ -916,7 +939,7 @@ const DIARY={
   visit:'休みの日に、私服で{w}の病室へ。何をしているのかしら、私。……でも、来てよかった。',
   prom:'夕暮れの屋上で、{w}が来てくれた。約束を守る人は、好き。',pmiss:'屋上で待っていた。……風が冷たかった。それだけ。',
   sick:'{w}が熱を出した。リハビリを頑張りすぎ。……一日、そばにいた。医者として。……医者として、よ。',
-  found:'見てしまった。{w}が、ほかの人と……。カルテを閉じて、深呼吸した。',jealous:'最近、{w}はほかの人とばかり話している。……主治医には関係ないこと。関係ない。',
+  lonely:'あの人と、もう何日も話していない。……カルテの名前を、何度も見てしまう。',found:'見てしまった。{w}が、ほかの人と……。カルテを閉じて、深呼吸した。',jealous:'最近、{w}はほかの人とばかり話している。……主治医には関係ないこと。関係ない。',
   ignore:'メッセージに既読がついたまま、返事がない。……仕事に戻る。',unread:'送ったメッセージ、まだ読まれていない。……忙しいのね、きっと。',
   ov:'休憩室で{x}と話した。{w}の話になると、お互い口数が増える。',confess:'{w}に、好きだと言われた。……返事をする声が、少し震えた。主治医失格。でも、それでいい。'},
  makoto:{who:['{p}くん','{p}くん'],
@@ -931,7 +954,7 @@ const DIARY={
   visit:'お休みの日に、私服で{p}くんのお見舞い。「似合ってる」って言われた。……今日はいい日！',
   prom:'中庭で{p}くんとお弁当。卵焼き、甘めにしといてよかった。',pmiss:'お弁当、ふたり分作ったのに。……ひとりで食べた。しょっぱかった。',
   sick:'{p}くんが熱出した！　もう、無理するから！　……一日中そばにいられたのは、ちょっとだけうれしかったけど。',
-  found:'見ちゃった。{p}くんが、ほかの人と。……ずっと隣にいたのは、わたしなのに。',jealous:'最近、{p}くんがほかの人とばっかり話してる。……ふーんだ。',
+  lonely:'{p}くん、今日も呼んでくれなかった。……幼馴染って、後回しにされるものなのかな。',found:'見ちゃった。{p}くんが、ほかの人と。……ずっと隣にいたのは、わたしなのに。',jealous:'最近、{p}くんがほかの人とばっかり話してる。……ふーんだ。',
   ignore:'既読スルーされた！　……{p}くんのばか。',unread:'メッセージ、まだ読まれてない。……生きてる？',
   ov:'{x}と{p}くんの話で盛り上がった。……ライバル、かも？',confess:'{p}くんに好きって言われた！！　夢じゃないよね？　……ほっぺ、つねってみた。痛かった！'},
  mio:{who:['305号室の方','あの人'],
@@ -946,7 +969,7 @@ const DIARY={
   visit:'休みの日に、私服でお見舞いに行った。……似合っていると言われて、言葉が出なかった。',
   prom:'夜の屋上で、あの人と星を見た。同じお願いをした。……たぶん。',pmiss:'屋上で、ひとりで星を見た。……流れ星は、見えなかった。',
   sick:'あの人が熱を出した。一日、そばで見ていた。……眠る顔を、ずっと。',
-  found:'見てしまった。あの人が、ほかの人と。……見間違いだったら、よかったのに。',jealous:'あの人は最近、ほかの人とよく話している。……私には、何も言う資格がない。',
+  lonely:'今日も、あの人の病室の前を通り過ぎた。……寂しいと言えたら、楽なのに。',found:'見てしまった。あの人が、ほかの人と。……見間違いだったら、よかったのに。',jealous:'あの人は最近、ほかの人とよく話している。……私には、何も言う資格がない。',
   ignore:'既読、のまま。……忙しいのだと思う。思うことにする。',unread:'送ったメッセージ、まだ読まれていない。……送らなければよかったかもしれない。',
   ov:'{x}と話した。あの人の話になると、少しだけ素直になれる。',confess:'あの人に、好きだと言われた。……ちゃんと、声に出して答えられた。'},
  yuzu:{who:['{p}くん','{p}くん'],
@@ -961,7 +984,7 @@ const DIARY={
   visit:'お休みの日に、私服で{p}くんのところへ。びっくりしてた。作戦成功！',
   prom:'プレイルームに{p}くんが来てくれた！　子どもたちを口実にしたのは、ないしょ。',pmiss:'プレイルームで待ってたのに。……子どもたちより、わたしががっかりしてた。',
   sick:'{p}くんが熱出しちゃった！　冷えピタ貼って、一日ずっとそばにいた。早く元気になってね。',
-  found:'見ちゃった。{p}くんが、ほかの人と一緒にいるところ。……笑えなかった。',jealous:'最近、{p}くんがほかの人とばっかり〜。……わたしだって、呼んでほしいのに。',
+  lonely:'今日も{p}くんとお話しできなかった〜。……ちょっとだけ、寂しいです。',found:'見ちゃった。{p}くんが、ほかの人と一緒にいるところ。……笑えなかった。',jealous:'最近、{p}くんがほかの人とばっかり〜。……わたしだって、呼んでほしいのに。',
   ignore:'既読スルーされた〜！　……忙しかったのかな。そうだよね。',unread:'メッセージ、読まれてない……。見てます〜？',
   ov:'{x}と{p}くんの話をした。みんな、{p}くんのこと好きすぎじゃない？　……わたしもだけど。',confess:'{p}くんに告白された！！　うれしくて、休憩室でひとりで跳ねてた。先輩に見られた。'}};
 const DNAME={kaori:{makoto:'桜井さん',mio:'神楽さん',yuzu:'朝比奈さん'},makoto:{kaori:'白石先生',mio:'澪さん',yuzu:'柚子ちゃん'},mio:{kaori:'白石先生',makoto:'桜井さん',yuzu:'朝比奈さん'},yuzu:{kaori:'白石先生',makoto:'真琴先輩',mio:'澪先輩'}};
@@ -1076,7 +1099,7 @@ const MSG_SULK={kaori:{unread:'香先生からのメッセージ、未読のま�
 function msgPenalty(d){const out=[];IDS.forEach(i=>{if(BDAY[i]===d&&S.met[i]&&stage(i)>=1&&!S.ev['bd'+i]){S.ev['bd'+i]=-1;S.aff[i]=Math.max(0,S.aff[i]-15);heartFx(i,-15);{const dd=S.day;S.day=d;dl(i,'bdmiss');S.day=dd}out.push(BD[i].sulk+`（${H[i].d}の親密度 -15）`)}});IDS.filter(i=>S.ev['tel'+i]&&S.met[i]).forEach(i=>{const k=x=>S.daily[d+':'+x+i];let t=null;
  if(!msgDay(i,d))return;if(!k('msg'))t='unread';else if(k('read')&&!k('rep'))t='ignore';if(!t)return;
  const n=Math.round(MSG_PEN[t]*(S.lover===i?MSG_PEN_LOVER:1));S.aff[i]=Math.max(0,S.aff[i]-n);{const dd=S.day;S.day=d;dl(i,t);S.day=dd}heartFx(i,-n);out.push(MSG_SULK[i][t].replace('{p}',S.name)+`（${H[i].d}の親密度 -${n}）`)});return out}
-async function advance(){S.slot++;let pen=[];if(S.slot>3){S.slot=0;S.day++;S.low=S.hp<=5?(S.low||0)+1:0;if(!S.slept)healHp(Math.round(S.mhp*.3));S.slept=0;if(S.day>1&&S.day<LAST)pen=msgPenalty(S.day-1)}save();
+async function advance(){S.slot++;let pen=[];if(S.slot>3){S.slot=0;S.day++;S.low=S.hp<=5?(S.low||0)+1:0;if(!S.slept)healHp(Math.round(S.mhp*.3));S.slept=0;if(S.day>1&&S.day<LAST){disDay(S.day-1);pen=msgPenalty(S.day-1)}}S.disHalf=null;save();
  {const pm=promMissed();if(pm){hideChar();await say('','……しまった。約束の時間を、すっぽかしてしまった。');await say('',pm);hud()}}
  if(pen.length){setBG('room_day');hideChar();await say('','朝、スマホを見ると……');for(const m of pen)await say('',m);hud()}
  if(S.low>=2&&S.slot===0&&S.day<LAST){S.low=0;await sick();save()}
@@ -1140,7 +1163,7 @@ async function menu(){hud();setBG(roomBG());hideChar();notify();
   {ic:'✉',img:tel.length?FI(tel[0]):BI('room_day'),face:!!tel.length,l:'スマホ（メッセージ）',s:!tel.length?'友達になると連絡先を交換できる':unread?`新着 ${unread}件`:'時間は進まない',v:'phone',dis:!tel.length},
   {ic:'＋',img:BI('shop'),l:'アイテムを使う',s:`体力回復・今日あと${hpiLeft()}本（時間は進まない）`,v:'item',dis:!hpiHave().length||hpiLeft()<=0||S.hp>=S.mhp},
   {ic:'☾',img:BI('room_night'),l:S.slot===3?'眠る':'ベッドで休む',s:S.slot===3?'体力が全回復':`体力 +${Math.ceil(S.mhp*.5)}`,v:'rest'}]);
- if(v==='call'){const id=on.length===1?on[0]:await choose('誰を呼ぶ？',[...on.map(i=>({img:FI(i),face:true,l:H[i].name,s:STAGES[stage(i)],v:i})),{l:'やめておく',v:null}]);if(!id)return menu();return talk(id)}
+ if(v==='call'){const id=on.length===1?on[0]:await choose('誰を呼ぶ？',[...on.map(i=>({img:FI(i),face:true,l:H[i].name+(disMark(i)?' '+disMark(i):''),s:STAGES[stage(i)],v:i})),{l:'やめておく',v:null}]);if(!id)return menu();return talk(id)}
  if(v==='rehab'){setBG('rehab');const g=10+Math.floor(Math.random()*5);S.rec+=g;useHp('rehab');const mb=S.mhp;S.mhp=Math.min(100,S.mhp+3+Math.floor(Math.random()*3));hud();await say('',`${narr('rehab')}（回復 +${g}／最大体力 +${S.mhp-mb}／体力 -${COST.rehab}）`);
   const w=IDS.find(i=>S.met[i]&&avail(i)&&Math.random()<.4);if(w){showChar(w,'smile');{const c=NAR.cheer[w][stage(w)>=3?1:0];showChar(w,c[1]);await say(H[w].d,c[0])}gain(w,10)}return advance()}
  if(v==='prom'){await promKeep();return advance()}
@@ -1173,7 +1196,7 @@ async function walk(){const L=[['談話室','lounge',10],['売店','shop',20],['
  if(!v)return menu();useHp('walk');const l=L.find(x=>x[0]===v);setBG(v==='談話室'&&S.slot>=3?'lounge_night':l[1]);S.rec+=4;
  if(v==='売店'){await say('',narr('shop'));await shop();return advance()}
  const w=IDS.find(i=>S.met[i]&&avail(i)&&H[i].dates.some(d=>d.loc===v)&&Math.random()<.6);
- if(w){const c=(MEETP[w][v]||NAR.meet[w])[stage(w)>=3?1:0];showChar(w,c[1]);if(CA.studio===w&&WALK_POSE[w])CA.nextPose='walk';await say(H[w].d,fmt(c[0]));gain(w,15)}
+ if(w){const c=(MEETP[w][v]||NAR.meet[w])[stage(w)>=3?1:0];showChar(w,c[1]);if(CA.studio===w&&WALK_POSE[w])CA.nextPose='walk';await say(H[w].d,fmt(c[0]));gain(w,15);dl(w,'talk')}
  else await say('',narrWalk(v));
  return advance()}
 
@@ -1299,9 +1322,9 @@ async function phone(){S.mlog=S.mlog||{};const ph=$('#phone');ph.classList.add('
    for(const m of th.m){await sleep(700);bub('her',m.replace('当直明けで',S.lover===id?'当直明けで':'残業で'))}use('read'+id);
    const opts=th.c.map((c,i)=>({l:c[0],v:i}));opts.push({l:'✏ 自分で書いて送る',v:'free'});opts.push({l:'返信しないでおく（既読スルー）',v:'skip'});
    let ci=await phChoose(opts);
-   if(ci==='skip'){S.ev.ignored=1;dl(id,'ignore');bub('sys','既読');save();return}use('rep'+id);
+   if(ci==='skip'){S.ev.ignored=1;dl(id,'ignore');bub('sys','既読');save();return}use('rep'+id);const dvL=dis(id);disDown(id,'rep');
    if(ci==='free'){const ok=await freeTalk(id,first?1:.4);if(!ok)ci=await phChoose(th.c.map((c,i)=>({l:c[0],v:i})))}
-   if(ci!=='free'){const c=th.c[ci];bub('me',c[0]);for(const m of c[2]){await sleep(800);bub('her',m)}gain(id,first?c[1]:Math.max(1,Math.round(c[1]/3)));save()}
+   if(ci!=='free'){const c=th.c[ci];bub('me',c[0]);for(const m of c[2]){await sleep(800);bub('her',m)}if(dvL>=30){await sleep(900);bub('her',DISL[id])}gain(id,first?c[1]:Math.max(1,Math.round(c[1]/3)));save()}
    for(let k=0;k<2;k++){const more=await phChoose([{l:'✏ 続けて書く',v:1},{l:'📷 顔が見たいな',v:2},{l:'今日はここまで',v:0}]);if(!more)break;if(more===2){bub('me','顔が見たいな');await sendPhoto(id);continue}if(!await freeTalk(id,.5))break}
    bub('sys','今日のやり取りはここまで')};
   list()})}
@@ -1327,7 +1350,7 @@ async function encounter(a,b){const A=H[a],B=H[b],ea=ENC[a],eb=ENC[b];
 /* 柚子の「夕方の応援」（奇数日）のあいさつ */
 const YUZU_OEN=[[['「こんばんは〜。小児科のお仕事終わったので、応援に来ました！」','smile'],['「夕方だけ、こっちのお手伝いです〜。何かあったら呼んでくださいね」','smile'],['「小児科の子たち、今日もみんな元気でした〜。……あ、こっちのお仕事もちゃんとしますよ？」','laugh']],
  [['「えへへ、小児科のお仕事、急いで終わらせてきちゃいました〜」','shy'],['「夕方の応援、自分から立候補したんです。……理由は、ないしょです」','love'],['「今日は会えない日だと思ってました？　……来ちゃいました〜」','laugh']]];
-async function talk(id){const h=H[id];setBG(roomBG());const st=stage(id);let g=pickGreet(id,st);if(id==='yuzu'&&S.day%2===1&&!used('oen')){use('oen');g=rnd(YUZU_OEN[st>=3?1:0])}showChar(id,g[1]);if(CA.studio===id)CA.nextPose='wave';await say(h.d,g[0]);await byeLine(id);logTalk(id);
+async function talk(id){const dv0=dis(id);const h=H[id];setBG(roomBG());const st=stage(id);let g=pickGreet(id,st);if(id==='yuzu'&&S.day%2===1&&!used('oen')){use('oen');g=rnd(YUZU_OEN[st>=3?1:0])}showChar(id,g[1]);if(CA.studio===id)CA.nextPose='wave';await say(h.d,g[0]);await byeLine(id);await disTalk(id,dv0);logTalk(id);
  {const j=jealous(id);if(j){showChar(id,JL[id][0][2]);await run(JL[id].map(x=>[x[0],x[1].replace('{j}',NICK[j]),x[2]]),id);gain(id,-10);dl(id,'jealous',j)}}
  if(S.hc&&S.hc[id]&&!used('hcg'+id)){use('hcg'+id);await say(S.name,`「${['おはよう','やあ','お疲れさま','こんばんは','……起きてたの'][S.slot]}、${S.hc[id]}」`)}
  if(S.day===BDAY[id]&&!S.ev['bd'+id]&&stage(id)>=1)await birthday(id);
@@ -1549,7 +1572,7 @@ function openPanel(tab){$('#notif')?.classList.remove('on');const p=$('#panel');
  if(tab==='status'){h+=`<h2>${S.name}の入院カルテ</h2><p class="note">入院${S.day}日目／退院まであと${Math.max(0,LAST-S.day)}日・回復度${Math.min(100,S.rec)}%・体力${S.hp}/${S.mhp}</p><p class="note">体力は行動するたびに減り、ベッドで休むと回復します（夜に眠ると全回復）。最大体力はリハビリでしか上がりません。</p>`+
   IDS.map(id=>{const x=H[id];if(!S.met[id])return `<div class="hcard"><div class="fc"></div><div><b>？？？</b><div class="note">まだ出会っていない</div></div></div>`;
    const sched=['朝','昼','夕方','夜'].filter((_,s)=>avail(id,S.day,s)).join('・')||'お休み';
-   return `<div class="hcard"><div class="fc" style="background:#fbe9ee url('${FI(id)}') 50% 4%/300% no-repeat"></div><div style="flex:1"><b>${x.name}</b><span class="tag">${STAGES[stage(id)]}</span>
+   return `<div class="hcard"><div class="fc" style="background:#fbe9ee url('${FI(id)}') 50% 4%/300% no-repeat"></div><div style="flex:1"><b>${x.name}${disMark(id)?' '+disMark(id):''}</b><span class="tag">${STAGES[stage(id)]}</span>
    <div class="note" style="margin:2px 0">${x.age}歳・${x.job}<br>${x.prof}</div><div class="bar"><i style="width:${S.aff[id]/10}%"></i></div>
    <div class="note" style="margin:0">親密度 ${S.aff[id]}　今日の勤務：${sched}<br>好きな話題：${x.likes.join('・')}<br>呼ばれ方：${callName(id)}　呼び方：${hName(id)}<br>誕生日：${S.ev['bdk'+id]||S.ev['bd'+id]?bdStr(id)+(S.ev['bd'+id]===1?'（お祝いした）':''):'？？？（LINEでわかる）'}　大事なイベント：${S.ev[id+x.ev.key]?'✓ 見た':'まだ'}${S.lover===id?`<br>トゥルーエンドへ：親密度900 ${S.aff[id]>=900?'✓':'✗'}・回復100％ ${S.rec>=100?'✓':'✗'}・大事なイベント ${S.ev[id+x.ev.key]?'✓':'✗'}`:''}</div></div></div>`}).join('')+
    `<p class="note">親密度：友達100／気になる人250／特別な人450／700で告白イベント／スペシャル900</p>`}
