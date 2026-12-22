@@ -752,7 +752,7 @@ function disSet(id,v){S.dis=S.dis||{};S.dis[id]=Math.max(0,Math.min(disCap(id),M
 function disDown(id,type){const n=DIS_DOWN[type];if(n&&S.met[id])disSet(id,dis(id)-n*DIS_HEAL[id])}
 function disMark(id){const v=dis(id);return v>=90?'🔥':v>=60?'💢':v>=30?'💭':''}
 function disDay(d){const L=S.dlog||{},met=i=>(L[d+':'+i]||[]).some(x=>DIS_DOWN[x[0]]&&x[0]!=='rep'),cnt=i=>(L[d+':'+i]||[]).filter(x=>DIS_DOWN[x[0]]&&x[0]!=='rep').length;
- IDS.forEach(i=>{if(!S.met[i]||met(i)||OFFDAY[i](d))return;let add=10;if(IDS.some(j=>j!==i&&cnt(j)>=2))add+=5;if(S.lover&&S.lover!==i)add=5;
+ IDS.forEach(i=>{if(!S.met[i]||OFFDAY[i](d))return;let add;if(met(i)){/* 会っていても、ほかの子が3倍以上なら少したまる */if(!IDS.some(j=>j!==i&&cnt(j)>=3*cnt(i)))return;add=5}else{add=15;if(IDS.some(j=>j!==i&&cnt(j)>=2))add+=5}if(S.lover&&S.lover!==i)add=Math.min(add,8);
   disSet(i,dis(i)+add*DIS_RATE[i]);if(dis(i)>=60){const dd=S.day;S.day=d;dl(i,'lonely');S.day=dd}})}
 const DIS1={kaori:[['h','「……あら。久しぶりね。忘れられてるのかと思ったわ」','normal']],makoto:[['h','「……あ、来たんだ。最近ぜんぜん呼んでくれないから、忘れられたかと思った」','sad']],mio:[['h','「……お久しぶりです。……いえ、何でもありません」','normal']],yuzu:[['h','「あ〜！　{p}くん、やっと呼んでくれました〜。寂しかったんですよ？」','sad']]};
 const DIS2={kaori:[['h','「……用件は手短にね。私も暇じゃないの」','angry']],makoto:[['h','「……ふーん。今日はあたしの番なんだ。ふーん」','angry']],mio:[['h','「……ご用件は、何でしょうか」','sad']],yuzu:[['h','「……むぅ。わたし、ちょっとすねてますからね」','angry']]};
