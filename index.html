@@ -1377,9 +1377,9 @@ S.seen=S.seen||{};const pool=CONV[id].filter(c=>c.st<=s0).sort((a,b)=>(!!S.seen[
 
 /* ========== エンディング（恋人／ハッピー／トゥルー／片思い／友情／ノーマル） ==========
    一枚絵は real_img/<id>/<id>_end_*.webp（ないときは代わりの絵）。ノーマルは real_img/common/common_end_normal.webp */
-const END_T={date:'退院後のデート',living_01:'ふたりの台所',living_02:'ふたりの食卓',love_01:'想いを確かめる夜',love_02:'抱きしめる夜',love_03:'夜の余韻',proposal:'プロポーズ',wedding_01:'花嫁との対面',wedding_02:'永遠の誓い',wedding_03:'祝福の中で',married:'ふたりの毎日',unrequited:'届かなかった想い',friend:'変わらない友情'};
+const END_T={breakup:'さよならの朝',switch:'もうひとつの約束',date:'退院後のデート',living_01:'ふたりの台所',living_02:'ふたりの食卓',love_01:'想いを確かめる夜',love_02:'抱きしめる夜',love_03:'夜の余韻',proposal:'プロポーズ',wedding_01:'花嫁との対面',wedding_02:'永遠の誓い',wedding_03:'祝福の中で',married:'ふたりの毎日',unrequited:'届かなかった想い',friend:'変わらない友情'};
 const END_KEYS={lover:['date'],happy:['date','living_01','living_02','love_01','love_02','love_03','proposal'],true:['date','living_01','living_02','love_01','love_02','love_03','proposal','wedding_01','wedding_02','wedding_03','married']};
-const END_NAME={bad:'バッドエンド',true:'トゥルーエンド',happy:'ハッピーエンド',lover:'恋人エンド',unrequited:'片思いエンド',friend:'友情エンド',normal:'ノーマルエンド'};
+const END_NAME={bad:'バッドエンド',switch:'乗り換えエンド',true:'トゥルーエンド',happy:'ハッピーエンド',lover:'恋人エンド',unrequited:'片思いエンド',friend:'友情エンド',normal:'ノーマルエンド'};
 const END={
 makoto:{
  date:[['','――春。退院から三か月。桜並木の下を、真琴に手を引かれて歩く。'],['h','「ほらほら、早く！　満開だよ、{p}くん！」','laugh'],['h','「子どもの頃もさ、こうやって手つないで歩いたよね。……{p}くん、すぐ転んでたけど」','smile'],['h','「……今は、ちゃんと隣を歩いてくれるんだね」','shy'],['','振り返った笑顔に、桜の花びらがひとひら落ちた。']],
@@ -1450,19 +1450,19 @@ yuzu:{
  friend:[['','――退院から数週間後。ファミレスで、柚子が大きなフルーツパフェを前に目を輝かせている。'],['h','「お見舞いのお礼って言われたら、断れないじゃないですか〜」','laugh'],['h','「はい、{p}くんも一口！　……ほら、おいしいでしょ？」','laugh'],['h','「また一緒に甘いもの食べに来ましょうね。約束ですよ〜！」','smile']]
 }};
 /* 誘惑イベント：ハッピー／トゥルーのプロポーズ前に、恋人以外のヒロインがランダムでホテルに誘ってくる。ついていくとバッドエンド
-   一枚絵：誘う <誘う側>_end_invite.webp ／ ホテル <誘う側>_end_hotel.webp ／ 目撃 <恋人>_end_witness.webp（各ヒロインのフォルダ）
+   一枚絵：誘う <誘う側>_end_invite.webp ／ ホテル <誘う側>_end_hotel.webp ／ 最後のお願い <誘う側>_end_wish.webp ／ 腕枕 <誘う側>_end_pillow.webp ／ 目撃 <恋人>_end_witness.webp（各ヒロインのフォルダ）
    共通のエンディング：real_img/common/common_end_bad.webp　背景（任意）：real_img/bg/night_street.webp */
 const WITNESS={
- kaori:[['','腕を組んで立つ香の瞳に、怒りと悲しみがにじんでいた。'],['h','「……そう。そういうこと」','angry'],['h','「学会の帰りに、ここのラウンジで待ち合わせようと思ってたの。……馬鹿みたいね、私」','sad'],['','香は一度だけこちらを見て、静かに背を向けた。']],
- makoto:[['','買い物袋を提げた真琴が、ロビーの真ん中で立ち尽くしていた。'],['h','「……え？　{p}くん……？」','surprise'],['h','「なんで……なんでその人と……」','sad'],['h','「……ずっと、隣にいたのに」','sad'],['','真琴は泣き顔のまま、夜の街へ走り去っていった。']],
+ kaori:[['','腕を組んで立つ香の瞳に、怒りと悲しみがにじんでいた。'],['h','「……そう。そういうこと」','angry'],['h','「昨夜から連絡がつかないから、心配で探してたの。……馬鹿みたいね、私」','sad'],['','香は一度だけこちらを見て、静かに背を向けた。']],
+ makoto:[['','息を切らした真琴が、ロビーの真ん中で立ち尽くしていた。'],['h','「……え？　{p}くん……？」','surprise'],['h','「なんで……なんでその人と……」','sad'],['h','「……ずっと、隣にいたのに」','sad'],['','真琴は泣き顔のまま、夜の街へ走り去っていった。']],
  mio:[['','ホテルの入口で、澪が両手で口元を押さえていた。涙が頬を伝っていく。'],['h','「…………」','sad'],['h','「……見間違い、だったらよかったのに」','sad'],['','澪は何も言わずに、ただ深く頭を下げて、去っていった。']],
- yuzu:[['','玄関前の街灯の下。いつもの笑顔が消えた柚子が、握りしめた手を震わせていた。'],['h','「{p}くん……？　あの、待ち合わせ……」','surprise'],['h','「……えへへ。わたし、なにやってるんだろ」','sad'],['','柚子は無理に笑おうとして、うまく笑えないまま立ち尽くしていた。']]};
+ yuzu:[['','朝のホテルの玄関前。いつもの笑顔が消えた柚子が、握りしめた手を震わせていた。'],['h','「{p}くん……？　昨日、ずっと待ってたんですよ……」','surprise'],['h','「……えへへ。わたし、なにやってるんだろ」','sad'],['','柚子は無理に笑おうとして、うまく笑えないまま立ち尽くしていた。']]};
 const TEMPT_RATE=.5,WITNESS_RATE=.75;/* 誘われる確率／ついていったとき恋人に目撃される確率 */
 const TEMPT={
- kaori:{ask:[['h','「あら、偶然ね。……少しだけ、付き合ってくれる？」','smile'],['','連れられて入ったホテルのバー。グラスを置いた香が、こちらの手にそっと自分の手を重ねた。'],['h','「今夜くらい、私のわがままを聞いてくれないかしら？」','love'],['h','「……上に、部屋を取ってあるの」','shy']],hotel:[['','夜景の見える窓辺で、香が振り返った。'],['h','「ずっと、主治医の顔をしてたでしょう。……本当は、あなたが退院する日が怖かったの」','sad'],['h','「強がるのは得意なのに、今夜はうまくできないわね」','shy']],no:[['h','「……そう。あなたらしいわね」','smile'],['h','「その真面目さ、主治医として誇りに思うわ。……おやすみなさい」','sad']]},
- makoto:{ask:[['h','「あれ、{p}くん！　……ねえ、ちょっとだけ話そ？」','smile'],['','駅前の街灯の下。真琴が両手でこちらの袖をつかんで、寂しそうに見上げてくる。'],['h','「わたしね、やっぱり諦めきれなくて。……幼馴染、やめたいの」','sad'],['h','「ねえ……今日だけ、もう少し一緒にいてくれない？」','love']],hotel:[['','ベッドの縁に腰掛けた真琴が、こちらの手を握った。'],['h','「覚えてる？　小学校の帰り道、雨の日に傘ひとつで帰ったの」','smile'],['h','「あのときから、ずっと好きだったんだよ。……言うの、遅すぎたけど」','sad']],no:[['h','「……だよね。知ってた」','sad'],['h','「ごめん、今の忘れて！　……幸せになってよね、{p}くん」','smile']]},
- mio:{ask:[['h','「……こんばんは。夜勤、お休みなんです」','normal'],['','静かな夜道で、澪が控えめにこちらの手を握った。恥ずかしそうに、目をそらしたまま。'],['h','「ひとりでいると、あなたのことばかり考えてしまって」','sad'],['h','「もう少しだけ……二人きりでお話ししたいです」','shy']],hotel:[['','窓辺のソファで、澪と手をつないで座る。'],['h','「……夜勤の夜、あなたの寝顔を見るのが、ひそかな楽しみでした」','shy'],['h','「ずっと言えなかったんです。……好きでした、って」','love']],no:[['h','「……はい。分かってました」','sad'],['h','「困らせて、ごめんなさい。……どうか、お幸せに」','smile']]},
- yuzu:{ask:[['h','「{p}くんだ〜！　えへへ、こんなところで会えるなんて」','laugh'],['','繁華街の人混みの中、柚子がこちらの腕を抱きしめて、近くのホテルを指さした。'],['h','「今日はまだ帰りたくないな……もうちょっと一緒にいよ？」','shy'],['h','「……えへへ、言っちゃいました」','shy']],hotel:[['','ベッドに腰掛けた柚子が、こちらの腕をぎゅっと抱きしめた。いつもの笑顔は、そこになかった。'],['h','「わたし、本気なんです。冗談じゃないですよ」','normal'],['h','「病院で毎日会えたの、すごく幸せだったんです。……だから、今夜だけは」','sad']],no:[['h','「……そっか。そうですよね〜」','sad'],['h','「今のはないしょにしてくださいね。……ちゃんと、大事にしてあげてください」','smile']]}
+ kaori:{ask:[['h','「あら、偶然ね。……少しだけ、付き合ってくれる？」','smile'],['','連れられて入ったホテルのバー。グラスを置いた香が、こちらの手にそっと自分の手を重ねた。'],['h','「今夜くらい、私のわがままを聞いてくれないかしら？」','love'],['h','「……上に、部屋を取ってあるの」','shy']],hotel:[['','夜景の見える窓辺で、香が振り返った。'],['h','「ずっと、主治医の顔をしてたでしょう。……本当は、あなたが退院する日が怖かったの」','sad'],['h','「強がるのは得意なのに、今夜はうまくできないわね」','shy']],wish:[['','グラスを置いた香が、ふっと目を伏せた。'],['h','「ねえ。最後に、ひとつだけお願いしてもいい？」','shy'],['h','「明日からは、ちゃんと主治医に戻るから。……今夜だけは、名前で呼んで」','sad'],['','小さく名前を呼ぶと、香は泣きそうな顔で笑った。']],pillow:[['','カーテンの隙間から、街の灯りがこぼれている。'],['','腕の中で、香が子どものように身を丸めていた。'],['h','「……腕枕なんて、何年ぶりかしら」','smile'],['h','「重くない？　……もう少しだけ、このままでいさせて」','love']],no:[['h','「……そう。あなたらしいわね」','smile'],['h','「その真面目さ、主治医として誇りに思うわ。……おやすみなさい」','sad']]},
+ makoto:{ask:[['h','「あれ、{p}くん！　……ねえ、ちょっとだけ話そ？」','smile'],['','駅前の街灯の下。真琴が両手でこちらの袖をつかんで、寂しそうに見上げてくる。'],['h','「わたしね、やっぱり諦めきれなくて。……幼馴染、やめたいの」','sad'],['h','「ねえ……今日だけ、もう少し一緒にいてくれない？」','love']],hotel:[['','ベッドの縁に腰掛けた真琴が、こちらの手を握った。'],['h','「覚えてる？　小学校の帰り道、雨の日に傘ひとつで帰ったの」','smile'],['h','「あのときから、ずっと好きだったんだよ。……言うの、遅すぎたけど」','sad']],wish:[['','真琴が、握った手に少しだけ力をこめた。'],['h','「ねえ、最後のお願い。……聞いてくれる？」','shy'],['h','「今夜だけ、幼馴染じゃなくて。……わたしのこと、ちゃんと見て」','sad'],['','うなずくと、真琴は泣き笑いの顔で抱きついてきた。']],pillow:[['','静かな部屋に、真琴の小さな寝息のような息づかい。'],['','腕枕をすると、真琴はうれしそうに頬をすり寄せてきた。'],['h','「えへへ……ずっと、こうしてもらうの夢だったんだ」','laugh'],['h','「今だけは、わたしの{p}くんだもんね」','love']],no:[['h','「……だよね。知ってた」','sad'],['h','「ごめん、今の忘れて！　……幸せになってよね、{p}くん」','smile']]},
+ mio:{ask:[['h','「……こんばんは。今日は、お休みなんです」','normal'],['','静かな夜道で、澪が控えめにこちらの手を握った。恥ずかしそうに、目をそらしたまま。'],['h','「ひとりでいると、あなたのことばかり考えてしまって」','sad'],['h','「もう少しだけ……二人きりでお話ししたいです」','shy']],hotel:[['','窓辺のソファで、澪と手をつないで座る。'],['h','「……遅番の夜、見回りであなたの寝顔を見るのが、ひそかな楽しみでした」','shy'],['h','「ずっと言えなかったんです。……好きでした、って」','love']],wish:[['','澪が、つないだ手をそっと胸元に引き寄せた。'],['h','「……最後に、ひとつだけ。わがままを言ってもいいですか」','shy'],['h','「朝が来るまで……手を、離さないでいてください」','sad'],['','うなずくと、澪は安心したように、小さく息を吐いた。']],pillow:[['','窓の外には、冬の星が瞬いていた。'],['','腕枕の上で、澪が静かにこちらを見上げている。'],['h','「……あたたかいです。あなたの腕」','smile'],['h','「この夜のことは……ずっと、星みたいに覚えておきます」','love']],no:[['h','「……はい。分かってました」','sad'],['h','「困らせて、ごめんなさい。……どうか、お幸せに」','smile']]},
+ yuzu:{ask:[['h','「{p}くんだ〜！　えへへ、こんなところで会えるなんて」','laugh'],['','繁華街の人混みの中、柚子がこちらの腕を抱きしめて、近くのホテルを指さした。'],['h','「今日はまだ帰りたくないな……もうちょっと一緒にいよ？」','shy'],['h','「……えへへ、言っちゃいました」','shy']],hotel:[['','ベッドに腰掛けた柚子が、こちらの腕をぎゅっと抱きしめた。いつもの笑顔は、そこになかった。'],['h','「わたし、本気なんです。冗談じゃないですよ」','normal'],['h','「病院で毎日会えたの、すごく幸せだったんです。……だから、今夜だけは」','sad']],wish:[['','柚子が、抱きしめていた腕からそっと顔を上げた。'],['h','「{p}くん。……最後のお願い、してもいいですか？」','shy'],['h','「明日になったら、ちゃんと笑って『さよなら』しますから。……今夜は、ぎゅってしててください」','sad'],['','抱きしめ返すと、柚子は声を殺して少しだけ泣いた。']],pillow:[['','やわらかな間接照明の中。'],['','腕枕をすると、柚子はくすぐったそうに笑って、胸元に顔をうずめた。'],['h','「えへへ……{p}くんの腕枕、ひとりじめです」','laugh'],['h','「ずっと、こうしていられたらいいのになぁ」','love']],no:[['h','「……そっか。そうですよね〜」','sad'],['h','「今のはないしょにしてくださいね。……ちゃんと、大事にしてあげてください」','smile']]}
 };
 async function tempt(l){const others=IDS.filter(i=>i!==l&&S.met[i]);if(!others.length)return 'ok';const t=others[Math.floor(Math.random()*others.length)],T=TEMPT[t];IDS.forEach(i=>wear(i,1));
  hideCG();setBG('night_street');await say('',`――プロポーズを決めた、ある夜。指輪の箱をポケットに、${H[l].d}との待ち合わせ場所へ向かっていると、聞き覚えのある声に呼び止められた。`);
@@ -1471,10 +1471,15 @@ async function tempt(l){const others=IDS.filter(i=>i!==l&&S.met[i]);if(!others.l
  const v=await choose(`${H[t].d}に誘われている……`,[{l:'ついていく',v:'go'},{l:'断る',v:'no'}]);
  if(v==='no'){await say('',`「ごめん。${H[l].d}が待ってるから」`);await run(T.no,t);hideCG();hideChar();await say('',`ポケットの小さな箱を、そっと握りしめる。……行こう、${H[l].d}のところへ。`);IDS.forEach(i=>wear(i,0));return 'ok'}
  await say('',`……気づけば、${H[t].d}の手を取っていた。ふたりの影が、夜の街に消えていく。`);hideChar();
- showCG(t,t+'_end_hotel','ホテルの夜');await run(T.hotel,t);await say('','ポケットの中の小さな箱が、やけに重く感じた。');
+ showCG(t,t+'_end_hotel','ホテルの夜');await run(T.hotel,t);
+ hideChar();showCG(t,t+'_end_wish','最後のお願い');await run(T.wish,t);
+ await say('','……部屋の灯りが、そっと落とされた。');hideChar();
+ showCG(t,t+'_end_pillow','腕枕の夜');await run(T.pillow,t);
+ const pk=await choose(`腕の中で微笑む${H[t].d}。ポケットの中の小さな箱が、やけに重く感じた……`,[{l:'この人を選ぶ',v:'pick'},{l:'戻る',v:'back'}]);
+ if(pk==='pick')return await switchEnd(l,t);
  hideCG();
- if(Math.random()>=WITNESS_RATE){await say('',`――夜更け。誰にも会わずに、ホテルをあとにした。`);await say('',`${H[l].d}には「急な用事で行けなくなった」とだけ連絡した。返ってきた「大丈夫？　無理しないでね」の一言が、胸に刺さる。`);await say('','……このことは、一生、胸の奥にしまっておこう。');IDS.forEach(i=>wear(i,0));return 'ok'}
- await say('','――夜更け。ふたりでロビーに降りたところで、足が止まった。');
+ if(Math.random()>=WITNESS_RATE){await say('',`――翌朝。誰にも会わずに、ホテルをあとにした。`);await say('',`${H[l].d}には「急な用事で行けなくなった」とだけ連絡した。返ってきた「大丈夫？　無理しないでね」の一言が、胸に刺さる。`);await say('','……このことは、一生、胸の奥にしまっておこう。');IDS.forEach(i=>wear(i,0));return 'ok'}
+ await say('','――翌朝。チェックアウトしようと、ふたりでロビーに降りたところで、足が止まった。');
  showCG(l,l+'_end_witness','見られてしまった夜');await run(WITNESS[l],l);
  hideCG();setBG('black');
  if(await hasImg('common','common_end_bad')){const c=$('#cg');c.innerHTML=`<img alt="" src="${P()}/common/common_end_bad.webp"><span class="ttl">♥ 渡せなかった指輪</span>`;c.classList.add('on')}
@@ -1482,6 +1487,24 @@ async function tempt(l){const others=IDS.filter(i=>i!==l&&S.met[i]);if(!others.l
  await say('','渡すはずだった指輪は、今も箱に入ったまま、机の引き出しの奥で眠っている。');
  hideCG();
  S.endSeen[l+':bad']=1;await say('',`― ${H[l].name}　バッドエンド ―`);IDS.forEach(i=>wear(i,0));return 'bad'}
+/* 乗り換えエンド：ホテルの夜のあと「この人を選ぶ」 */
+const BREAK={
+ kaori:[['','朝の公園。話を聞き終えた香は、しばらく黙って空を見上げていた。'],['h','「……そう。正直に話してくれたことだけは、感謝するわ」','sad'],['h','「主治医として言えるのは、ひとつだけ。……もう、無理はしないこと」','smile'],['','香は最後まで、泣き顔を見せなかった。']],
+ makoto:[['','いつもの待ち合わせ場所。真琴は、無理に笑おうとしていた。'],['h','「……そっか。そっかぁ」','sad'],['h','「やだな、泣かないって決めてたのに。……ばか。ほんと、ばか」','sad'],['h','「……幸せにしなかったら、一生許さないから」','angry']],
+ mio:[['','冷たい朝の風の中、澪は静かに話を聞いていた。'],['h','「……はい。なんとなく、分かっていました」','sad'],['h','「あなたが選んだのなら……それで、いいんです」','sad'],['','澪は深く頭を下げて、振り返らずに歩いていった。']],
+ yuzu:[['','話し終えると、柚子は目をぱちぱちさせて、それから笑った。'],['h','「……えへへ。なんだか、そんな気がしてました」','sad'],['h','「でも、ちゃんと言いに来てくれて、ありがとうございます」','sad'],['h','「わたし、大丈夫ですから。……ほんとに、大丈夫ですから」','smile']]};
+const SWITCH={
+ kaori:[['','――春。退院から三か月が過ぎた。'],['','桜並木の下、白衣ではない香が、こちらの手を引いて歩いている。'],['h','「まさか、患者さんとこうなるなんてね。……後悔、してない？」','shy'],['h','「私はしてないわ。……今度は、ちゃんと最初から恋人として始めましょう」','love']],
+ makoto:[['','――春。退院から三か月が過ぎた。'],['','小学校の通学路だった桜並木を、真琴と手をつないで歩く。'],['h','「ねえ、覚えてる？　ここで傘ひとつで帰ったの」','smile'],['h','「幼馴染、ちゃんとやめられたね。……これからは、ずっと恋人だよ」','love']],
+ mio:[['','――春の夜。退院から三か月が過ぎた。'],['','病院の屋上ではなく、小さな丘の上で、澪と並んで星を見上げる。'],['h','「……あの夜、手を離さないでいてくれて、ありがとうございました」','shy'],['h','「これからは、朝が来ても……ずっと、隣にいてください」','love']],
+ yuzu:[['','――春。退院から三か月が過ぎた。'],['','遊園地の観覧車のてっぺんで、柚子がこちらの手をぎゅっと握った。'],['h','「えへへ……『さよなら』、言わなくてよくなっちゃいました」','laugh'],['h','「これからはずっと、ひとりじめしてもいいですか？」','love']]};
+async function switchEnd(l,t){
+ await say('',`……${H[t].d}の寝顔を見ていたら、もう、自分に嘘はつけなかった。`);hideCG();hideChar();
+ await say('',`――翌朝。${H[l].d}を呼び出して、すべてを話した。`);
+ showCG(l,l+'_end_breakup','さよならの朝');await run(BREAK[l],l);
+ await say('','ポケットの指輪の箱は、渡さないまま、そっと閉じた。');hideCG();hideChar();
+ showCG(t,t+'_end_switch','もうひとつの約束');await run(SWITCH[t],t);
+ hideCG();hideChar();setBG('black');S.endSeen[t+':switch']=1;await say('',`― ${H[t].name}　乗り換えエンド ―`);IDS.forEach(i=>wear(i,0));return 'switch'}
 const NORMAL_END=[['','1月4日、退院の朝。荷物をまとめ、看護師さんたちに頭を下げて病院を出た。'],['','――誰もいなくなった病室。きれいに整えられた白いベッドと、風に揺れるカーテン。'],['','30日間の入院生活が終わった。白い病室に、少しだけ名残惜しさを残して。']];
 
 /* エンディングの判定：トゥルー＞ハッピー＞恋人＞片思い＞友情＞ノーマル */
@@ -1492,7 +1515,7 @@ async function endScene(id,k){const key=id+'_end_'+k;hideChar();showCG(id,key,EN
 async function ending(){setBGM('title');hideChar();$('#acts').classList.remove('on');const type=endType(),l=S.lover,t=top();
  S.endSeen=S.endSeen||{};
  if(l){setBG('rooftop_day');showCG(l,'ending','退院の朝');await run(H[l].end,l);
-  let bad=false;for(const k of END_KEYS[type]){if(k==='proposal'&&Math.random()<TEMPT_RATE&&await tempt(l)==='bad'){bad=true;break}await endScene(l,k)}
+  let bad=false;for(const k of END_KEYS[type]){if(k==='proposal'&&Math.random()<TEMPT_RATE&&await tempt(l)!=='ok'){bad=true;break}await endScene(l,k)}
   if(!bad){if(type==='lover')await run(END[l].lover_close,l);
   hideCG();setBG('black');S.endSeen[l+':'+type]=1;await say('',`― ${H[l].name}　${END_NAME[type]} ―`)}}
  else if(type==='unrequited'||type==='friend'){setBG('room_day');showChar(t,'smile');
@@ -1518,7 +1541,7 @@ $('#bLog').onclick=e=>{e.stopPropagation();openLog()};$('#bAuto').onclick=e=>{e.
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#viewer').classList.remove('on')});
 $('#menuBtn').onclick=()=>openPanel('status');
 /* エンディング一覧（アルバムの上に表示） */
-function endList(){const E=S.endSeen||{},T=['true','happy','lover','bad','unrequited','friend'];const n=IDS.reduce((a,i)=>a+T.filter(t=>E[i+':'+t]).length,0)+(E.normal?1:0);
+function endList(){const E=S.endSeen||{},T=['true','happy','lover','switch','bad','unrequited','friend'];const n=IDS.reduce((a,i)=>a+T.filter(t=>E[i+':'+t]).length,0)+(E.normal?1:0);
  return `<h2 style="font-size:16px">エンディング <small style="font-size:13px">${n}/${IDS.length*T.length+1}</small></h2><div class="endl">${IDS.map(i=>`<div><b>${H[i].d}</b>${T.map(t=>`<span class="${E[i+':'+t]?'on':''}">${E[i+':'+t]?END_NAME[t].replace('エンド',''):'？？？'}</span>`).join('')}</div>`).join('')}<div><b>共通</b><span class="${E.normal?'on':''}">${E.normal?'ノーマル':'？？？'}</span></div></div>`}
 function openPanel(tab){$('#notif')?.classList.remove('on');const p=$('#panel');p.classList.add('on');
  const tabs=[['save','セーブ・ロード'],['status','ステータス'],['cal','カレンダー'],['album','アルバム'],['ach','実績'],['guide','遊び方'],['set','設定'],['files','画像ファイル一覧']];
@@ -1536,7 +1559,7 @@ function openPanel(tab){$('#notif')?.classList.remove('on');const p=$('#panel');
  if(tab==='photo')h+=photoPage();
  if(tab.startsWith('diary:'))h+=diaryPage(tab.slice(6));
  if(tab==='ach')h+=achPage();
- if(tab==='album'){const all=[];IDS.forEach(id=>{const x=H[id];all.push([id,'meet','出会い'],...x.dates.map(d=>[id,d.cg,d.t]),...x.dates.slice(0,2).map(d=>[id,d.cg+'_l',d.t+'（恋人）']),...LOVER_TOUCH.map(k=>[id,k+'_l',LT[k]+'（恋人）']),[id,'first_kiss','初めてのキス'],[id,'first_hug','恋人になって初めてのハグ'],[id,'found_l','見られちゃった（恋人）'],[id,x.ev.key,x.ev.t],[id,'visit','休日のお見舞い'],[id,'wipe','体拭き'],[id,'wipe2','照れる体拭き'],[id,'wipe3','顔を拭いてもらう'],[id,'bath','入浴介助'],[id,'bath2','足湯'],[id,'bath_last','最後の入浴介助'],[id,'wet','シャワーでびしょ濡れ'],[id,'foam','泡だらけ'],[id,'hap','お風呂のハプニング'],[id,'xmas','聖夜の病棟'],[id,'newyear','病院のお正月'],[id,'hand','手を握る'],[id,'lean','寄り添う'],[id,'xmas_hug','聖夜のハグ'],[id,'hug','ハグ'],[id,'nade','頭をなでる'],[id,'kiss','キス'],[id,'found','見られちゃった'],[id,'bandage','包帯を巻いてもらう'],[id,'shoulder','肩をもんでもらう'],[id,'twoshot','ツーショット'],[id,'whisper','耳打ち'],[id,'hairtie','髪を結ぶ'],[id,'muffler','マフラーを巻く'],[id,'kiss_cheek','頬にキス'],[id,'hightouch','ハイタッチ'],[id,'pinky','指きり'],[id,'poke','ほっぺをつつく'],[id,'palm','手の大きさ比べ'],[id,'forehead','おでこコツン'],[id,'hair','髪に触れる'],[id,'aan','あーん'],[id,'arm','腕を組む'],[id,'backhug','バックハグ'],[id,'kiss_forehead','おでこにキス'],[id,'confess','告白'],[id,'yakin','夜勤の夜'],[id,'heart','鼓動'],[id,'lap','膝枕'],[id,'yakin_blanket','毛布をかけ直す'],[id,'yakin_doze','手を握ったままうたた寝'],[id,'yakin_snack','真夜中のおやつ'],[id,'yakin_window','窓辺の夜景'],[id,'yakin_story','読み聞かせ'],[id,'yakin_photo','寝顔を撮られる'],[id,'yakin_dawn','夜勤明けの朝'],[id,'ending','退院の朝'],[id,'selfie','部屋着の写真'],[id,'bathing','お風呂の写真'],[id,'towel','湯上がりの写真'],[id,'dryer','髪を乾かす写真'],[id,'loungewear','おやすみの写真'],[id,'ph_morning','朝の自撮り'],[id,'ph_lunch','お昼の自撮り'],[id,'ph_commute','帰り道の自撮り'],[id,'ph_night','夜道の自撮り'],[id,'ph_rain','雨の日の自撮り'],[id,'ph_snow','雪の日の自撮り'],[id,'ph_xmas','クリスマスの自撮り'],[id,'ph_newyear','初詣の自撮り'],[id,'ph_cafe','休日のカフェ'],[id,'ph_home','休日のおうち'],...Object.keys(END_T).map(k=>[id,id+'_end_'+k,END_T[k]]),[id,id+'_birthday','誕生日'],[id,id+'_promise','約束の場所'],[id,id+'_countdown','年越しの瞬間'],...Object.keys(PAIRS).filter(k=>k.split('|')[0]===id).map(k=>{const [a,b]=k.split('|');return [a,'talk_'+a+'_'+b,PAIRS[k].t+`（${H[a].d}・${H[b].d}）`,b]}),[id,id+'_sick','看病'],[id,id+'_end_invite','夜の誘い'],[id,id+'_end_hotel','ホテルの夜'],[id,id+'_end_witness','見られてしまった夜'])});
+ if(tab==='album'){const all=[];IDS.forEach(id=>{const x=H[id];all.push([id,'meet','出会い'],...x.dates.map(d=>[id,d.cg,d.t]),...x.dates.slice(0,2).map(d=>[id,d.cg+'_l',d.t+'（恋人）']),...LOVER_TOUCH.map(k=>[id,k+'_l',LT[k]+'（恋人）']),[id,'first_kiss','初めてのキス'],[id,'first_hug','恋人になって初めてのハグ'],[id,'found_l','見られちゃった（恋人）'],[id,x.ev.key,x.ev.t],[id,'visit','休日のお見舞い'],[id,'wipe','体拭き'],[id,'wipe2','照れる体拭き'],[id,'wipe3','顔を拭いてもらう'],[id,'bath','入浴介助'],[id,'bath2','足湯'],[id,'bath_last','最後の入浴介助'],[id,'wet','シャワーでびしょ濡れ'],[id,'foam','泡だらけ'],[id,'hap','お風呂のハプニング'],[id,'xmas','聖夜の病棟'],[id,'newyear','病院のお正月'],[id,'hand','手を握る'],[id,'lean','寄り添う'],[id,'xmas_hug','聖夜のハグ'],[id,'hug','ハグ'],[id,'nade','頭をなでる'],[id,'kiss','キス'],[id,'found','見られちゃった'],[id,'bandage','包帯を巻いてもらう'],[id,'shoulder','肩をもんでもらう'],[id,'twoshot','ツーショット'],[id,'whisper','耳打ち'],[id,'hairtie','髪を結ぶ'],[id,'muffler','マフラーを巻く'],[id,'kiss_cheek','頬にキス'],[id,'hightouch','ハイタッチ'],[id,'pinky','指きり'],[id,'poke','ほっぺをつつく'],[id,'palm','手の大きさ比べ'],[id,'forehead','おでこコツン'],[id,'hair','髪に触れる'],[id,'aan','あーん'],[id,'arm','腕を組む'],[id,'backhug','バックハグ'],[id,'kiss_forehead','おでこにキス'],[id,'confess','告白'],[id,'yakin','夜勤の夜'],[id,'heart','鼓動'],[id,'lap','膝枕'],[id,'yakin_blanket','毛布をかけ直す'],[id,'yakin_doze','手を握ったままうたた寝'],[id,'yakin_snack','真夜中のおやつ'],[id,'yakin_window','窓辺の夜景'],[id,'yakin_story','読み聞かせ'],[id,'yakin_photo','寝顔を撮られる'],[id,'yakin_dawn','夜勤明けの朝'],[id,'ending','退院の朝'],[id,'selfie','部屋着の写真'],[id,'bathing','お風呂の写真'],[id,'towel','湯上がりの写真'],[id,'dryer','髪を乾かす写真'],[id,'loungewear','おやすみの写真'],[id,'ph_morning','朝の自撮り'],[id,'ph_lunch','お昼の自撮り'],[id,'ph_commute','帰り道の自撮り'],[id,'ph_night','夜道の自撮り'],[id,'ph_rain','雨の日の自撮り'],[id,'ph_snow','雪の日の自撮り'],[id,'ph_xmas','クリスマスの自撮り'],[id,'ph_newyear','初詣の自撮り'],[id,'ph_cafe','休日のカフェ'],[id,'ph_home','休日のおうち'],...Object.keys(END_T).map(k=>[id,id+'_end_'+k,END_T[k]]),[id,id+'_birthday','誕生日'],[id,id+'_promise','約束の場所'],[id,id+'_countdown','年越しの瞬間'],...Object.keys(PAIRS).filter(k=>k.split('|')[0]===id).map(k=>{const [a,b]=k.split('|');return [a,'talk_'+a+'_'+b,PAIRS[k].t+`（${H[a].d}・${H[b].d}）`,b]}),[id,id+'_sick','看病'],[id,id+'_end_invite','夜の誘い'],[id,id+'_end_hotel','ホテルの夜'],[id,id+'_end_wish','最後のお願い'],[id,id+'_end_pillow','腕枕の夜'],[id,id+'_end_witness','見られてしまった夜'])});
   const got=all.filter(a=>S.cg[a[0]+':'+a[1]]||S.free).length;const AF=openPanel.af||(openPanel.af=Object.fromEntries(IDS.map(i=>[i,true])));const shown=all.filter(a=>AF[a[0]]||(a[3]&&AF[a[3]]));
   h+=`<h2>アルバム <small style="font-size:14px">${got}/${all.length}</small></h2>${endList()}${diaryLinks()}<div class="afl">${IDS.map(i=>`<button data-af="${i}" class="${AF[i]?'on':''}">${AF[i]?'✓ ':''}${H[i].name}</button>`).join('')}</div><div class="gal">${shown.map(([id,k,t])=>{const ok=S.cg[id+':'+k]||S.free;
    return `<button ${ok?`data-cg="${id}|${k}|${t}"`:'disabled'}>${ok?`<img src="${P()}/${cgDir(id,k)}/${k}.webp" data-fb="${id}" data-k="${k}" alt=""><span>${H[id].d}：${t}</span>`:`<span>？？？</span>`}</button>`}).join('')}</div>`}
@@ -1548,7 +1571,7 @@ function openPanel(tab){$('#notif')?.classList.remove('on');const p=$('#panel');
   <button class="pbtn" data-dbg="rec">回復度・体力を100にする</button><button class="pbtn" data-dbg="money">所持金 +10,000円</button><button class="pbtn ${S.free?'on':''}" data-dbg="free">ふれあい制限なし・アルバム全開放：${S.free?'ON':'OFF'}</button>
   <button class="pbtn" data-dbg="title">タイトルへ戻る（自動保存済み）</button>`}
  if(tab==='files'){const L=[`背景：${P()}/bg/`,'  '+Object.keys(BGS).filter(k=>k!=='black').map(k=>k+'.webp').join('  ')];
-  IDS.forEach(id=>{const x=H[id];L.push('',`${H[id].name}：${P()}/${id}/`,'  立ち絵：'+EXPR.map(e=>e+'.webp').join('  '),'  私服の立ち絵（任意）：studio_casual/ に idle・talk・happy・shy・surprise・sad・angry・think・wave・walk・lean・mid・crouch.webp（idle だけでも可）','  一枚絵：'+['meet',...x.dates.map(d=>d.cg),x.ev.key,'wipe','bath','wet','foam','xmas','newyear','nade','hand','lean','hug','xmas_hug','kiss','found','bandage','shoulder','twoshot','whisper','hairtie','muffler','kiss_cheek','hightouch','pinky','poke','palm','forehead','hair','aan','arm','backhug','kiss_forehead','confess','visit','yakin','heart','lap','yakin_blanket','yakin_doze','yakin_snack','yakin_window','yakin_story','yakin_photo','yakin_dawn','ending','selfie','bathing','towel','dryer','loungewear','ph_morning','ph_lunch','ph_commute','ph_night','ph_rain','ph_snow','ph_xmas','ph_newyear','ph_cafe','ph_home',...Object.keys(END_T).map(k=>id+'_end_'+k),id+'_birthday',id+'_promise','shot_promise',...x.dates.map(d=>'shot_'+d.cg),id+'_sick',id+'_countdown',id+'_end_invite',id+'_end_hotel',id+'_end_witness'].map(k=>k+'.webp').join('  '))});
+  IDS.forEach(id=>{const x=H[id];L.push('',`${H[id].name}：${P()}/${id}/`,'  立ち絵：'+EXPR.map(e=>e+'.webp').join('  '),'  私服の立ち絵（任意）：studio_casual/ に idle・talk・happy・shy・surprise・sad・angry・think・wave・walk・lean・mid・crouch.webp（idle だけでも可）','  一枚絵：'+['meet',...x.dates.map(d=>d.cg),x.ev.key,'wipe','bath','wet','foam','xmas','newyear','nade','hand','lean','hug','xmas_hug','kiss','found','bandage','shoulder','twoshot','whisper','hairtie','muffler','kiss_cheek','hightouch','pinky','poke','palm','forehead','hair','aan','arm','backhug','kiss_forehead','confess','visit','yakin','heart','lap','yakin_blanket','yakin_doze','yakin_snack','yakin_window','yakin_story','yakin_photo','yakin_dawn','ending','selfie','bathing','towel','dryer','loungewear','ph_morning','ph_lunch','ph_commute','ph_night','ph_rain','ph_snow','ph_xmas','ph_newyear','ph_cafe','ph_home',...Object.keys(END_T).map(k=>id+'_end_'+k),id+'_birthday',id+'_promise','shot_promise',...x.dates.map(d=>'shot_'+d.cg),id+'_sick',id+'_countdown',id+'_end_invite',id+'_end_hotel',id+'_end_wish',id+'_end_pillow',id+'_end_witness'].map(k=>k+'.webp').join('  '))});
   L.push('',`共通：${P()}/common/`,'  '+['common_end_normal','common_end_bad','omake',...Object.keys(PAIRS).map(k=>'talk_'+k.replace('|','_'))].map(k=>k+'.webp').join('  '));
   h+=`<h2>画像ファイル一覧</h2><p class="note">index.html と同じ場所に、この名前で置くと自動で差し替わります（実写風は real_img/ に同じ構成で）。立ち絵は透過PNGをwebp化した縦長がおすすめです。</p><div class="files">${L.join('\n')}</div>`}
  p.innerHTML=h;
