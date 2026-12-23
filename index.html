@@ -1432,7 +1432,7 @@ S.seen=S.seen||{};const pool=CONV[id].filter(c=>c.st<=s0).sort((a,b)=>(!!S.seen[
 
 /* ========== エンディング（恋人／ハッピー／トゥルー／片思い／友情／ノーマル） ==========
    一枚絵は real_img/<id>/<id>_end_*.webp（ないときは代わりの絵）。ノーマルは real_img/common/common_end_normal.webp */
-const END_T={letter:'退院の日の手紙',breakup:'さよならの朝',switch:'もうひとつの約束',date:'退院後のデート',living_01:'ふたりの台所',living_02:'ふたりの食卓',love_01:'想いを確かめる夜',love_02:'抱きしめる夜',love_03:'夜の余韻',proposal:'プロポーズ',wedding_01:'花嫁との対面',wedding_02:'永遠の誓い',wedding_03:'祝福の中で',married:'ふたりの毎日',unrequited:'届かなかった想い',friend:'変わらない友情'};
+const END_T={wa_01:'白無垢の花嫁',wa_02:'神前の誓い',wa_03:'境内の祝福',letter:'退院の日の手紙',breakup:'さよならの朝',switch:'もうひとつの約束',date:'退院後のデート',living_01:'ふたりの台所',living_02:'ふたりの食卓',love_01:'想いを確かめる夜',love_02:'抱きしめる夜',love_03:'夜の余韻',proposal:'プロポーズ',wedding_01:'花嫁との対面',wedding_02:'永遠の誓い',wedding_03:'祝福の中で',married:'ふたりの毎日',unrequited:'届かなかった想い',friend:'変わらない友情'};
 const END_KEYS={lover:['date'],happy:['date','living_01','living_02','love_01','love_02','love_03','proposal'],true:['date','living_01','living_02','love_01','love_02','love_03','proposal','wedding_01','wedding_02','wedding_03','married']};
 const END_NAME={bad:'バッドエンド',switch:'乗り換えエンド',true:'トゥルーエンド',happy:'ハッピーエンド',lover:'恋人エンド',unrequited:'片思いエンド',friend:'友情エンド',normal:'ノーマルエンド'};
 const END={
@@ -1604,11 +1604,28 @@ async function letter(t,type){const k=type==='friend'?'f':S.ev['cdecl'+t]?'d':'u
  if(await hasImg(t,t+'_end_letter'))showCG(t,t+'_end_letter','退院の日の手紙');
  for(const m of LETTER[t][k])await say('手紙',fmt(m));
  await say('','……便せんを、そっと胸に当てた。')}
+/* 和風の結婚式（神前式）。wedding_01〜03 の代わりに wa_01〜03 を使う */
+const WA={
+ kaori:{wa_01:[['','――結婚式の朝。障子越しの光がやわらかい控室で、白無垢姿の香が静かに座っていた。'],['h','「……和装なんて、成人式以来よ。似合ってる？」','shy'],['h','「白衣の白とは、ずいぶん違うでしょう。……そんなに見ないで」','shy']],
+  wa_02:[['','神社の本殿。雅楽の音色の中、三三九度の盃を交わす。'],['h','「……健やかなるときも、病めるときも。……病めるときは、私が診るわ。一生ね」','love'],['','朱塗りの盃を持つ香の指先が、ほんの少しだけ震えていた。']],
+  wa_03:[['','――参進の儀。朱傘の下、鳥居へ続く石畳を、ふたりでゆっくり歩く。'],['h','「みんなに見られてるわね。……ちょっと照れるけど、悪くない」','smile'],['h','「これから先の道も、こうして並んで歩きましょう」','love'],['','綿帽子の陰からのぞいた香の笑顔は、冬の陽だまりのようだった。']]},
+ makoto:{wa_01:[['','――結婚式の朝。畳の控室で、色打掛をまとった真琴が、そわそわと鏡をのぞいていた。'],['h','「ど、どうかな？　おばさんが『絶対これ！』って選んでくれたの」','shy'],['h','「……七五三のとき、隣で一緒に写真撮ったよね。覚えてる？」','smile']],
+  wa_02:[['','地元の神社の本殿。三三九度の盃に、そっと口をつける。'],['h','「……泣かないって決めてたのに。だめだぁ……」','sad'],['h','「病めるときは、わたしが看護するからね。……ずっと、ずっとだよ」','love'],['','後ろの席から、両家の母親のすすり泣きが聞こえた。']],
+  wa_03:[['','――境内での記念撮影。子どものころ一緒に走り回った境内で、家族や友人に囲まれる。'],['h','「ここで鬼ごっこしてたふたりが、夫婦になるなんてね」','laugh'],['h','「これからも、いちばん近くにいるね。……旦那さま」','love'],['','真琴の髪飾りが、冬の光にきらきらと揺れた。']]},
+ mio:{wa_01:[['','――結婚式の朝。静かな控室で、白無垢の澪がまっすぐ座っていた。'],['h','「……和装、選んでよかったです。背すじが、自然と伸びます」','smile'],['h','「あの……そんなに見られると、綿帽子で顔を隠したくなります」','shy']],
+  wa_02:[['','森に囲まれた神社の本殿。凛とした空気の中、三三九度の盃を交わす。'],['h','「……誓います」','love'],['','盃を置いた澪の目から、ひと粒だけ涙がこぼれた。'],['h','「……ごめんなさい。うれしくて」','sad']],
+  wa_03:[['','――夕暮れの参道。灯籠に火がともる中、手をつないで歩く。'],['h','「……夜の始まりの時間、前はひとりで見ていました」','smile'],['h','「これからは、ずっとふたりで。……ね、旦那さま」','love'],['','白無垢の袖越しに、澪の手のあたたかさが伝わってきた。']]},
+ yuzu:{wa_01:[['','――結婚式の朝。華やかな色打掛の柚子が、控室でくるりと振り返った。'],['h','「じゃーん！　{p}くん、どうですか？　かわいいですか？」','laugh'],['h','「……えへへ。帯がきつくて、ごはん食べられないかもです」','smile']],
+  wa_02:[['','神社の本殿。三三九度の盃を、柚子が両手で大事そうに持つ。'],['h','「……っ、だめ、泣いちゃう……」','sad'],['h','「えへへ……しあわせで、胸がいっぱいです」','laugh'],['','柚子の笑顔に、神主さんまでつられて目を細めた。']],
+  wa_03:[['','――境内での披露。小児科の子どもたちが、折り鶴のシャワーで迎えてくれた。'],['h','「みんな〜！　ありがとう〜！」','laugh'],['h','「{p}くん。これからも、毎日いっぱい笑いましょうね！」','love'],['','舞い散る折り鶴の中で、柚子がいちばん幸せそうに笑っていた。']]}};
+IDS.forEach(i=>Object.assign(END[i],WA[i]));
 async function endScene(id,k){const key=id+'_end_'+k;hideChar();showCG(id,key,END_T[k]);await run(END[id][k],id)}
 async function ending(){setBGM('title');hideChar();$('#acts').classList.remove('on');const type=endType(),l=S.lover,t=top();
  S.endSeen=S.endSeen||{};
  if(l){setBG('rooftop_day');showCG(l,'ending','退院の朝');await run(H[l].end,l);
-  let bad=false;for(const k of END_KEYS[type]){if(k==='proposal'&&Math.random()<TEMPT_RATE&&await tempt(l)!=='ok'){bad=true;break}await endScene(l,k)}
+  let bad=false,wst='';for(let k of END_KEYS[type]){if(k==='proposal'&&Math.random()<TEMPT_RATE&&await tempt(l)!=='ok'){bad=true;break}
+   if(k==='wedding_01'){hideCG();hideChar();wst=await choose(`${H[l].d}と、どんな結婚式を挙げる？`,[{ic:'⛪',l:'洋風の結婚式（チャペル）',v:'wedding'},{ic:'⛩',l:'和風の結婚式（神前式）',v:'wa'}]);S.ev['wst'+l]=wst}
+   if(wst==='wa'&&/^wedding_0\d$/.test(k))k=k.replace('wedding','wa');await endScene(l,k)}
   if(!bad){if(type==='lover')await run(END[l].lover_close,l);
   hideCG();setBG('black');S.endSeen[l+':'+type]=1;await say('',`― ${H[l].name}　${END_NAME[type]} ―`)}}
  else if(type==='unrequited'||type==='friend'){setBG('room_day');showChar(t,'smile');
@@ -1642,7 +1659,7 @@ const HINT_FIX={confess_ok:'告白に、まっすぐ応えると……',confess_
  confess:'親密度を「特別な人」まで上げると……',yakin:'恋人になったあと、夜の病棟で',heart:'恋人になったあと、夜の病棟で',lap:'恋人になったあと、夜の病棟で',ending:'退院の日を迎える',
  selfie:'仲良くなってから、LINEで写真をお願いする',bathing:'恋人になってから、夜のLINEで……',towel:'恋人になってから、夜のLINEで……',dryer:'恋人になってから、夜のLINEで……',loungewear:'恋人になってから、夜のLINEで……',
  ph_morning:'LINEで写真をお願いする（午前中）',ph_lunch:'LINEで写真をお願いする（午前中）',ph_commute:'LINEで写真をお願いする（夕方以降）',ph_night:'LINEで写真をお願いする（夕方以降）',ph_rain:'雨の日に、LINEで写真をお願いする',ph_snow:'雪の日に、LINEで写真をお願いする',ph_xmas:'クリスマスの時期に、LINEで写真をお願いする',ph_newyear:'お正月に、LINEで写真をお願いする',ph_cafe:'その子の休みの日に、LINEで写真をお願いする',ph_home:'その子の休みの日に、LINEで写真をお願いする'};
-const HINT_END={letter:'恋人にならないまま、想いを残して退院の日を迎える',breakup:'プロポーズの前の夜、誘いについていき、別の道を選ぶと……',switch:'プロポーズの前の夜、誘いについていき、別の道を選ぶと……',date:'恋人として退院の日を迎える',living_01:'恋人として退院し、その先へ',living_02:'恋人として退院し、その先へ',love_01:'恋人として退院し、その先へ',love_02:'恋人として退院し、その先へ',love_03:'恋人として退院し、その先へ',
+const HINT_END={wa_01:'いちばん深い絆で結ばれ、和風の結婚式を選ぶと……',wa_02:'いちばん深い絆で結ばれ、和風の結婚式を選ぶと……',wa_03:'いちばん深い絆で結ばれ、和風の結婚式を選ぶと……',letter:'恋人にならないまま、想いを残して退院の日を迎える',breakup:'プロポーズの前の夜、誘いについていき、別の道を選ぶと……',switch:'プロポーズの前の夜、誘いについていき、別の道を選ぶと……',date:'恋人として退院の日を迎える',living_01:'恋人として退院し、その先へ',living_02:'恋人として退院し、その先へ',love_01:'恋人として退院し、その先へ',love_02:'恋人として退院し、その先へ',love_03:'恋人として退院し、その先へ',
  proposal:'深い絆のまま退院し、その先へ',wedding_01:'深い絆のまま退院し、その先へ',wedding_02:'深い絆のまま退院し、その先へ',wedding_03:'深い絆のまま退院し、その先へ',married:'いちばん深い絆で結ばれると……',unrequited:'想いを伝えきれないまま退院の日を迎えると……',friend:'友達のまま退院の日を迎える',
  invite:'プロポーズの前の夜、ほかの子から誘われることがある',hotel:'プロポーズの前の夜、誘いについていくと……',wish:'プロポーズの前の夜、誘いについていくと……',pillow:'プロポーズの前の夜、誘いについていくと……',witness:'プロポーズの前の夜、誘いについていくと、翌朝……',sorry:'プロポーズの前の夜、誘いについていくと、翌朝……',farewell:'プロポーズの前の夜、誘いについていき、誰にも見つからなければ……'};
 function albumHint(id,k){const x=H[id];if(HINT_FIX[k])return HINT_FIX[k];
