@@ -1599,9 +1599,11 @@ const RECONF={
  yuzu:{me:'「柚子さん。あの日の返事、今させてほしい。……僕も、柚子さんが好きです」',
   ok:[['h','「……え、えっ……？」','surprise'],['h','「ずるいです……！　わたし、ちゃんと笑ってあきらめようって、決めてたのに……」','sad'],['h','「……えへへ。お返事、待っててよかったです。大好きです、{p}くん！」','love']],
   ng:[['h','「……うれしいです。でも、ごめんなさい。わたし、もう笑って前を向くって決めたんです」','sad'],['h','「これからも、元気な柚子でいますね！」','laugh']]}};
+/* 再告白の成功確率：親密度が高いほど上がり、不満度が高いほど下がる（5〜95%） */
+function reconfRate(id){const a=Math.max(0,Math.min(1,(S.aff[id]-400)/400)),d=1-Math.min(100,dis(id))/150;return Math.max(.05,Math.min(.95,a*d))}
 async function reconfess(id){const R=RECONF[id],P=RCPLACE[id];hideChar();setBG(P.bg());
  await say('',P.t);await say('','……今度は、自分から伝える番だ。');await say(S.name,fmt(R.me));
- const ok=S.aff[id]>=650&&dis(id)<60;
+ const ok=Math.random()<reconfRate(id);
  if(ok){if(await hasImg(id,'reconfess'))showCG(id,'reconfess','もう一度の告白');else showChar(id,'surprise');await run(R.ok,id);
   S.lover=id;delete S.ev['cdecl'+id];dl(id,'confess');S.loverDay=S.day;hideCG();await say('','――あの日の答えを、ようやく渡せた。ふたりは、恋人になった。');gain(id,20);disSet(id,0)}
  else{S.ev['rcf'+id]=S.day;showChar(id,'sad');await run(R.ng,id);await say('','……届かなかった。あの日の答えは、もう取り戻せないのかもしれない。')}
