@@ -94,7 +94,7 @@ button{font:inherit;cursor:pointer}
 .gal button{font-size:12px}
 .gal button{aspect-ratio:9/16;border:0;border-radius:8px;overflow:hidden;background:#ffffff14;color:#fff9;font-size:11px;padding:0;position:relative}
 .gal button img{width:100%;height:100%;object-fit:cover}
-.gal button span{position:absolute;left:0;right:0;bottom:0;background:#000a;padding:2px 4px;color:#fff}.gal button:disabled{display:flex;align-items:center;justify-content:center;background:#ffffff0d}.gal button .lk{top:0;bottom:auto;background:#0005;color:#fffc}.gal button .hint{display:block;padding:10px 7px;font-size:10.5px;line-height:1.45;color:#ffe9c4;text-align:center}
+.gal button span{position:absolute;left:0;right:0;bottom:0;background:#000a;padding:2px 4px;color:#fff}.chtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 10px}.chtabs .pbtn{padding:7px 2px;font-size:12px;text-align:center}.rchart{font-size:12px}.rcs{background:#ffffff12;border-radius:10px;padding:8px;margin:4px 0}.rct{font-weight:700;color:#ffd7e6;margin-bottom:5px}.rct:empty{display:none}.rcc{display:flex;flex-wrap:wrap;gap:5px}.rcn{padding:4px 9px;border-radius:999px;background:#ffffff14;color:#fff9;border:1px dashed #fff5}.rcn.ok{background:linear-gradient(135deg,#ff8fb3,#c99bff);color:#fff;border:1px solid #fff6;font-weight:700}.rca{text-align:center;color:#fff7;font-size:10px;line-height:1.2}.rcnote{font-size:10.5px;color:#fffb;margin-top:4px}.rcbr{display:grid;grid-template-columns:1fr;gap:8px;margin-top:6px}.rcb{border:1px solid #fff3;border-radius:12px;padding:8px;background:#0003}.rcbt{font-weight:700;margin-bottom:4px;color:#fff}.rcsub{margin-left:12px;border-left:2px solid #ff8fb380;padding-left:8px}.gal button:disabled{display:flex;align-items:center;justify-content:center;background:#ffffff0d}.gal button .lk{top:0;bottom:auto;background:#0005;color:#fffc}.gal button .hint{display:block;padding:10px 7px;font-size:10.5px;line-height:1.45;color:#ffe9c4;text-align:center}
 .files{font-size:13px;line-height:1.7;background:#0006;border-radius:10px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
 .pbtn{background:#ffffff1c;color:#fff;border:1px solid #ffffff33;border-radius:12px;padding:10px 12px;min-height:44px;text-align:left;margin-bottom:8px;width:100%}
 .pbtn.on{background:var(--rose);border-color:var(--rose)}
@@ -845,7 +845,7 @@ function guide(){const L=[
  ['LINE','スマホで連絡先を交換したヒロインとやり取りできます。メッセージが届く日は、真琴は2日に1回、香と柚子は3日に1回、澪は4日に1回です（恋人と誕生日は毎日）。届いた日に一度もトークを開かないと「未読」（-5）、読んで返さないと「既読スルー」（-10）で、翌朝に親密度が下がります。恋人は1.5倍です。'],
  ['誕生日','LINEの一覧に「誕生日が近い友だち」が出ます。当日に会うかLINEで祝うと親密度アップ。好きなものを贈ると大きく上がります。忘れると翌朝すねられます。'],
  ['約束','ヒロインから「明日の夕方、屋上に来てくれる？」のように約束を持ちかけられることがあります。約束の時間にメニューの「約束の場所へ行く」を選ぶと大きく上がり、すっぽかすと下がります。カレンダーにも載ります。'],
- ['不満度','会えない日が続くと、ヒロインの不満がたまります（💭寂しい→💢すねている→🔥怒っている）。すねているヒロインは、自分から病室に来ることもあります。談話室のうわさ話もヒントになります。すねていると親密度が上がりにくくなり、怒ると親密度が下がります。話す・プレゼント・LINEの返信・約束を守ると解消できます。'],['嫉妬','ひとりばかり呼んでいると、ほかのヒロインがすねることがあります。触れ合いを見られると、いちばん親しいヒロインの親密度が大きく下がります。'],
+ ['分岐チャート','メニューの「分岐チャート」で、ヒロインごとの分岐を確認できます。通った分岐に色が付き、周回をまたいで記録されます。'],['スキップ','SKIPで既読の文章を早送りします。設定で「未読も飛ばす」「選択肢のあともスキップを続ける」を選べます。パソコンではCtrlキーを押しているあいだ早送りします。'],['不満度','会えない日が続くと、ヒロインの不満がたまります（💭寂しい→💢すねている→🔥怒っている）。すねているヒロインは、自分から病室に来ることもあります。談話室のうわさ話もヒントになります。すねていると親密度が上がりにくくなり、怒ると親密度が下がります。話す・プレゼント・LINEの返信・約束を守ると解消できます。'],['嫉妬','ひとりばかり呼んでいると、ほかのヒロインがすねることがあります。触れ合いを見られると、いちばん親しいヒロインの親密度が大きく下がります。'],
  ['エンディング','恋人がいれば、親密度900以上でハッピー、さらに回復100％と「大事なイベント」を見ているとトゥルー。恋人がいなければ、片思い・友情・ノーマルのどれかになります。ステータス画面に条件の達成状況が出ます。'],
  ['セーブ','行動するたびに自動でセーブされ、タイトルの「つづきから」で再開できます。メニューの「セーブ・ロード」では、5つのスロットに手動で保存できます。分かれ道の前に保存しておくと、ほかのエンディングを取り直せます。'],
  ['便利な機能','会話ウィンドウの右上の「AUTO」で自動送り、「SKIP」で一度読んだ文章を飛ばせます。アルバムの一枚絵から「回想する」で場面を見直せます。']];
@@ -1072,14 +1072,14 @@ async function sick(){S.ev.sickDone=1;const n=IDS.filter(i=>S.met[i]).sort((a,b)
 
 function say(sp,text){return new Promise(res=>{const b=$('#box'),nm=b.querySelector('.nm'),tx=b.querySelector('.tx');$('#acts').classList.remove('on');b.classList.add('on');
  nm.textContent=sp;nm.classList.toggle('on',!!sp);const full=INREP?fmt(text):callFix(spId(sp),fmt(text));if(CA.id&&sp===H[CA.id].d)CA.talkUntil=performance.now()+full.length*28+200;if(CA.studio&&sp===H[CA.studio].d){const dur=full.length*28+400,ap=((HERO_POSE[CA.studio]||[]).find(([re])=>re.test(full))||[])[1]||autoPose(full),fp=CA.nextPose;CA.nextPose=null;const m=fp||((HERO_POSE[CA.studio]||[]).some(([re])=>re.test(full))||PRIO_POSE.includes(ap)||CA.lastEx==='normal'||!CA.lastEx?ap:null);studioSend(m?{mode:m,ret:dur+900,auto:1}:{talk:dur})}else if(CA.studio&&!sp){const np=narrPose(full);if(np)CA.nextPose=np}let i=0,done=false;tx.textContent='';
- const rk=hsh(sp+'|'+full),wasRead=READ[rk];if(!INREP){logLine(sp,full);markRead(rk);if(CA.memo){const m=MEMO[CA.memo];if(m&&m.length<24)m.push([sp,full])}}if(MODE.skip&&!wasRead&&!INREP)setMode('skip',0);
+ const rk=hsh(sp+'|'+full),wasRead=READ[rk];if(!INREP){logLine(sp,full);markRead(rk);if(CA.memo){const m=MEMO[CA.memo];if(m&&m.length<24)m.push([sp,full])}}if(MODE.skip&&!wasRead&&!INREP&&!prefs.skipAll&&!MODE.hold)setMode('skip',0);
  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
  let at=null;const fin=()=>{clearTimeout(at);onBox=null;res()};
- const sched=()=>{clearTimeout(at);if(!done)return;if(MODE.skip)at=setTimeout(()=>onBox===hb&&fin(),70);else if(MODE.auto)at=setTimeout(()=>onBox===hb&&fin(),(1000+full.length*45)*spd()[1])};
+ const sched=()=>{clearTimeout(at);if(!done)return;if(MODE.skip)at=setTimeout(()=>onBox===hb&&fin(),25);else if(MODE.auto)at=setTimeout(()=>onBox===hb&&fin(),(1000+full.length*45)*spd()[1])};
  if(MODE.skip||!spd()[0]){tx.textContent=full;done=true}
  const iv=done?0:setInterval(()=>{i+=1;tx.textContent=full.slice(0,i);if(i>=full.length){clearInterval(iv);done=true;sched()}},reduce?0:spd()[0]);
  const hb=()=>{if(!done){clearInterval(iv);tx.textContent=full;done=true;sched()}else fin()};hb.sched=sched;onBox=hb;if(done)sched()})}
-function choose(head,opts){if(MODE.skip)setMode('skip',0);return new Promise(res=>{$('#box').classList.remove('on');const a=$('#acts');
+function choose(head,opts){const rs=MODE.skip&&prefs.skipKeep&&!MODE.hold;if(MODE.skip)setMode('skip',0);return new Promise(res0=>{const res=v=>{res0(v);if(rs)setTimeout(()=>setMode('skip',1),50)};$('#box').classList.remove('on');const a=$('#acts');
  a.innerHTML=(head?`<div class="hd">${head}</div>`:'')+opts.map((o,i)=>`<button class="btn ${o.pri?'pri':''}" data-i="${i}" ${o.dis?'disabled':''}>${o.img?`<span class="ic im ${o.face?'face':''}" style="background-image:url('${o.img}')"></span>`:o.ic?`<span class="ic">${o.ic}</span>`:''}<span>${o.l}</span>${!o.img&&CHO[choKey(head,o.l)]?'<em class="chk">選択済</em>':''}${o.s?`<small>${o.s}</small>`:''}</button>`).join('');
  a.classList.add('on');a.querySelectorAll('button').forEach(b=>b.onclick=()=>{se('choice');a.classList.remove('on');const o=opts[+b.dataset.i];if(!o.img)choMark(head,o.l);res(o.v)})})}
 async function run(lines,id){for(const [sp,t,ex] of lines){if(id&&sp==='h'&&ex)showChar(id,ex);await say(sp==='h'?H[id].d:sp==='me'?S.name:sp,t)}}
@@ -1431,7 +1431,7 @@ S.seen=S.seen||{};const pool=CONV[id].filter(c=>c.st<=s0).sort((a,b)=>(!!S.seen[
  if(S.lover===id&&S.ev.xmas&&S.ev.xmasWho!==id&&!S.ev[id+'mshug']){S.ev[id+'mshug']=1;hideChar();(await hasImg(id,'first_hug')?showCG(id,'first_hug','恋人になって初めてのハグ'):showCG(id,'hug','ハグ'));await say('','「……少しだけ、こうさせて」　そう言って、彼女は胸に飛び込んできた。');await say(h.d,h.touch.hug[0]);hideCG();gain(id,15)}
  if(S.aff[id]>=700&&!S.lover&&!S.ev['cdecl'+id]){hideChar();setBG(S.slot>=3?'rooftop_night':'rooftop_eve');showCG(id,'confess','告白');await run(h.confess,id);
   const ans=await choose('どう答える？',[{l:'「僕も、好きです」',v:1},{l:'「……今は、答えられない」',v:0}]);
-  if(ans){S.lover=id;dl(id,'confess');S.loverDay=S.day;if(await hasImg(id,'confess_ok')){showCG(id,'confess_ok','恋人になった日');await run(COK[id],id)}hideCG();await say('','――その日、ふたりは恋人になった。');gain(id,10)}
+  rt(id+':conf:'+(ans?'ok':'hold'));if(ans){S.lover=id;dl(id,'confess');S.loverDay=S.day;if(await hasImg(id,'confess_ok')){showCG(id,'confess_ok','恋人になった日');await run(COK[id],id)}hideCG();await say('','――その日、ふたりは恋人になった。');gain(id,10)}
   else{S.ev['cdecl'+id]=S.day;if(await hasImg(id,'confess_hold'))showCG(id,'confess_hold','答えられなかった告白');await run(CDECL[id],id);hideCG();await say('','……胸の奥が、少しだけ痛んだ。')}}
  else if(S.aff[id]>=700&&S.lover&&S.lover!==id&&!S.ev['sorry'+id]){S.ev['sorry'+id]=1;showChar(id,'sad');await say(h.d,'「……あなたには、大切な人がいるんですよね。応援してます」')}
  hideChar();return advance()}
@@ -1530,24 +1530,24 @@ async function tempt(l){const others=IDS.filter(i=>i!==l&&S.met[i]);if(!others.l
  hideChar();showCG(t,t+'_end_invite','夜の誘い');
  await run(T.ask,t);
  const v=await choose(`${H[t].d}に誘われている……`,[{l:'ついていく',v:'go'},{l:'断る',v:'no'}]);
- if(v==='no'){await say('',`「ごめん。${H[l].d}が待ってるから」`);await run(T.no,t);hideCG();hideChar();await say('',`ポケットの小さな箱を、そっと握りしめる。……行こう、${H[l].d}のところへ。`);IDS.forEach(i=>wear(i,0));return 'ok'}
+ rt(l+':tempt:'+v);if(v==='no'){await say('',`「ごめん。${H[l].d}が待ってるから」`);await run(T.no,t);hideCG();hideChar();await say('',`ポケットの小さな箱を、そっと握りしめる。……行こう、${H[l].d}のところへ。`);IDS.forEach(i=>wear(i,0));return 'ok'}
  await say('',`……気づけば、${H[t].d}の手を取っていた。ふたりの影が、夜の街に消えていく。`);hideChar();
  showCG(t,t+'_end_hotel','ホテルの夜');await run(T.hotel,t);
  hideChar();showCG(t,t+'_end_wish','最後のお願い');await run(T.wish,t);
  await say('','……部屋の灯りが、そっと落とされた。');hideChar();
  showCG(t,t+'_end_pillow','腕枕の夜');await run(T.pillow,t);
  const pk=await choose(`腕の中で微笑む${H[t].d}。ポケットの中の小さな箱が、やけに重く感じた……`,[{l:'この人を選ぶ',v:'pick'},{l:'戻る',v:'back'}]);
- if(pk==='pick')return await switchEnd(l,t);
+ rt(l+':tempt:'+(pk==='pick'?'pick':'back'));if(pk==='pick')return await switchEnd(l,t);
  hideCG();
- if(Math.random()>=WITNESS_RATE){await say('',`――翌朝。誰にも会わずに、ホテルをあとにした。`);if(await hasImg(t,t+'_end_farewell'))showCG(t,t+'_end_farewell','朝のさよなら');else showChar(t,TBYE[t][1][2]);await run(TBYE[t],t);hideCG();hideChar();await say('',`${H[l].d}には「急な用事で行けなくなった」とだけ連絡した。返ってきた「大丈夫？　無理しないでね」の一言が、胸に刺さる。`);await say('','……このことは、一生、胸の奥にしまっておこう。');IDS.forEach(i=>wear(i,0));return 'ok'}
+ if(Math.random()>=WITNESS_RATE){rt(l+':tempt:safe');await say('',`――翌朝。誰にも会わずに、ホテルをあとにした。`);if(await hasImg(t,t+'_end_farewell'))showCG(t,t+'_end_farewell','朝のさよなら');else showChar(t,TBYE[t][1][2]);await run(TBYE[t],t);hideCG();hideChar();await say('',`${H[l].d}には「急な用事で行けなくなった」とだけ連絡した。返ってきた「大丈夫？　無理しないでね」の一言が、胸に刺さる。`);await say('','……このことは、一生、胸の奥にしまっておこう。');IDS.forEach(i=>wear(i,0));return 'ok'}
  await say('','――翌朝。チェックアウトしようと、ふたりでロビーに降りたところで、足が止まった。');
- showCG(l,l+'_end_witness','見られてしまった夜');await run(WITNESS[l],l);if(await hasImg(t,t+'_end_sorry'))showCG(t,t+'_end_sorry','ごめんなさい');await run(TSORRY[t],t);
+ rt(l+':tempt:witness');showCG(l,l+'_end_witness','見られてしまった夜');await run(WITNESS[l],l);if(await hasImg(t,t+'_end_sorry'))showCG(t,t+'_end_sorry','ごめんなさい');await run(TSORRY[t],t);
  hideCG();hideChar();setBG('black');
  if(await hasImg('common','common_end_bad')){const c=$('#cg');c.innerHTML=`<img alt="" src="${P()}/common/common_end_bad.webp"><span class="ttl">♥ 渡せなかった指輪</span>`;c.classList.add('on')}
  await say('',`その日から、${H[l].d}と連絡がつくことは二度となかった。`);
  await say('','渡すはずだった指輪は、今も箱に入ったまま、机の引き出しの奥で眠っている。');
  hideCG();
- S.endSeen[l+':bad']=1;await say('',`― ${H[l].name}　バッドエンド ―`);IDS.forEach(i=>wear(i,0));return 'bad'}
+ S.endSeen[l+':bad']=1;rtEnd(l+':bad');await say('',`― ${H[l].name}　バッドエンド ―`);IDS.forEach(i=>wear(i,0));return 'bad'}
 /* ホテルの夜：目撃されたあとの誘った側の一言／見つからなかった朝の別れ */
 const TSORRY={
  kaori:[['','隣で、香が小さく息をのんだ。'],['h','「……ごめんなさい。全部、私のせいよ」','sad'],['','香はそれだけ言うと、白衣ではないコートの襟を立てて、足早にロビーを出ていった。']],
@@ -1576,7 +1576,7 @@ async function switchEnd(l,t){
  showCG(l,l+'_end_breakup','さよならの朝');await run(BREAK[l],l);
  await say('','ポケットの指輪の箱は、渡さないまま、そっと閉じた。');hideCG();hideChar();
  showCG(t,t+'_end_switch','もうひとつの約束');await run(SWITCH[t],t);
- hideCG();hideChar();setBG('black');S.endSeen[t+':switch']=1;await say('',`― ${H[t].name}　乗り換えエンド ―`);IDS.forEach(i=>wear(i,0));return 'switch'}
+ hideCG();hideChar();setBG('black');S.endSeen[t+':switch']=1;rtEnd(t+':switch');await say('',`― ${H[t].name}　乗り換えエンド ―`);IDS.forEach(i=>wear(i,0));return 'switch'}
 const NORMAL_END=[['','1月4日、退院の朝。荷物をまとめ、看護師さんたちに頭を下げて病院を出た。'],['','――誰もいなくなった病室。きれいに整えられた白いベッドと、風に揺れるカーテン。'],['','30日間の入院生活が終わった。白い病室に、少しだけ名残惜しさを残して。']];
 
 /* エンディングの判定：トゥルー＞ハッピー＞恋人＞片思い＞友情＞ノーマル */
@@ -1603,7 +1603,7 @@ const RECONF={
 function reconfRate(id){const a=Math.max(0,Math.min(1,(S.aff[id]-400)/400)),d=1-Math.min(100,dis(id))/150;return Math.max(.05,Math.min(.95,a*d))}
 async function reconfess(id){const R=RECONF[id],P=RCPLACE[id];hideChar();setBG(P.bg());
  await say('',P.t);await say('','……今度は、自分から伝える番だ。');await say(S.name,fmt(R.me));
- const ok=Math.random()<reconfRate(id);
+ const ok=Math.random()<reconfRate(id);rt(id+':reconf:'+(ok?'ok':'ng'));
  if(ok){if(await hasImg(id,'reconfess'))showCG(id,'reconfess','もう一度の告白');else showChar(id,'surprise');await run(R.ok,id);
   S.lover=id;delete S.ev['cdecl'+id];dl(id,'confess');S.loverDay=S.day;hideCG();await say('','――あの日の答えを、ようやく渡せた。ふたりは、恋人になった。');gain(id,20);disSet(id,0)}
  else{S.ev['rcf'+id]=S.day;showChar(id,'sad');await run(R.ng,id);await say('','……届かなかった。あの日の答えは、もう取り戻せないのかもしれない。')}
@@ -1665,7 +1665,7 @@ const EDATE={
   '3':[['','――退院から三か月。古書店が並ぶ通り。澪が、古い星図の本を手に取った。'],['h','「……見つけました。ずっと探していた本です」','surprise'],['h','「こういうお店、ひとりだと時間を忘れてしまうんです。……今日は、待たせてすみません」','shy'],['h','「でも、あなたと一緒だと……本より、隣が気になってしまって」','love'],['','紙とインクの匂いの中で、澪が小さく微笑んだ。']]},
  yuzu:{'2':[['','――退院から三か月。晴れた日の動物園。柚子が、レッサーパンダの柵の前から動かない。'],['h','「見てください〜！　立った！　立ちましたよ〜！」','laugh'],['h','「小児科の子たちに、写真いっぱい撮って帰らなきゃ！」','smile'],['h','「……でも、いちばんの思い出は、{p}くんと来たことですね。えへへ」','love'],['','柚子のスマホの写真フォルダは、動物と、ふたりの自撮りでいっぱいになった。']],
   '3':[['','――退院から三か月。カフェが並ぶ通りを、スイーツを食べ歩く。'],['h','「次はあのクレープ屋さんです！　その次はプリン！　その次は……」','laugh'],['h','「え、まだ食べるのかって？　もちろんです！　甘いものは別腹ですから！」','laugh'],['h','「はい、{p}くん、あーん。……えへへ、間接キスですね」','love'],['','口の端にクリームをつけたまま、柚子がうれしそうに笑った。']]}};
-async function datePick(l){hideCG();hideChar();const o=DATE_OPT[l];const v=await choose(`退院してから、初めてのデート。${H[l].d}と、どこへ行こう？`,o.map(x=>({ic:'✦',l:x[1],v:x[0]})));S.ev['dsel'+l]=v;
+async function datePick(l){hideCG();hideChar();const o=DATE_OPT[l];const v=await choose(`退院してから、初めてのデート。${H[l].d}と、どこへ行こう？`,o.map(x=>({ic:'✦',l:x[1],v:x[0]})));S.ev['dsel'+l]=v;rt(l+':date:'+(v||'1'));
  if(v){hideChar();showCG(l,l+'_end_date'+v,END_T['date'+v]);await run(EDATE[l][v],l)}else await endScene(l,'date')}
 /* プロポーズ：初めてのデート先（選んだ場所によって絵と台詞が変わる） */
 const PROPD={
@@ -1703,7 +1703,7 @@ const HONEY2={
   _bath:[['','夜。湯けむりの立つ露天風呂。少し離れて座った澪の指先が、湯の中でそっと触れてきた。'],['h','「……雪の夜は、星が見えません。でも」','shy'],['h','「今夜は、星がなくても……あなたがいるから、明るいです」','love']]},
  yuzu:{_swim:[['','波打ち際で、柚子が大きなビーチボールを頭の上に持ち上げた。'],['h','「いきますよ〜！　{p}くん、ちゃんと取ってくださいね！」','laugh'],['h','「えへへ、新婚旅行、毎日が夏休みみたいです！」','love']],
   _bath:[['','夜。雪の舞う露天風呂。湯の縁に、柚子が小さな雪うさぎをふたつ並べていた。'],['h','「見てください！　お風呂のふちに、雪うさぎの夫婦です！」','laugh'],['h','「……えへへ。ぽかぽかで、しあわせすぎて、のぼせちゃいそうです」','love']]}};
-async function honeyPick(l){hideCG();hideChar();const v=await choose(`新婚旅行は、どこへ行こう？`,HONEY_OPT.map(x=>({ic:x[0]==='resort'?'🏝':'♨',l:x[1],v:x[2]})));S.ev['honey'+l]=v;
+async function honeyPick(l){hideCG();hideChar();const v=await choose(`新婚旅行は、どこへ行こう？`,HONEY_OPT.map(x=>({ic:x[0]==='resort'?'🏝':'♨',l:x[1],v:x[2]})));S.ev['honey'+l]=v;rt(l+':honey:'+v);
  showCG(l,l+'_end_honey'+v,END_T['honey'+v]);await run(HONEY[l][v],l);
  const v2=v==='_resort'?'_swim':'_bath';hideChar();showCG(l,l+'_end_honey'+v2,END_T['honey'+v2]);await run(HONEY2[l][v2],l)}
 /* プロポーズの場所を選ぶ（既存の proposal ＋ 1人2か所） */
@@ -1737,9 +1737,9 @@ const FAMILY={
   ng:[['','「ゆ、柚子さんを……あの、僕に……いただけたら……おいしく……！？」'],['','「おいしく！？」と妹たちが大笑いした。お母さんまで、肩を震わせている。'],['h','「{p}くん〜！　食べ物じゃないです〜！」','laugh']]}};
 const FAM_PRE={ok:{kaori:'「父さんがね、式で泣かないか心配なの」',makoto:'「お父さん、朝から泣いてるんだって。花粉だって言い張ってる」',mio:'「おばあちゃん、いちばん前の席で待っているそうです」',yuzu:'「弟たち、受付やるってはりきってましたよ〜！」'},
  ng:{kaori:'「父さん、まだ『主治医をくれ』って笑ってるのよ。……今日はちゃんと決めてね」',makoto:'「お母さんがね、『今日は誰がお嫁に行くの？』って聞いてきたよ」',mio:'「おばあちゃん、今日も星の話をするのか楽しみにしてるそうです」',yuzu:'「妹たち、今日も『おいしく』って言うのかなって笑ってましたよ〜」'}};
-async function propPick(l){hideCG();hideChar();const o=propOpts(l);const v=await choose(`プロポーズの場所は……`,o.map(x=>({ic:x[0]==='roof'?'🏥':x[0]==='night'?'🌃':'💐',l:x[1],v:x[2]})));S.ev['prop'+l]=v;return v}
+async function propPick(l){hideCG();hideChar();const o=propOpts(l);const v=await choose(`プロポーズの場所は……`,o.map(x=>({ic:x[0]==='roof'?'🏥':x[0]==='night'?'🌃':'💐',l:x[1],v:x[2]})));S.ev['prop'+l]=v;rt(l+':prop:'+(v||'base'));return v}
 async function familyScene(l){const F=FAMILY[l];hideCG();hideChar();setBG('room_day');if(await hasImg(l,l+'_end_family'))showCG(l,l+'_end_family','家族へのあいさつ');else showChar(l,'normal');
- await run(F.in,l);const v=await choose('どうあいさつする？',[{ic:'…',l:'（緊張で、頭が真っ白に……）',v:'ng'},{ic:'✦',l:'（深呼吸して、まっすぐ伝える）',v:'ok'}]);await run(F[v],l);S.ev['fam'+l]=v;hideCG();hideChar()}
+ await run(F.in,l);const v=await choose('どうあいさつする？',[{ic:'…',l:'（緊張で、頭が真っ白に……）',v:'ng'},{ic:'✦',l:'（深呼吸して、まっすぐ伝える）',v:'ok'}]);await run(F[v],l);S.ev['fam'+l]=v;rt(l+':fam:'+v);hideCG();hideChar()}
 function endKeyOk(id,k){if(/^proposal_date/.test(k))return !(id==='yuzu'&&k==='proposal_date');return !/^proposal_/.test(k)||PROP_OPT[id].some(x=>'proposal'+x[2]===k)}
 async function endScene(id,k){const key=id+'_end_'+k;hideChar();showCG(id,key,END_T[k]);await run(END[id][k],id)}
 async function ending(){setBGM('title');hideChar();$('#acts').classList.remove('on');const type=endType(),l=S.lover,t=top();
@@ -1750,17 +1750,17 @@ async function ending(){setBGM('title');hideChar();$('#acts').classList.remove('
    if(k==='married'&&type==='true'){await honeyPick(l)}
    if(k==='proposal'){const suf=await propPick(l);if(suf){hideChar();const dk=suf.startsWith('_date')?suf.slice(5):null;showCG(l,l+'_end_proposal'+suf,END_T['proposal'+(dk?'_date':suf)]);await run(dk!==null&&PROPD[l][dk]?PROPD[l][dk]:PROP[l][suf],l)}else await endScene(l,k);
     if(type==='true')await familyScene(l);continue}
-   if(k==='wedding_01'){hideCG();hideChar();wst=await choose(`${H[l].d}と、どんな結婚式を挙げる？`,[{ic:'⛪',l:'洋風の結婚式（チャペル）',v:'wedding'},{ic:'⛩',l:'和風の結婚式（神前式）',v:'wa'}]);S.ev['wst'+l]=wst;const fv=S.ev['fam'+l];if(fv){showChar(l,fv==='ok'?'smile':'laugh');await say(H[l].d,fmt(FAM_PRE[fv][l]));hideChar()}}
+   if(k==='wedding_01'){hideCG();hideChar();wst=await choose(`${H[l].d}と、どんな結婚式を挙げる？`,[{ic:'⛪',l:'洋風の結婚式（チャペル）',v:'wedding'},{ic:'⛩',l:'和風の結婚式（神前式）',v:'wa'}]);S.ev['wst'+l]=wst;rt(l+':wed:'+wst);const fv=S.ev['fam'+l];if(fv){showChar(l,fv==='ok'?'smile':'laugh');await say(H[l].d,fmt(FAM_PRE[fv][l]));hideChar()}}
    if(wst==='wa'&&/^wedding_0\d$/.test(k))k=k.replace('wedding','wa');await endScene(l,k)}
   if(!bad){if(type==='lover')await run(END[l].lover_close,l);
-  hideCG();setBG('black');S.endSeen[l+':'+type]=1;await say('',`― ${H[l].name}　${END_NAME[type]} ―`)}}
+  hideCG();setBG('black');S.endSeen[l+':'+type]=1;rtEnd(l+':'+type);await say('',`― ${H[l].name}　${END_NAME[type]} ―`)}}
  else if(type==='unrequited'||type==='friend'){setBG('room_day');showChar(t,'smile');
   if(type==='unrequited'){await run(END[t].farewell,t);await endScene(t,'unrequited')}
   else{await say('','1月4日、退院の朝。たくさんの人に見送られて、病院をあとにした。');await endScene(t,'friend')}
-  await letter(t,type);hideCG();setBG('black');S.endSeen[t+':'+type]=1;await say('',`― ${H[t].name}　${END_NAME[type]} ―`)}
+  await letter(t,type);hideCG();setBG('black');S.endSeen[t+':'+type]=1;rtEnd(t+':'+type);await say('',`― ${H[t].name}　${END_NAME[type]} ―`)}
  else{setBG('room_day');hideChar();
   if(await hasImg('common','common_end_normal')){const c=$('#cg');c.innerHTML=`<img alt="" src="${P()}/common/common_end_normal.webp"><span class="ttl">♥ 退院の日</span>`;c.classList.add('on')}
-  await run(NORMAL_END);hideCG();setBG('black');S.endSeen['normal']=1;await say('','― ノーマルエンド ―')}
+  await run(NORMAL_END);hideCG();setBG('black');S.endSeen['normal']=1;rtEnd('normal');await say('','― ノーマルエンド ―')}
  hideCG();hideChar();S.cleared=true;try{saveDiaries()}catch(e){}save();
  const v=await choose('おつかれさまでした',[{l:'アルバムを見る',v:'al'},{l:'もう一度はじめから',v:'re',pri:true},{l:'タイトルへ',v:'ti'}]);
  if(v==='al'){openPanel('album');return ending2()}if(v==='re'){const keep={cg:S.cg,img:S.img,endSeen:S.endSeen};S=NEW();Object.assign(S,keep);return prologue()}titleScreen()}
@@ -1774,9 +1774,38 @@ async function prologue(){$('#title').style.display='none';hud();setBG('black');
 /* ========== メニュー画面 ========== */
 $('#viewer').onclick=()=>$('#viewer').classList.remove('on');
 $('#bLog').onclick=e=>{e.stopPropagation();openLog()};$('#bAuto').onclick=e=>{e.stopPropagation();setMode('auto')};$('#bSkip').onclick=e=>{e.stopPropagation();setMode('skip')};
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#viewer').classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#viewer').classList.remove('on');
+ /* Ctrl を押しているあいだは、未読もふくめて早送り */
+ if(e.key==='Control'&&!MODE.hold&&!$('#acts').classList.contains('on')){MODE.hold=1;setMode('skip',1)}});
+document.addEventListener('keyup',e=>{if(e.key==='Control'&&MODE.hold){MODE.hold=0;setMode('skip',0)}});
 $('#menuBtn').onclick=()=>openPanel('status');
 /* エンディング一覧（アルバムの上に表示） */
+/* ========== 分岐チャート：通った分岐を周回をまたいで記録 ========== */
+let ROUTE={};try{ROUTE=JSON.parse(localStorage.getItem('hwy_route')||'{}')}catch(e){}
+function rt(k){if(INREP||ROUTE[k])return;ROUTE[k]=1;try{localStorage.setItem('hwy_route',JSON.stringify(ROUTE))}catch(e){}}
+function rtEnd(k){const m=String(k).split(':');if(m.length===2)rt(m[0]+':end:'+m[1]);else rt('all:end:'+m[0])}
+const seenR=k=>!!ROUTE[k];
+function chartHTML(id){c=(k,l)=>`<span class="rcn ${seenR(k)?'ok':''}">${seenR(k)?l:'？'}</span>`,step=(t,arr,note='')=>`<div class="rcs"><div class="rct">${t}</div><div class="rcc">${arr.join('')}</div>${note?`<div class="rcnote">${note}</div>`:''}</div>`,ar='<div class="rca">▼</div>';
+ const ED=DATE_OPT[id].map(x=>c(id+':date:'+(x[0]||'1'),x[1]));
+ const pr=[...PROP_OPT[id].map(x=>c(id+':prop:'+(x[2]||'base'),x[1])),...DATE_OPT[id].filter(x=>!(id==='yuzu'&&x[0]==='')).map(x=>c(id+':prop:'+(x[0]===''?'_date':'_date'+x[0]),'初めてデートした'+x[2]))];
+ const E=k=>c(id+':end:'+k,END_NAME[k]||k);
+ return `<div class="rchart">
+ ${step('告白されたら',[c(id+':conf:ok','「僕も、好きです」→ 恋人に'),c(id+':conf:hold','「今は答えられない」')])}
+ <div class="rcbr"><div class="rcb">
+  <div class="rcbt">保留したとき</div>${step('もう一度、想いを伝える',[c(id+':reconf:ok','成功 → 恋人に'),c(id+':reconf:ng','断られた')])}${step('恋人にならずに退院',[E('unrequited'),E('friend')],'退院の日に手紙が届く')}
+ </div><div class="rcb">
+  <div class="rcbt">恋人になったとき</div>
+  ${step('退院後の初めてのデート',ED)}${ar}${step('恋人のまま退院',[E('lover')],'絆が深いと、その先へ')}${ar}
+  ${step('プロポーズ前夜の誘い',[c(id+':tempt:no','断る'),c(id+':tempt:go','ついていく')])}
+  <div class="rcsub">${step('ついていったら',[c(id+':tempt:pick','この人を選ぶ（乗り換えエンド）'),c(id+':tempt:witness','戻る → 目撃される'),c(id+':tempt:safe','戻る → 見つからない')])}${step('',[E('bad')])}</div>${ar}
+  ${step('プロポーズの場所',pr)}${ar}${step('ここで終わる',[E('happy')])}${ar}
+  ${step('家族へのあいさつ',[c(id+':fam:ng','緊張で真っ白に'),c(id+':fam:ok','まっすぐ伝える')])}${ar}
+  ${step('結婚式',[c(id+':wed:wedding','洋風（チャペル）'),c(id+':wed:wa','和風（神前式）')])}${ar}
+  ${step('新婚旅行',[c(id+':honey:_resort','南の島のリゾート'),c(id+':honey:_onsen','雪見の温泉旅館')])}${ar}
+  ${step('',[E('true')])}
+ </div></div>
+ <div class="rcnote" style="margin-top:8px">ほかのヒロインの乗り換えエンドは、そのヒロインのチャートに記録されます。</div></div>`}
+function chartCount(){const all=Object.keys(ROUTE).length;return all}
 /* ========== アルバムの未登録ヒント ========== */
 const HSLOT=['朝','昼','夕方','夜'];
 const HINT_FIX={reconfess:'告白を保留したあと、自分から想いを伝え直す',confess_ok:'告白に、まっすぐ応えると……',confess_hold:'告白に「今は答えられない」と返すと……',meet:'入院生活を送っていれば、自然と出会える',first_kiss:'恋人になった次の日以降、病室で',first_hug:'恋人になってから、触れ合いで「ハグする」',found_l:'恋人になってから、ほかの子との触れ合いを見られると……',found:'触れ合っているところを、ほかの子に見られると……',
@@ -1802,8 +1831,8 @@ const albumSecret=(id,k)=>/_end_/.test(k);
 function endList(){const E=S.endSeen||{},T=['true','happy','lover','switch','bad','unrequited','friend'];const n=IDS.reduce((a,i)=>a+T.filter(t=>E[i+':'+t]).length,0)+(E.normal?1:0);
  return `<h2 style="font-size:16px">エンディング <small style="font-size:13px">${n}/${IDS.length*T.length+1}</small></h2><div class="endl">${IDS.map(i=>`<div><b>${H[i].d}</b>${T.map(t=>`<span class="${E[i+':'+t]?'on':''}">${E[i+':'+t]?END_NAME[t].replace('エンド',''):'？？？'}</span>`).join('')}</div>`).join('')}<div><b>共通</b><span class="${E.normal?'on':''}">${E.normal?'ノーマル':'？？？'}</span></div></div>`}
 function openPanel(tab){$('#notif')?.classList.remove('on');const p=$('#panel');p.classList.add('on');
- const tabs=[['save','セーブ・ロード'],['status','ステータス'],['cal','カレンダー'],['album','アルバム'],['ach','実績'],['guide','遊び方'],['set','設定'],['files','画像ファイル一覧']];
- let h=`<button class="close" id="pClose">閉じる</button><div class="row2" style="margin:6px 0 12px">${tabs.map(([k,n])=>`<button class="pbtn ${k===tab?'on':''}" data-t="${k}">${n}</button>`).join('')}</div>`;
+ const tabs=[['save','セーブ・ロード'],['status','ステータス'],['cal','カレンダー'],['album','アルバム'],['chart','分岐チャート'],['ach','実績'],['guide','遊び方'],['set','設定'],['files','画像ファイル一覧']];
+ let h=`<button class="close" id="pClose">閉じる</button><div class="row2" style="margin:6px 0 12px">${tabs.map(([k,n])=>`<button class="pbtn ${k===tab.split(':')[0]?'on':''}" data-t="${k}">${n}</button>`).join('')}</div>`;
  if(tab==='status'){h+=`<h2>${S.name}の入院カルテ</h2><p class="note">入院${S.day}日目／退院まであと${Math.max(0,LAST-S.day)}日・回復度${Math.min(100,S.rec)}%・体力${S.hp}/${S.mhp}</p><p class="note">体力は行動するたびに減り、ベッドで休むと回復します（夜に眠ると全回復）。最大体力はリハビリでしか上がりません。</p>`+
   IDS.map(id=>{const x=H[id];if(!S.met[id])return `<div class="hcard"><div class="fc"></div><div><b>？？？</b><div class="note">まだ出会っていない</div></div></div>`;
    const sched=['朝','昼','夕方','夜'].filter((_,s)=>avail(id,S.day,s)).join('・')||'お休み';
@@ -1817,6 +1846,7 @@ function openPanel(tab){$('#notif')?.classList.remove('on');const p=$('#panel');
  if(tab==='photo')h+=photoPage();
  if(tab.startsWith('diary:'))h+=diaryPage(tab.slice(6));
  if(tab==='ach')h+=achPage();
+ if(tab==='chart'||tab.startsWith('chart:')){const cid=tab.split(':')[1]||'kaori';h+=`<p class="note">通った分岐に色が付きます（周回をまたいで記録）。まだ通っていない分岐は「？」。　記録 ${chartCount()}か所</p><div class="chtabs">${IDS.map(i=>`<button class="pbtn ${i===cid?'on':''}" data-chart="${i}">${H[i].name}</button>`).join('')}</div>`+chartHTML(cid).replace(/class="rcnote" style="margin-top:8px"/,'class="rcnote" style="margin-top:8px"')}
  if(tab==='album'){const all=[];IDS.forEach(id=>{const x=H[id];all.push([id,'meet','出会い'],...x.dates.map(d=>[id,d.cg,d.t]),...x.dates.slice(0,2).map(d=>[id,d.cg+'_l',d.t+'（恋人）']),...LOVER_TOUCH.map(k=>[id,k+'_l',LT[k]+'（恋人）']),[id,'first_kiss','初めてのキス'],[id,'first_hug','恋人になって初めてのハグ'],[id,'found_l','見られちゃった（恋人）'],[id,x.ev.key,x.ev.t],[id,'visit','休日のお見舞い'],[id,'wipe','体拭き'],[id,'wipe2','照れる体拭き'],[id,'wipe3','顔を拭いてもらう'],[id,'bath','入浴介助'],[id,'bath2','足湯'],[id,'bath_last','最後の入浴介助'],[id,'wet','シャワーでびしょ濡れ'],[id,'foam','泡だらけ'],[id,'hap','お風呂のハプニング'],[id,'xmas','聖夜の病棟'],[id,'newyear','病院のお正月'],[id,'hand','手を握る'],[id,'lean','寄り添う'],[id,'xmas_hug','聖夜のハグ'],[id,'hug','ハグ'],[id,'nade','頭をなでる'],[id,'kiss','キス'],[id,'found','見られちゃった'],[id,'bandage','包帯を巻いてもらう'],[id,'shoulder','肩をもんでもらう'],[id,'twoshot','ツーショット'],[id,'whisper','耳打ち'],[id,'hairtie','髪を結ぶ'],[id,'muffler','マフラーを巻く'],[id,'kiss_cheek','頬にキス'],[id,'hightouch','ハイタッチ'],[id,'pinky','指きり'],[id,'poke','ほっぺをつつく'],[id,'palm','手の大きさ比べ'],[id,'forehead','おでこコツン'],[id,'hair','髪に触れる'],[id,'aan','あーん'],[id,'arm','腕を組む'],[id,'backhug','バックハグ'],[id,'kiss_forehead','おでこにキス'],[id,'confess','告白'],[id,'confess_ok','恋人になった日'],[id,'confess_hold','答えられなかった告白'],[id,'reconfess','もう一度の告白'],[id,'yakin','夜勤の夜'],[id,'heart','鼓動'],[id,'lap','膝枕'],[id,'yakin_blanket','毛布をかけ直す'],[id,'yakin_doze','手を握ったままうたた寝'],[id,'yakin_snack','真夜中のおやつ'],[id,'yakin_window','窓辺の夜景'],[id,'yakin_story','読み聞かせ'],[id,'yakin_photo','寝顔を撮られる'],[id,'yakin_dawn','夜勤明けの朝'],[id,'ending','退院の朝'],[id,'selfie','部屋着の写真'],[id,'bathing','お風呂の写真'],[id,'towel','湯上がりの写真'],[id,'dryer','髪を乾かす写真'],[id,'loungewear','おやすみの写真'],[id,'ph_morning','朝の自撮り'],[id,'ph_lunch','お昼の自撮り'],[id,'ph_commute','帰り道の自撮り'],[id,'ph_night','夜道の自撮り'],[id,'ph_rain','雨の日の自撮り'],[id,'ph_snow','雪の日の自撮り'],[id,'ph_xmas','クリスマスの自撮り'],[id,'ph_newyear','初詣の自撮り'],[id,'ph_cafe','休日のカフェ'],[id,'ph_home','休日のおうち'],...Object.keys(END_T).filter(k=>endKeyOk(id,k)).map(k=>[id,id+'_end_'+k,END_T[k]]),[id,id+'_birthday','誕生日'],[id,id+'_promise','約束の場所'],[id,id+'_countdown','年越しの瞬間'],...Object.keys(PAIRS).filter(k=>k.split('|')[0]===id).map(k=>{const [a,b]=k.split('|');return [a,'talk_'+a+'_'+b,PAIRS[k].t+`（${H[a].d}・${H[b].d}）`,b]}),[id,id+'_sick','看病'],[id,id+'_end_invite','夜の誘い'],[id,id+'_end_hotel','ホテルの夜'],[id,id+'_end_wish','最後のお願い'],[id,id+'_end_pillow','腕枕の夜'],[id,id+'_end_witness','見られてしまった夜'],[id,id+'_end_sorry','ごめんなさい'],[id,id+'_end_farewell','朝のさよなら'])});
   const got=all.filter(a=>S.cg[a[0]+':'+a[1]]||S.free).length;const AF=openPanel.af||(openPanel.af=Object.fromEntries(IDS.map(i=>[i,true])));const shown=all.filter(a=>AF[a[0]]||(a[3]&&AF[a[3]]));
   h+=`<h2>アルバム <small style="font-size:14px">${got}/${all.length}</small></h2>${endList()}${diaryLinks()}<div class="afl">${IDS.map(i=>`<button data-af="${i}" class="${AF[i]?'on':''}">${AF[i]?'✓ ':''}${H[i].name}</button>`).join('')}</div><div class="gal">${shown.map(([id,k,t])=>{const ok=S.cg[id+':'+k]||S.free;
@@ -1824,7 +1854,7 @@ function openPanel(tab){$('#notif')?.classList.remove('on');const p=$('#panel');
  if(tab==='set'){const IMGSEL_SET='';/* イラスト版／実写版の切替（一時停止中）
  const IMGSEL_SET=`<button class="pbtn ${S.img==='img'?'on':''}" data-img="img">イラスト（img/）</button><button class="pbtn ${S.img==='real'?'on':''}" data-img="real">実写風（real_img/）</button>`; */
  h+=`<h2>設定</h2>${IMGSEL_SET}
-  <p class="note">実写風の画像がまだない場合は、イラストで表示されます。</p><button class="pbtn ${prefs.bgm?'on':''}" data-bgm="1">BGM：${prefs.bgm?'ON':'OFF'}</button><button class="pbtn ${prefs.se!==false?'on':''}" data-se="1">効果音：${prefs.se!==false?'ON':'OFF'}</button><button class="pbtn ${prefs.noHint?'':'on'}" data-nohint="1">アルバムのヒント：${prefs.noHint?'表示しない':'表示する'}</button><h3 style="font-size:14px;margin:10px 0 6px">文字の表示速度</h3><div class="row2">${[['slow','遅い'],['normal','普通'],['fast','速い'],['instant','一瞬']].map(([k,n])=>`<button class="pbtn ${(prefs.spd||'normal')===k?'on':''}" data-spd="${k}">${n}</button>`).join('')}</div><p class="note">オート（AUTO）で次に進むまでの時間も、速さに合わせて変わります。</p><button class="pbtn" data-chorst="1">選択肢の「選択済」の印をリセット</button><h2>確認用</h2>
+  <p class="note">実写風の画像がまだない場合は、イラストで表示されます。</p><button class="pbtn ${prefs.bgm?'on':''}" data-bgm="1">BGM：${prefs.bgm?'ON':'OFF'}</button><button class="pbtn ${prefs.skipAll?'on':''}" data-skall="1">スキップ：${prefs.skipAll?'未読も飛ばす':'既読のみ'}</button><button class="pbtn ${prefs.skipKeep?'on':''}" data-skkeep="1">選択肢のあとも：${prefs.skipKeep?'スキップを続ける':'止める'}</button><button class="pbtn ${prefs.se!==false?'on':''}" data-se="1">効果音：${prefs.se!==false?'ON':'OFF'}</button><button class="pbtn ${prefs.noHint?'':'on'}" data-nohint="1">アルバムのヒント：${prefs.noHint?'表示しない':'表示する'}</button><h3 style="font-size:14px;margin:10px 0 6px">文字の表示速度</h3><div class="row2">${[['slow','遅い'],['normal','普通'],['fast','速い'],['instant','一瞬']].map(([k,n])=>`<button class="pbtn ${(prefs.spd||'normal')===k?'on':''}" data-spd="${k}">${n}</button>`).join('')}</div><p class="note">オート（AUTO）で次に進むまでの時間も、速さに合わせて変わります。</p><button class="pbtn" data-chorst="1">選択肢の「選択済」の印をリセット</button><h2>確認用</h2>
   <button class="pbtn" data-dbg="anim" data-id="kaori">立ち絵アニメーションを確認（香）</button><button class="pbtn" data-dbg="anim" data-id="kaori" data-cas="1">私服の立ち絵を確認（香）</button><button class="pbtn" data-dbg="anim" data-id="makoto" data-cas="1">私服の立ち絵を確認（真琴）</button><button class="pbtn" data-dbg="anim" data-id="mio" data-cas="1">私服の立ち絵を確認（澪）</button><button class="pbtn" data-dbg="anim" data-id="yuzu" data-cas="1">私服の立ち絵を確認（柚子）</button><button class="pbtn" data-dbg="anim" data-id="makoto">立ち絵アニメーションを確認（真琴）</button><button class="pbtn" data-dbg="anim" data-id="mio">立ち絵アニメーションを確認（澪）</button><button class="pbtn" data-dbg="anim" data-id="yuzu">立ち絵アニメーションを確認（柚子）</button><button class="pbtn" data-dbg="slot">次の時間帯へ進める</button><button class="pbtn" data-dbg="day">1日進める</button><button class="pbtn" data-dbg="aff">出会った全員の親密度 +100</button>
   <button class="pbtn" data-dbg="rec">回復度・体力を100にする</button><button class="pbtn" data-dbg="money">所持金 +10,000円</button><button class="pbtn ${S.free?'on':''}" data-dbg="free">ふれあい制限なし・アルバム全開放：${S.free?'ON':'OFF'}</button>
   <button class="pbtn" data-dbg="title">タイトルへ戻る（自動保存済み）</button>`}
@@ -1834,7 +1864,7 @@ function openPanel(tab){$('#notif')?.classList.remove('on');const p=$('#panel');
   h+=`<h2>画像ファイル一覧</h2><p class="note">index.html と同じ場所に、この名前で置くと自動で差し替わります（実写風は real_img/ に同じ構成で）。立ち絵は透過PNGをwebp化した縦長がおすすめです。</p><div class="files">${L.join('\n')}</div>`}
  p.innerHTML=h;
  $('#pClose').onclick=()=>p.classList.remove('on');
- p.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>openPanel(b.dataset.t));
+ p.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>openPanel(b.dataset.t));p.querySelectorAll('[data-chart]').forEach(b=>b.onclick=()=>openPanel('chart:'+b.dataset.chart));
  p.querySelectorAll('[data-fb]').forEach(im=>{const id=im.dataset.fb;im.onerror=()=>{if(S.img==='real'&&im.dataset.k&&!im.dataset.tried){im.dataset.tried=1;im.src=`img/${id}/${im.dataset.k}.webp`;return}im.onerror=null;im.src=svgChar(id,'smile');im.style.objectFit='contain';im.style.background=BGS.room_eve}});
  p.querySelector('[data-omake]')?.addEventListener('click',omake);
  if(tab==='save')bindSlots(p,true,()=>openPanel('save'));
@@ -1843,7 +1873,7 @@ function openPanel(tab){$('#notif')?.classList.remove('on');const p=$('#panel');
  p.querySelectorAll('[data-af]').forEach(b=>b.onclick=()=>{const af=openPanel.af;af[b.dataset.af]=!af[b.dataset.af];const sc=p.scrollTop;openPanel('album');p.scrollTop=sc});
  p.querySelectorAll('[data-cg]').forEach(b=>b.onclick=()=>{const [id,k]=b.dataset.cg.split('|');const v=$('#viewer'),im=v.querySelector('img');const tp=[...new Set([P(),'img'])].flatMap(d=>[`${d}/${cgDir(id,k)}/${k}.webp`,`${d}/${cgDir(id,k)}/${k}.jpg`]);let ti=0;im.onerror=()=>{ti++;if(ti<tp.length)im.src=tp[ti];else{im.onerror=null;im.src=svgChar(id,'smile')}};im.src=tp[0];v.classList.add('on');v.querySelector('.rp')?.remove();if(MEMO[id+':'+k]){const rb=document.createElement('button');rb.className='rp';rb.textContent='▶ 回想する';rb.onclick=e=>{e.stopPropagation();replay(id,k,b.dataset.cg.split('|')[2])};v.appendChild(rb)}});
  p.querySelectorAll('[data-bgm]').forEach(b=>b.onclick=()=>{toggleBGM();openPanel('set')});
- p.querySelectorAll('[data-se]').forEach(b=>b.onclick=()=>{prefs.se=prefs.se===false;savePrefs();openPanel('set');if(prefs.se)se('choice')});p.querySelectorAll('[data-nohint]').forEach(b=>b.onclick=()=>{prefs.noHint=!prefs.noHint;savePrefs();openPanel('set')});p.querySelectorAll('[data-spd]').forEach(b=>b.onclick=()=>{prefs.spd=b.dataset.spd;savePrefs();openPanel('set')});
+ p.querySelectorAll('[data-skall]').forEach(b=>b.onclick=()=>{prefs.skipAll=!prefs.skipAll;savePrefs();openPanel('set')});p.querySelectorAll('[data-skkeep]').forEach(b=>b.onclick=()=>{prefs.skipKeep=!prefs.skipKeep;savePrefs();openPanel('set')});p.querySelectorAll('[data-se]').forEach(b=>b.onclick=()=>{prefs.se=prefs.se===false;savePrefs();openPanel('set');if(prefs.se)se('choice')});p.querySelectorAll('[data-nohint]').forEach(b=>b.onclick=()=>{prefs.noHint=!prefs.noHint;savePrefs();openPanel('set')});p.querySelectorAll('[data-spd]').forEach(b=>b.onclick=()=>{prefs.spd=b.dataset.spd;savePrefs();openPanel('set')});
  p.querySelector('[data-chorst]')?.addEventListener('click',()=>{CHO={};try{localStorage.removeItem('hwy_cho')}catch(e){}toast('選択済の印をリセットしました')});
  p.querySelectorAll('[data-img]').forEach(b=>b.onclick=()=>{S.img=b.dataset.img;prefs.img=S.img;savePrefs();save();openPanel('set');setBG(roomBG())});
  p.querySelectorAll('[data-dbg]').forEach(b=>b.onclick=async()=>{const k=b.dataset.dbg;
