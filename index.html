@@ -94,7 +94,7 @@ button{font:inherit;cursor:pointer}
 .gal button{font-size:12px}
 .gal button{aspect-ratio:9/16;border:0;border-radius:8px;overflow:hidden;background:#ffffff14;color:#fff9;font-size:11px;padding:0;position:relative}
 .gal button img{width:100%;height:100%;object-fit:cover}
-.gal button span{position:absolute;left:0;right:0;bottom:0;background:#000a;padding:2px 4px;color:#fff}.chtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 10px}.chtabs .pbtn{padding:7px 2px;font-size:12px;text-align:center}.rchart{font-size:12px}.rcs{background:#ffffff12;border-radius:10px;padding:8px;margin:4px 0}.rct{font-weight:700;color:#ffd7e6;margin-bottom:5px}.rct:empty{display:none}.rcc{display:flex;flex-wrap:wrap;gap:5px}.rcn{padding:4px 9px;border-radius:999px;background:#ffffff14;color:#fff9;border:1px dashed #fff5}.rcn.ok{background:linear-gradient(135deg,#ff8fb3,#c99bff);color:#fff;border:1px solid #fff6;font-weight:700}.rca{text-align:center;color:#fff7;font-size:10px;line-height:1.2}.rcnote{font-size:10.5px;color:#fffb;margin-top:4px}.rcbr{display:grid;grid-template-columns:1fr;gap:8px;margin-top:6px}.rcb{border:1px solid #fff3;border-radius:12px;padding:8px;background:#0003}.rcbt{font-weight:700;margin-bottom:4px;color:#fff}.rcsub{margin-left:12px;border-left:2px solid #ff8fb380;padding-left:8px}.gal button:disabled{display:flex;align-items:center;justify-content:center;background:#ffffff0d}.gal button .lk{top:0;bottom:auto;background:#0005;color:#fffc}.gal button .hint{display:block;padding:10px 7px;font-size:10.5px;line-height:1.45;color:#ffe9c4;text-align:center}
+.gal button span{position:absolute;left:0;right:0;bottom:0;background:#000a;padding:2px 4px;color:#fff}.fvh{font-size:11px;color:#ffd7e6;font-weight:700}.fvl{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0 4px}.fv{font-size:11px;background:#ffffff14;border-radius:8px;padding:2px 7px}.fv b{color:#ffe9c4}.fv.no{color:#fff8}.chtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 10px}.chtabs .pbtn{padding:7px 2px;font-size:12px;text-align:center}.rchart{font-size:12px}.rcs{background:#ffffff12;border-radius:10px;padding:8px;margin:4px 0}.rct{font-weight:700;color:#ffd7e6;margin-bottom:5px}.rct:empty{display:none}.rcc{display:flex;flex-wrap:wrap;gap:5px}.rcn{padding:4px 9px;border-radius:999px;background:#ffffff14;color:#fff9;border:1px dashed #fff5}.rcn.ok{background:linear-gradient(135deg,#ff8fb3,#c99bff);color:#fff;border:1px solid #fff6;font-weight:700}.rca{text-align:center;color:#fff7;font-size:10px;line-height:1.2}.rcnote{font-size:10.5px;color:#fffb;margin-top:4px}.rcbr{display:grid;grid-template-columns:1fr;gap:8px;margin-top:6px}.rcb{border:1px solid #fff3;border-radius:12px;padding:8px;background:#0003}.rcbt{font-weight:700;margin-bottom:4px;color:#fff}.rcsub{margin-left:12px;border-left:2px solid #ff8fb380;padding-left:8px}.gal button:disabled{display:flex;align-items:center;justify-content:center;background:#ffffff0d}.gal button .lk{top:0;bottom:auto;background:#0005;color:#fffc}.gal button .hint{display:block;padding:10px 7px;font-size:10.5px;line-height:1.45;color:#ffe9c4;text-align:center}
 .files{font-size:13px;line-height:1.7;background:#0006;border-radius:10px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
 .pbtn{background:#ffffff1c;color:#fff;border:1px solid #ffffff33;border-radius:12px;padding:10px 12px;min-height:44px;text-align:left;margin-bottom:8px;width:100%}
 .pbtn.on{background:var(--rose);border-color:var(--rose)}
@@ -244,7 +244,7 @@ const H={
   xmas:[['h','「じゃーん！　サンタ帽！　病棟の飾り付け、わたし担当なんだよ」','laugh'],['h','「子どもの頃みたいに、一緒にクリスマスだね」','shy']],
   newyear:[['h','「あけおめ！　売店でおもち買ってきたよ、一緒に食べよ！」','laugh'],['h','「毎年一緒に初詣行ってたのに、今年は病院だね。……来年は行こうね」','shy']],
   end:[['','1月4日、退院の朝。玄関を出ると、私服の真琴が息を切らして走ってきた。'],['h','「間に合ったぁ……！　夜勤明けで、着替えて飛んできたよ！」','laugh'],['h','「帰り道、一緒だね。……家、隣だもんね」','smile'],['h','「でも今日からは、幼馴染じゃなくて彼女として隣にいるから」','shy'],['h','「えへへ。これからもずっと、よろしくね！」','love']]},
- mio:{name:'神楽 澪',d:'澪',age:24,job:'夜勤専従看護師',prof:'夜の病棟を守るクールな人。口数は少ないけど、患者のことはよく見ている。',
+ mio:{name:'神楽 澪',d:'澪',age:24,job:'病棟看護師（夕方〜夜勤務）',prof:'夕暮れから夜の病棟を見守るクールな人。口数は少ないけど、患者のことはよく見ている。',
   hair:'#1c2238',eye:'#3c5a9a',uni:'#c9bde8',acc:'#7d6bb3',style:'straight',cap:false,
   likes:['天気の話','趣味の話'],hates:['恋愛の話'],gifts:['文庫本','ホットココア'],
   greet:[[['「……巡回です。眠れないんですか」','normal'],['「夜更かしは回復を遅らせますよ」','normal']],
@@ -845,7 +845,7 @@ function guide(){const L=[
  ['LINE','スマホで連絡先を交換したヒロインとやり取りできます。メッセージが届く日は、真琴は2日に1回、香と柚子は3日に1回、澪は4日に1回です（恋人と誕生日は毎日）。届いた日に一度もトークを開かないと「未読」（-5）、読んで返さないと「既読スルー」（-10）で、翌朝に親密度が下がります。恋人は1.5倍です。'],
  ['誕生日','LINEの一覧に「誕生日が近い友だち」が出ます。当日に会うかLINEで祝うと親密度アップ。好きなものを贈ると大きく上がります。忘れると翌朝すねられます。'],
  ['約束','ヒロインから「明日の夕方、屋上に来てくれる？」のように約束を持ちかけられることがあります。約束の時間にメニューの「約束の場所へ行く」を選ぶと大きく上がり、すっぽかすと下がります。カレンダーにも載ります。'],
- ['分岐チャート','メニューの「分岐チャート」で、ヒロインごとの分岐を確認できます。通った分岐に色が付き、周回をまたいで記録されます。'],['スキップ','SKIPで既読の文章を早送りします。設定で「未読も飛ばす」「選択肢のあともスキップを続ける」を選べます。パソコンではCtrlキーを押しているあいだ早送りします。'],['不満度','会えない日が続くと、ヒロインの不満がたまります（💭寂しい→💢すねている→🔥怒っている）。すねているヒロインは、自分から病室に来ることもあります。談話室のうわさ話もヒントになります。すねていると親密度が上がりにくくなり、怒ると親密度が下がります。話す・プレゼント・LINEの返信・約束を守ると解消できます。'],['嫉妬','ひとりばかり呼んでいると、ほかのヒロインがすねることがあります。触れ合いを見られると、いちばん親しいヒロインの親密度が大きく下がります。'],
+ ['好きなものメモ・クイズ','会話の中で、ヒロインが好きなものや苦手なものを話してくれることがあります。ステータス画面の「好きなものメモ」に記録されます。仲良くなると、覚えているかクイズを出されることも。正解すると親密度が上がります。'],['分岐チャート','メニューの「分岐チャート」で、ヒロインごとの分岐を確認できます。通った分岐に色が付き、周回をまたいで記録されます。'],['スキップ','SKIPで既読の文章を早送りします。設定で「未読も飛ばす」「選択肢のあともスキップを続ける」を選べます。パソコンではCtrlキーを押しているあいだ早送りします。'],['不満度','会えない日が続くと、ヒロインの不満がたまります（💭寂しい→💢すねている→🔥怒っている）。すねているヒロインは、自分から病室に来ることもあります。談話室のうわさ話もヒントになります。すねていると親密度が上がりにくくなり、怒ると親密度が下がります。話す・プレゼント・LINEの返信・約束を守ると解消できます。'],['嫉妬','ひとりばかり呼んでいると、ほかのヒロインがすねることがあります。触れ合いを見られると、いちばん親しいヒロインの親密度が大きく下がります。'],
  ['エンディング','恋人がいれば、親密度900以上でハッピー、さらに回復100％と「大事なイベント」を見ているとトゥルー。恋人がいなければ、片思い・友情・ノーマルのどれかになります。ステータス画面に条件の達成状況が出ます。'],
  ['セーブ','行動するたびに自動でセーブされ、タイトルの「つづきから」で再開できます。メニューの「セーブ・ロード」では、5つのスロットに手動で保存できます。分かれ道の前に保存しておくと、ほかのエンディングを取り直せます。'],
  ['便利な機能','会話ウィンドウの右上の「AUTO」で自動送り、「SKIP」で一度読んだ文章を飛ばせます。アルバムの一枚絵から「回想する」で場面を見直せます。']];
@@ -1250,7 +1250,7 @@ function phChoose(opts){return new Promise(res=>{const _r=res;res=v=>{se('choice
 let SMP=null;(async()=>{try{if(window.claude&&window.claude.use)SMP=await window.claude.use('sample')}catch(e){SMP=null}})();
 const VOICE={kaori:'年上の外科医で主人公の主治医。落ち着いた大人の口調（「〜わよ」「〜ね」「〜なさい」）。面倒見がいいが照れるとツンとする。主人公を「{p}くん」と呼ぶ（恋人なら「{p}」）。',
  makoto:'主人公の幼馴染で看護師。明るいタメ口（「〜だよ」「〜じゃん」「えへへ」）。ときどき絵文字を1つ使う。主人公を「{p}くん」と呼ぶ。',
- mio:'夜勤専従の看護師。クールで口数が少なく、短い敬語（「……〜です」「……そうですか」）。照れると言葉に詰まる。主人公を「{p}さん」と呼ぶ（恋人なら「{p}」）。',
+ mio:'夕方から夜にかけて勤務する看護師。クールで口数が少なく、短い敬語（「……〜です」「……そうですか」）。照れると言葉に詰まる。主人公を「{p}さん」と呼ぶ（恋人なら「{p}」）。',
  yuzu:'小児科の新人看護師。おっとりした明るい敬語（「〜ですよ〜」「えへへ」）。子どもと甘いものが好き。主人公を「{p}くん」と呼ぶ。'};
 const FALL={kaori:['そう。……ちゃんと読んでるわよ','ふふ、あなたらしいわね'],makoto:['えへへ、そっか！','なにそれ〜（笑）'],mio:['……そうですか','……覚えておきます'],yuzu:['えへへ、うれしいです〜','そうなんですね〜！']};
 function phInput(){return new Promise(res=>{const c=$('#phCh');c.innerHTML='<div class="ph-in"><textarea id="phTx" maxlength="120" rows="1" placeholder="メッセージを入力"></textarea><button id="phSend">送信</button></div><button id="phCancel">やめる</button>';
@@ -1388,6 +1388,45 @@ async function encounter(a,b){const A=H[a],B=H[b],ea=ENC[a],eb=ENC[b];
 /* 柚子の「夕方の応援」（奇数日）のあいさつ */
 const YUZU_OEN=[[['「こんばんは〜。小児科のお仕事終わったので、応援に来ました！」','smile'],['「夕方だけ、こっちのお手伝いです〜。何かあったら呼んでくださいね」','smile'],['「小児科の子たち、今日もみんな元気でした〜。……あ、こっちのお仕事もちゃんとしますよ？」','laugh']],
  [['「えへへ、小児科のお仕事、急いで終わらせてきちゃいました〜」','shy'],['「夕方の応援、自分から立候補したんです。……理由は、ないしょです」','love'],['「今日は会えない日だと思ってました？　……来ちゃいました〜」','laugh']]];
+/* ========== ヒロインの「好きなもの」メモ と クイズ ========== */
+// [キー, 項目名, 正解, まちがい1, まちがい2, 打ち明けるときの台詞（表情）]
+const FAV={
+ kaori:[['drink','好きな飲み物','ブラックコーヒー','ミルクティー','抹茶ラテ',['「コーヒーは、ブラックしか飲まないの。砂糖を入れると、頭がぼんやりする気がして」','normal']],
+  ['hobby','趣味','ピアノ','ヴァイオリン','油絵',['「休みの日？　……家で、ピアノを弾いてるわ。下手の横好きだけど」','shy']],
+  ['food','好きな食べ物','職員食堂の唐揚げ定食','オムライス','お寿司',['「職員食堂の唐揚げ定食、あれだけは毎週食べないと落ち着かないの」','smile']],
+  ['weak','苦手なこと','料理','車の運転','人混み',['「料理は……苦手。レシピどおりに作っても、なぜか違う味になるのよ」','shy']],
+  ['dream','子どものころの夢','ピアニスト','パイロット','花屋さん',['「子どものころは、ピアニストになりたかったの。……笑わないでよ？」','shy']]],
+ makoto:[['food','好きなパン','メロンパン','クロワッサン','あんぱん',['「コンビニのメロンパン、毎日食べても飽きないんだよね〜！」','laugh']],
+  ['sweet','好きなおやつ','プリン','シュークリーム','ドーナツ',['「プリンはね、とろとろより固いほうが好き！　昔、半分こしたよね」','smile']],
+  ['hobby','趣味','ゲーム','編み物','カラオケ',['「休みの日はゲームばっかりしてる！　夜ふかしして、師長さんに怒られるの」','laugh']],
+  ['weak','苦手なもの','ホラー映画','虫','高いところ',['「ホラー映画だけは無理！　昔、{p}くんちで見て、一晩眠れなかったんだから！」','angry']],
+  ['memo','いちばんの思い出','雨の日に、傘ひとつで帰った帰り道','雪の日に、ふたりで作った雪だるま','遠足で迷子になった日',['「小学生のとき、雨の日に傘ひとつで帰ったの、覚えてる？　あれ、いちばんの思い出なんだ」','shy']]],
+ mio:[['like','好きなもの','星','海','花',['「……星を見るのが、好きなんです。夜勤の休憩中に、屋上でこっそり」','shy']],
+  ['drink','好きな飲み物','ココア','紅茶','ほうじ茶',['「……夜勤のときは、いつもココアです。甘いものを飲むと、ほっとするので」','smile']],
+  ['onigiri','好きなおにぎりの具','梅と昆布','鮭','ツナマヨ',['「おにぎりは、梅と昆布です。……地味だって、よく言われます」','normal']],
+  ['book','よく読む本','星座の本','推理小説','料理の本',['「……星座の本を、何度も読み返しています。表紙が、もうぼろぼろです」','smile']],
+  ['weak','苦手なこと','人と話すこと','暗いところ','寒さ',['「……本当は、人と話すのが苦手なんです。あなたは……平気、ですけど」','shy']]],
+ yuzu:[['egg','卵焼きの味つけ','甘い','しょっぱい','だし巻き',['「わたしの卵焼きは、ぜったい甘い派です！　お砂糖たっぷり〜」','laugh']],
+  ['cake','好きなケーキ','ショートケーキ','チーズケーキ','モンブラン',['「ケーキはショートケーキがいちばんです！　いちごは最後に食べる派です！」','laugh']],
+  ['skill','得意なこと','折り紙','あやとり','けん玉',['「折り紙なら任せてください！　小児科の子たちに、毎日折ってるんです〜」','smile']],
+  ['animal','好きな動物','くま','うさぎ','ねこ',['「くまさんが大好きなんです！　傘も、ぬいぐるみも、ぜーんぶくまさん！」','laugh']],
+  ['weak','苦手なもの','辛いもの','早起き','虫',['「辛いものだけは、ほんとにだめなんです……カレーも甘口です」','sad']]]};
+const favK=(id,k)=>(S.fav=S.fav||{},S.fav[id+':'+k]);
+async function favEvent(id){if(used('fav'+id))return;S.fav=S.fav||{};S.quiz=S.quiz||{};const L=FAV[id];
+ const known=L.filter(f=>S.fav[id+':'+f[0]]),unk=L.filter(f=>!S.fav[id+':'+f[0]]),unq=known.filter(f=>!S.quiz[id+':'+f[0]]);
+ // クイズ（気になる人以上・まだ出していない話題・覚えているはずのもの）
+ if(stage(id)>=2&&unq.length&&Math.random()<.3){use('fav'+id);const f=rnd(unq);
+  showChar(id,'smile');await say(H[id].d,fmt(QUIZ_Q[id](f[1])));
+  const opts=[f[2],f[3],f[4]].sort(()=>Math.random()-.5);const v=await choose(`${H[id].d}の${f[1]}は……`,opts.map(o=>({ic:'？',l:o,v:o})));
+  const ok=v===f[2];S.quiz[id+':'+f[0]]=ok?'ok':'ng';
+  if(ok){showChar(id,'laugh');await say(H[id].d,fmt(QUIZ_OK[id]));gain(id,15)}else{showChar(id,'sad');await say(H[id].d,fmt(QUIZ_NG[id](f[2])));gain(id,-5)}
+  save();return}
+ // 好きなものを打ち明ける（話すたびに、ときどき）
+ if(unk.length&&Math.random()<.35){use('fav'+id);const f=unk[0];showChar(id,f[5][1]);await say(H[id].d,fmt(f[5][0]));S.fav[id+':'+f[0]]=1;toast(`📝 ${H[id].d}の「${f[1]}」をメモした`);save()}}
+const QUIZ_Q={kaori:t=>`「ねえ、抜き打ちテスト。私の${t}、覚えてる？」`,makoto:t=>`「ねえねえ、問題！　あたしの${t}、なーんだ？」`,mio:t=>`「……あの。私の${t}……覚えて、いますか？」`,yuzu:t=>`「{p}くんに問題です！　わたしの${t}は、なんでしょう〜？」`};
+const QUIZ_OK={kaori:'「……正解。ちゃんと覚えてたのね。ちょっと、うれしいかも」',makoto:'「せいかーい！　さすが{p}くん、あたしのことよく分かってる〜！」',mio:'「……覚えていてくれたんですね。……うれしいです」',yuzu:'「ぴんぽーん！　大正解です〜！　えへへ、花丸あげちゃいます！」'};
+const QUIZ_NG={kaori:a=>`「……違うわ。${a}よ。……患者さんの話は、ちゃんと聞きなさい」`,makoto:a=>`「ぶっぶー！　${a}だよ！　もう、ちゃんと聞いててよね〜」`,mio:a=>`「……${a}、です。……少しだけ、寂しいです」`,yuzu:a=>`「ぶぶー！　${a}ですよ〜！　むぅ、ちゃんと覚えててください！」`};
+function favMemo(id){S.fav=S.fav||{};S.quiz=S.quiz||{};return FAV[id].map(f=>{const k=id+':'+f[0],q=S.quiz[k];return S.fav[k]?`<span class="fv">${f[1]}：<b>${f[2]}</b>${q==='ok'?' ⭕':q==='ng'?' ❌':''}</span>`:`<span class="fv no">${f[1]}：？？？</span>`}).join('')}
 /* ヒロインの悩み相談（親密度「特別な人」以上で一度だけ） */
 const WORRY={
  kaori:{t:'難しい手術',a:[['','いつもより口数の少ない香先生が、窓の外を見つめていた。'],['h','「……来週、難しい手術の執刀を任されそうなの」','sad'],['h','「昔、似た症例で、うまくいかなかったことがあって。……私でいいのか、正直、迷ってる」','sad']],
@@ -1408,7 +1447,7 @@ async function worryCheck(id){const W=WORRY[id],k=S.ev['wor'+id];
  hideChar();if(await hasImg(id,id+'_worry'))showCG(id,id+'_worry','打ち明けられた悩み');else showChar(id,'sad');await run(W.a,id);
  const v=await choose('どう答える？',[{ic:'✦',l:'「あなたなら、きっと大丈夫」（背中を押す）',v:'push'},{ic:'…',l:'「無理しなくていいと思う」（止める）',v:'stop'}]);
  S.ev['wor'+id]=v;S.ev['worD'+id]=S.day;rt(id+':worry:'+v);await run(W[v],id);gain(id,v==='push'?15:10);dl(id,'worry_'+v);hideCG()}
-async function talk(id){const dv0=dis(id);const h=H[id];setBG(roomBG());const st=stage(id);let g=pickGreet(id,st);if(id==='yuzu'&&S.day%2===1&&!used('oen')){use('oen');g=rnd(YUZU_OEN[st>=3?1:0])}showChar(id,g[1]);if(CA.studio===id)CA.nextPose='wave';await say(h.d,g[0]);await byeLine(id);await disTalk(id,dv0);await worryCheck(id);logTalk(id);
+async function talk(id){const dv0=dis(id);const h=H[id];setBG(roomBG());const st=stage(id);let g=pickGreet(id,st);if(id==='yuzu'&&S.day%2===1&&!used('oen')){use('oen');g=rnd(YUZU_OEN[st>=3?1:0])}showChar(id,g[1]);if(CA.studio===id)CA.nextPose='wave';await say(h.d,g[0]);await byeLine(id);await disTalk(id,dv0);await worryCheck(id);await favEvent(id);logTalk(id);
  {const j=jealous(id);if(j){showChar(id,JL[id][0][2]);await run(JL[id].map(x=>[x[0],x[1].replace('{j}',NICK[j]),x[2]]),id);gain(id,-10);dl(id,'jealous',j)}}
  if(S.hc&&S.hc[id]&&!used('hcg'+id)){use('hcg'+id);await say(S.name,`「${['おはよう','やあ','お疲れさま','こんばんは','……起きてたの'][S.slot]}、${S.hc[id]}」`)}
  if(S.day===BDAY[id]&&!S.ev['bd'+id]&&stage(id)>=1)await birthday(id);
@@ -1874,7 +1913,7 @@ function openPanel(tab){$('#notif')?.classList.remove('on');const p=$('#panel');
    const sched=['朝','昼','夕方','夜'].filter((_,s)=>avail(id,S.day,s)).join('・')||'お休み';
    return `<div class="hcard"><div class="fc" style="background:#fbe9ee url('${FI(id)}') 50% 4%/300% no-repeat"></div><div style="flex:1"><b>${x.name}${disMark(id)?' '+disMark(id):''}</b><span class="tag">${STAGES[stage(id)]}</span>
    <div class="note" style="margin:2px 0">${x.age}歳・${x.job}<br>${x.prof}</div><div class="bar"><i style="width:${S.aff[id]/10}%"></i></div>
-   <div class="note" style="margin:0">親密度 ${S.aff[id]}　今日の勤務：${sched}<br>好きな話題：${x.likes.join('・')}<br>呼ばれ方：${callName(id)}　呼び方：${hName(id)}<br>誕生日：${S.ev['bdk'+id]||S.ev['bd'+id]?bdStr(id)+(S.ev['bd'+id]===1?'（お祝いした）':''):'？？？（LINEでわかる）'}　大事なイベント：${S.ev[id+x.ev.key]?'✓ 見た':'まだ'}${S.lover===id?`<br>トゥルーエンドへ：親密度900 ${S.aff[id]>=900?'✓':'✗'}・回復100％ ${S.rec>=100?'✓':'✗'}・大事なイベント ${S.ev[id+x.ev.key]?'✓':'✗'}`:''}</div></div></div>`}).join('')+
+   <div class="note" style="margin:0">親密度 ${S.aff[id]}　今日の勤務：${sched}<br>好きな話題：${x.likes.join('・')}<br><span class="fvh">📝 好きなものメモ</span><div class="fvl">${favMemo(id)}</div>呼ばれ方：${callName(id)}　呼び方：${hName(id)}<br>誕生日：${S.ev['bdk'+id]||S.ev['bd'+id]?bdStr(id)+(S.ev['bd'+id]===1?'（お祝いした）':''):'？？？（LINEでわかる）'}　大事なイベント：${S.ev[id+x.ev.key]?'✓ 見た':'まだ'}${S.lover===id?`<br>トゥルーエンドへ：親密度900 ${S.aff[id]>=900?'✓':'✗'}・回復100％ ${S.rec>=100?'✓':'✗'}・大事なイベント ${S.ev[id+x.ev.key]?'✓':'✗'}`:''}</div></div></div>`}).join('')+
    `<p class="note">親密度：友達100／気になる人250／特別な人450／700で告白イベント／スペシャル900</p>`}
  if(tab==='save')h+=slotList(true);
  if(tab==='cal')h+=calendar();
