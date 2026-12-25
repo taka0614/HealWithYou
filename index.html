@@ -736,10 +736,19 @@ const BD={
  kaori:{a:[['h','「……別に、言うつもりはなかったんだけど。今日、誕生日なの」','shy']],ok:[['h','「……ありがとう。この歳になると、誰にも祝われないのが普通だったから」','smile'],['h','「患者さんに祝われる医者なんて、私くらいね。……でも、うれしい」','love']],forgot:[['h','「……そう。まあ、いいわ。期待してなかったし」','sad']],line:'今日、誕生日なの。……それだけ',sulk:'香先生から「昨日、誕生日だったのよ」と短いメッセージが届いていた。'},
  mio:{a:[['h','「……あの。今日、私の誕生日なんです」','shy']],ok:[['h','「……覚えていてくれる人がいるって、こんなにあたたかいんですね」','smile'],['h','「夜勤の日の誕生日、毎年ひとりだったので。……今年は、ちがいました」','love']],forgot:[['h','「……いえ。言わなかった私が悪いので」','sad']],line:'……今日、誕生日です。夜勤明けで、ひとりなんですけど',sulk:'澪さんから「……昨日、誕生日でした」とだけ届いていた。'},
  yuzu:{a:[['h','「{p}くん、{p}くん！　今日はなんと……わたしの誕生日なんです〜！」','laugh']],ok:[['h','「わぁ〜！　うれしいです〜！　大晦日生まれだから、いつもお正月と一緒にされちゃうんですよ〜」','laugh'],['h','「{p}くんにお祝いしてもらえたの、今年いちばんのプレゼントです」','love']],forgot:[['h','「……むぅ〜。ちょっとくらい、おめでとうって言ってほしかったです」','sad']],line:'今日、わたしの誕生日なんです〜！　🎂',sulk:'柚子さんから「きのう、誕生日だったんですよ〜……」としょんぼりしたスタンプが届いていた。'}};
+/* 主人公からの手作りプレゼント（誕生日）。好きなものメモがヒントになる */
+const HANDS=[['letter','手紙','夜のうちに、便せんに気持ちを書いておいた。何度も書き直して、最後の一枚。'],['crane','折り鶴','リハビリの合間に、ひとつずつ折りためた小さな折り鶴。'],['star','星形の折り紙','折り方を調べて、ようやく形になった星形の折り紙。'],['portrait','似顔絵','スケッチブックに、何度も描き直した似顔絵。']];
+const HAND_BEST={kaori:'letter',makoto:'portrait',mio:'star',yuzu:'crane'};
+const HAND_RE={
+ kaori:{best:'「……手紙。ずるいわ、こういうの。……何度も読み返しちゃうじゃない」',ok:'「ふふ、手作りなのね。……大事にするわ」'},
+ makoto:{best:'「え、これあたし！？　……小学生のときも、描いてくれたよね。……覚えててくれたんだ」',ok:'「手作り！？　えへへ、うれしい！　大事に飾るね！」'},
+ mio:{best:'「……星。……私が星を好きなこと、覚えていてくれたんですね」',ok:'「……手作り、ですか。……ありがとうございます。大切にします」'},
+ yuzu:{best:'「折り鶴〜！　わたしが折り紙好きなの、知っててくれたんですね！　……しかも、すっごく上手です！」',ok:'「手作りですか〜！？　えへへ、うれしいです〜！」'}};
 async function birthday(id){const B=BD[id],h=H[id],inv=S.inv||{};S.ev['bd'+id]=1;await run(B.a,id);
  const its=Object.keys(inv).filter(k=>inv[k]>0&&!HPI[k]);
- const v=await choose('どうする？',[{ic:'🎂',l:'「誕生日おめでとう！」',v:'say'},...its.map(k=>({ic:'🎁',l:`${k}をプレゼントする`,s:h.gifts.includes(k)?'好きなもの':'',v:k})),{ic:'…',l:'「え、そうなんだ」',v:'no'}]);
+ const v=await choose('どうする？',[{ic:'🎂',l:'「誕生日おめでとう！」',v:'say'},...its.map(k=>({ic:'🎁',l:`${k}をプレゼントする`,s:h.gifts.includes(k)?'好きなもの':'',v:k})),...HANDS.map(x=>({ic:'✎',l:`手作り：${x[1]}`,s:'お金はかからない',v:'hand:'+x[0]})),{ic:'…',l:'「え、そうなんだ」',v:'no'}]);
  if(v==='no'){await run(B.forgot,id);gain(id,-5);dl(id,'bdforgot');return}
+ if(v.startsWith('hand:')){const k=v.slice(5),x=HANDS.find(y=>y[0]===k);await say('',x[2]);await say(S.name,`「誕生日おめでとう。これ、${x[1]}。……手作りなんだけど」`);ACH.bd[id]=1;saveAch();dl(id,'bday');hideChar();showCG(id,id+'_birthday','誕生日');await run(B.ok,id);const best=HAND_BEST[id]===k;showChar(id,best?'love':'smile');await say(h.d,fmt(HAND_RE[id][best?'best':'ok']));gain(id,best?45:20);hideCG();return}
  if(v!=='say'){inv[v]--;await say(S.name,`「誕生日おめでとう。これ、${v}」`)}else await say(S.name,'「誕生日おめでとう！」');
  ACH.bd[id]=1;saveAch();dl(id,'bday');hideChar();showCG(id,id+'_birthday','誕生日');await run(B.ok,id);gain(id,v==='say'?15:h.gifts.includes(v)?40:25);hideCG()}
 
@@ -845,7 +854,7 @@ function guide(){const L=[
  ['LINE','スマホで連絡先を交換したヒロインとやり取りできます。メッセージが届く日は、真琴は2日に1回、香と柚子は3日に1回、澪は4日に1回です（恋人と誕生日は毎日）。届いた日に一度もトークを開かないと「未読」（-5）、読んで返さないと「既読スルー」（-10）で、翌朝に親密度が下がります。恋人は1.5倍です。'],
  ['誕生日','LINEの一覧に「誕生日が近い友だち」が出ます。当日に会うかLINEで祝うと親密度アップ。好きなものを贈ると大きく上がります。忘れると翌朝すねられます。'],
  ['約束','ヒロインから「明日の夕方、屋上に来てくれる？」のように約束を持ちかけられることがあります。約束の時間にメニューの「約束の場所へ行く」を選ぶと大きく上がり、すっぽかすと下がります。カレンダーにも載ります。'],
- ['好きなものメモ・クイズ','会話の中で、ヒロインが好きなものや苦手なものを話してくれることがあります。ステータス画面の「好きなものメモ」に記録されます。仲良くなると、覚えているかクイズを出されることも。正解すると親密度が上がります。'],['分岐チャート','メニューの「分岐チャート」で、ヒロインごとの分岐を確認できます。通った分岐に色が付き、周回をまたいで記録されます。'],['スキップ','SKIPで既読の文章を早送りします。設定で「未読も飛ばす」「選択肢のあともスキップを続ける」を選べます。パソコンではCtrlキーを押しているあいだ早送りします。'],['不満度','会えない日が続くと、ヒロインの不満がたまります（💭寂しい→💢すねている→🔥怒っている）。すねているヒロインは、自分から病室に来ることもあります。談話室のうわさ話もヒントになります。すねていると親密度が上がりにくくなり、怒ると親密度が下がります。話す・プレゼント・LINEの返信・約束を守ると解消できます。'],['嫉妬','ひとりばかり呼んでいると、ほかのヒロインがすねることがあります。触れ合いを見られると、いちばん親しいヒロインの親密度が大きく下がります。'],
+ ['差し入れ・頼みごと','仲良くなると、ヒロインが手作りの差し入れを持ってきてくれたり、ちょっとした頼みごとをされたりします。好きなものメモを覚えていると、会話が広がります。'],['手作りプレゼント','ヒロインの誕生日には、売店で買ったもののほかに、手紙や折り鶴などの手作りのプレゼントも贈れます。好きなものメモがヒントになります。'],['好きなものメモ・クイズ','会話の中で、ヒロインが好きなものや苦手なものを話してくれることがあります。ステータス画面の「好きなものメモ」に記録されます。仲良くなると、覚えているかクイズを出されることも。正解すると親密度が上がります。'],['分岐チャート','メニューの「分岐チャート」で、ヒロインごとの分岐を確認できます。通った分岐に色が付き、周回をまたいで記録されます。'],['スキップ','SKIPで既読の文章を早送りします。設定で「未読も飛ばす」「選択肢のあともスキップを続ける」を選べます。パソコンではCtrlキーを押しているあいだ早送りします。'],['不満度','会えない日が続くと、ヒロインの不満がたまります（💭寂しい→💢すねている→🔥怒っている）。すねているヒロインは、自分から病室に来ることもあります。談話室のうわさ話もヒントになります。すねていると親密度が上がりにくくなり、怒ると親密度が下がります。話す・プレゼント・LINEの返信・約束を守ると解消できます。'],['嫉妬','ひとりばかり呼んでいると、ほかのヒロインがすねることがあります。触れ合いを見られると、いちばん親しいヒロインの親密度が大きく下がります。'],
  ['エンディング','恋人がいれば、親密度900以上でハッピー、さらに回復100％と「大事なイベント」を見ているとトゥルー。恋人がいなければ、片思い・友情・ノーマルのどれかになります。ステータス画面に条件の達成状況が出ます。'],
  ['セーブ','行動するたびに自動でセーブされ、タイトルの「つづきから」で再開できます。メニューの「セーブ・ロード」では、5つのスロットに手動で保存できます。分かれ道の前に保存しておくと、ほかのエンディングを取り直せます。'],
  ['便利な機能','会話ウィンドウの右上の「AUTO」で自動送り、「SKIP」で一度読んだ文章を飛ばせます。アルバムの一枚絵から「回想する」で場面を見直せます。']];
@@ -1160,6 +1169,38 @@ async function kakizome(){if(md(S.day)!==102||S.slot!==1||S.ev.kaki)return;S.ev.
  const v=await choose('自分は、何て書こう？',[{ic:'筆',l:'「健」（健康第一）',v:'健'},{ic:'筆',l:'「歩」（もう一度、歩き出す）',v:'歩'},{ic:'筆',l:'「縁」（出会えた縁）',v:'縁'}]);
  await say('',`筆に墨をふくませて、ゆっくり「${v}」と書いた。`);await say(H[id].d,fmt(KAKI_ME[id][v]));gain(id,v==='縁'?(S.lover===id?15:12):8);
  S.ev['kaki_'+id]=ch;if(off)wear(id,0);hideCG();hideChar();save()}
+/* ヒロインの手作り差し入れ（気になる人以上・一人一回） */
+const SASHI={
+ kaori:{f:'food',item:'手作りの唐揚げ',a:[['','昼食のあと、香先生が、少し気まずそうに小さな包みを差し出した。'],['h','「……これ。作りすぎたから。べつに、あなたのために作ったわけじゃないわよ」','shy'],['','包みを開けると、ところどころ焦げた唐揚げが入っていた。']],
+  ask:'「先生、職員食堂の唐揚げが好きなんですよね」',bonus:[['h','「……覚えてたの？　あの味に近づけようとしたんだけど……見てのとおりよ」','shy'],['h','「料理だけは、どうしても苦手なの。……でも、あなたに食べてほしかったの」','love']],
+  ok:[['','ひとつ食べてみると、焦げているけれど、ちゃんと香ばしくておいしかった。'],['h','「……おいしい？　本当に？　……そう。なら、また作ってあげてもいいわ」','smile']]},
+ makoto:{f:'food',item:'おにぎりとメロンパン',a:[['','真琴が、紙袋をぶら下げて駆け込んできた。'],['h','「差し入れだよ〜！　おにぎり、朝から握ってきたの！」','laugh'],['','紙袋の中には、少しいびつなおにぎりと、コンビニのメロンパンがひとつ。']],
+  ask:'「メロンパンは、真琴の好物だよね」',bonus:[['h','「えへへ、バレた？　半分こしようと思って、買ってきちゃった」','laugh'],['h','「……昔、プリン半分こしたみたいにさ。こういうの、好きなんだ」','love']],
+  ok:[['','おにぎりは塩がききすぎていたけれど、なんだか懐かしい味がした。'],['h','「どう？　どう？　……えへへ、しょっぱい？　愛情がこもりすぎちゃったかな！」','laugh']]},
+ mio:{f:'onigiri',item:'手作りのお弁当',a:[['','夕方。澪さんが、小さな風呂敷包みをそっとテーブルに置いた。'],['h','「……お弁当です。……病院のごはんだけだと、飽きるかと思って」','shy'],['','包みを開くと、彩りよく並んだおかずと、きれいな三角のおにぎりがふたつ。']],
+  ask:'「おにぎり、梅と昆布ですか？」',bonus:[['h','「……っ。……はい。私の、いちばん好きな具です」','surprise'],['h','「地味だって言われるので……覚えていてくれたのが、少し、うれしいです」','love']],
+  ok:[['','ひと口食べると、やさしい味が広がった。'],['h','「……お口に合いましたか。……よかった」','smile']]},
+ yuzu:{f:'animal',item:'くまの形のクッキー',a:[['','柚子さんが、リボンのついた小さな袋を両手で差し出した。'],['h','「{p}くん！　クッキー焼いてきました〜！　お休みの日に、がんばったんです！」','laugh'],['','袋の中には、くまの形のクッキーがたくさん。ちょっとだけ、耳が欠けているのもある。']],
+  ask:'「くまの形なんだね。柚子さん、くまが好きだもんね」',bonus:[['h','「えへへ、そうなんです！　覚えててくれたんですね〜！」','laugh'],['h','「耳が欠けちゃったのは、わたしが味見しました！　……ないしょですよ？」','love']],
+  ok:[['','ひとつ食べると、とびきり甘くて、やさしい味がした。'],['h','「甘いでしょ〜？　お砂糖、いつもの倍入れちゃいました！」','laugh']]}};
+async function sashiire(){if(S.day>=LAST||used('sashi')||![1,2].includes(S.slot))return;const c=IDS.filter(i=>S.met[i]&&stage(i)>=2&&avail(i)&&!S.ev['sashi'+i]&&!(S.lover&&S.lover!==i));
+ if(!c.length||Math.random()>=.25)return;const id=rnd(c),X=SASHI[id];use('sashi');S.ev['sashi'+id]=S.day;hideCG();hideChar();setBG(roomBG());
+ if(await hasImg(id,id+'_sashiire'))showCG(id,id+'_sashiire','手作りの差し入れ');else showChar(id,'smile');await run(X.a,id);
+ const knows=FAV[id].find(f=>f[0]===X.f)&&favK(id,X.f);
+ const v=await choose('どうする？',[{ic:'♪',l:'「ありがとう、いただきます」',v:'ok'},...(knows?[{ic:'📝',l:X.ask,s:'好きなものメモ',v:'ask'}]:[])]);
+ if(v==='ask'){await say(S.name,X.ask);await run(X.bonus,id);gain(id,10)}await run(X.ok,id);gain(id,15);S.hp=Math.min(S.mhp,S.hp+10);toast(`🍙 ${X.item}をもらった（体力+10）`);hideCG();hideChar();save()}
+/* ヒロインからの頼みごと（話しかけたとき、ときどき） */
+const ASK={
+ kaori:{q:[['h','「ちょうどよかった。売店で、ブラックの缶コーヒーを買ってきてくれる？　……当直明けで、頭が回らないの」','normal']],cost:130,do:'売店で、いちばん苦そうなブラックの缶コーヒーを選んで戻った。',th:[['h','「……ありがとう。助かったわ」','smile'],['h','「お礼に、今日のリハビリは少しだけ甘くしてあげる。……少しだけよ」','laugh']]},
+ makoto:{q:[['h','「ねえねえ、お願い！　売店でメロンパン買ってきてくれない？　お昼、食べそびれちゃって〜」','sad']],cost:150,do:'売店の棚に、メロンパンが最後のひとつだけ残っていた。',th:[['h','「最後のひとつ！？　さすが{p}くん、持ってる〜！」','laugh'],['h','「はい、半分あげる！　……えへへ、昔からこうだったよね」','love']]},
+ mio:{q:[['h','「……あの。談話室の本棚の整理、少しだけ手伝ってもらえますか。……ひとりだと、高いところに届かなくて」','shy']],cost:0,do:'澪さんと並んで、談話室の本を一冊ずつ棚に戻した。星座の本だけ、澪さんがそっと手元に残した。',th:[['h','「……助かりました。ひとりより、ずっと早く終わりました」','smile'],['h','「……それに、少し、楽しかったです」','shy']]},
+ yuzu:{q:[['h','「{p}くん、お願いがあるんです！　小児科の子たちと遊ぶの、ちょっとだけ手伝ってくれませんか？」','laugh']],cost:0,do:'プレイルームで、子どもたちと一緒に折り紙をした。主人公の折ったへなちょこな鶴に、みんなが大笑いした。',th:[['h','「ありがとうございました〜！　みんな、{p}くんのこと大好きになっちゃいましたよ！」','laugh'],['h','「……えへへ。わたしも、ですけどね」','love']]}};
+async function askFavor(id){if(used('ask'+id)||stage(id)<1||S.ev['askD'+id]&&S.day-S.ev['askD'+id]<3||Math.random()>=.2)return;use('ask'+id);S.ev['askD'+id]=S.day;const A=ASK[id];
+ showChar(id,A.q[0][2]);await run(A.q,id);const can=S.money>=A.cost&&S.hp>5;
+ const v=await choose('どうする？',[{ic:'✓',l:'引き受ける',s:(A.cost?`${A.cost}円・`:'')+'体力-5',v:1,dis:!can},{ic:'×',l:'「ごめん、今はちょっと……」',v:0}]);
+ if(!v){await say(h0(id),fmt(id==='kaori'?'「……そう。無理を言ったわね」':id==='makoto'?'「そっか〜、じゃあ自分で行ってくる！」':id==='mio'?'「……いえ。大丈夫です」':'「はーい、またの機会に〜！」'));gain(id,-3);return}
+ S.money-=A.cost;S.hp=Math.max(1,S.hp-5);hud();hideChar();await say('',A.do);showChar(id,'smile');await run(A.th,id);gain(id,12);rtD(id)}
+const h0=id=>H[id].d,rtD=id=>{S.ev['askN'+id]=(S.ev['askN'+id]||0)+1};
 /* ========== 主人公の誕生日 ========== */
 const pbdStr=()=>{const b=S.pbd||410;return `${b/100|0}月${b%100}日`};
 // 入院中（12/6〜1/4）に誕生日が来たとき：病院でお祝い
@@ -1175,7 +1216,7 @@ async function pbdHospital(){if(!S.pbd||md(S.day)!==S.pbd||S.slot!==2||S.ev.pbdI
  await say('','病室のドアが開いて、「おめでとう！」という声が重なった。');
  const main=S.lover&&c.includes(S.lover)?S.lover:c.sort((a,b)=>S.aff[b]-S.aff[a])[0];
  for(const i of c.filter(x=>x!==main).slice(0,2)){showChar(i,'smile');await say(H[i].d,fmt(PBD_IN[i].lo[0][1]));gain(i,5)}
- const lv=S.lover===main?'lover':stage(main)>=2?'hi':'lo';if(await hasImg(main,main+'_pbday'))showCG(main,main+'_pbday','病室の誕生日');else showChar(main,'smile');
+ const lv=S.lover===main?'lover':stage(main)>=2?'hi':'lo';showChar(main,'smile');
  await run(PBD_IN[main][lv],main);gain(main,lv==='lover'?15:10);await say('','……思いがけない誕生日に、胸の奥があたたかくなった。');hideCG();hideChar();save()}
 // 退院後に誕生日が来たとき（エンディングの中）：私服でお祝い
 const PBD_END={
@@ -1190,6 +1231,7 @@ async function advance(){S.slot++;let pen=[];if(S.slot>3){S.slot=0;S.day++;S.low
  if(S.low>=2&&S.slot===0&&S.day<LAST){S.low=0;await sick();save()}
  await yuzuyu();
  await pbdHospital();
+ await sashiire();
  await kakizome();
  await disVisit();
  await slot()}
@@ -1506,7 +1548,7 @@ async function worryCheck(id){const W=WORRY[id],k=S.ev['wor'+id];
  hideChar();if(await hasImg(id,id+'_worry'))showCG(id,id+'_worry','打ち明けられた悩み');else showChar(id,'sad');await run(W.a,id);
  const v=await choose('どう答える？',[{ic:'✦',l:'「あなたなら、きっと大丈夫」（背中を押す）',v:'push'},{ic:'…',l:'「無理しなくていいと思う」（止める）',v:'stop'}]);
  S.ev['wor'+id]=v;S.ev['worD'+id]=S.day;rt(id+':worry:'+v);await run(W[v],id);gain(id,v==='push'?15:10);dl(id,'worry_'+v);hideCG()}
-async function talk(id){const dv0=dis(id);const h=H[id];setBG(roomBG());const st=stage(id);let g=pickGreet(id,st);if(id==='yuzu'&&S.day%2===1&&!used('oen')){use('oen');g=rnd(YUZU_OEN[st>=3?1:0])}showChar(id,g[1]);if(CA.studio===id)CA.nextPose='wave';await say(h.d,g[0]);await byeLine(id);await disTalk(id,dv0);await worryCheck(id);await favEvent(id);logTalk(id);
+async function talk(id){const dv0=dis(id);const h=H[id];setBG(roomBG());const st=stage(id);let g=pickGreet(id,st);if(id==='yuzu'&&S.day%2===1&&!used('oen')){use('oen');g=rnd(YUZU_OEN[st>=3?1:0])}showChar(id,g[1]);if(CA.studio===id)CA.nextPose='wave';await say(h.d,g[0]);await byeLine(id);await disTalk(id,dv0);await worryCheck(id);await askFavor(id);await favEvent(id);logTalk(id);
  {const j=jealous(id);if(j){showChar(id,JL[id][0][2]);await run(JL[id].map(x=>[x[0],x[1].replace('{j}',NICK[j]),x[2]]),id);gain(id,-10);dl(id,'jealous',j)}}
  if(S.hc&&S.hc[id]&&!used('hcg'+id)){use('hcg'+id);await say(S.name,`「${['おはよう','やあ','お疲れさま','こんばんは','……起きてたの'][S.slot]}、${S.hc[id]}」`)}
  if(S.day===BDAY[id]&&!S.ev['bd'+id]&&stage(id)>=1)await birthday(id);
@@ -1954,7 +1996,7 @@ const HINT_END={pbday:'恋人として退院し、主人公の誕生日を迎え
 function albumHint(id,k){const x=H[id];if(HINT_FIX[k])return HINT_FIX[k];
  if(k.startsWith(id+'_end_'))return HINT_END[k.slice(id.length+5)]||'エンディングで';
  if(k===id+'_birthday')return `${md(BDAY[id])>=100?Math.floor(md(BDAY[id])/100)+'月'+md(BDAY[id])%100+'日':''}に会いに行く`;
- if(k===id+'_promise')return 'お願いされた約束を守る';if(k===id+'_pbday')return '入院中に、主人公の誕生日が来ると……';if(k===id+'_kakizome')return '1月2日の昼、談話室で……';if(k===id+'_yuzuyu')return '12月22日、冬至の夕方に……';if(k===id+'_worry')return '親密度「特別な人」になったころ、会いに行くと……';if(k===id+'_countdown')return '大晦日の夜を一緒に過ごす';if(k===id+'_sick')return '体力が少ない日が続くと……';
+ if(k===id+'_promise')return 'お願いされた約束を守る';if(k===id+'_sashiire')return '「気になる人」以上になると、昼や夕方に……';if(k===id+'_kakizome')return '1月2日の昼、談話室で……';if(k===id+'_yuzuyu')return '12月22日、冬至の夕方に……';if(k===id+'_worry')return '親密度「特別な人」になったころ、会いに行くと……';if(k===id+'_countdown')return '大晦日の夜を一緒に過ごす';if(k===id+'_sick')return '体力が少ない日が続くと……';
  if(k.startsWith('talk_'))return 'ふたりと仲良くなると、どこかで……';if(k===x.ev.key)return `親密度「${STAGES[x.ev.st]||''}」以上で、${HSLOT[x.ev.slot]||''}に会いに行く`;
  if(k.startsWith('yakin_'))return '恋人になったあと、夜の病棟で何度か過ごす';
  const lv=k.endsWith('_l'),b=lv?k.slice(0,-2):k,d=x.dates.find(d=>d.cg===b);
@@ -1981,7 +2023,7 @@ function openPanel(tab){$('#notif')?.classList.remove('on');const p=$('#panel');
  if(tab.startsWith('diary:'))h+=diaryPage(tab.slice(6));
  if(tab==='ach')h+=achPage();
  if(tab==='chart'||tab.startsWith('chart:')){const cid=tab.split(':')[1]||'kaori';h+=`<p class="note">通った分岐に色が付きます（周回をまたいで記録）。まだ通っていない分岐は「？」。　記録 ${chartCount()}か所</p><div class="chtabs">${IDS.map(i=>`<button class="pbtn ${i===cid?'on':''}" data-chart="${i}">${H[i].name}</button>`).join('')}</div>`+chartHTML(cid).replace(/class="rcnote" style="margin-top:8px"/,'class="rcnote" style="margin-top:8px"')}
- if(tab==='album'){const all=[];IDS.forEach(id=>{const x=H[id];all.push([id,'meet','出会い'],...x.dates.map(d=>[id,d.cg,d.t]),...x.dates.slice(0,2).map(d=>[id,d.cg+'_l',d.t+'（恋人）']),...LOVER_TOUCH.map(k=>[id,k+'_l',LT[k]+'（恋人）']),[id,'first_kiss','初めてのキス'],[id,'first_hug','恋人になって初めてのハグ'],[id,'found_l','見られちゃった（恋人）'],[id,x.ev.key,x.ev.t],[id,'visit','休日のお見舞い'],[id,'wipe','体拭き'],[id,'wipe2','照れる体拭き'],[id,'wipe3','顔を拭いてもらう'],[id,'bath','入浴介助'],[id,'bath2','足湯'],[id,'bath_last','最後の入浴介助'],[id,'wet','シャワーでびしょ濡れ'],[id,'foam','泡だらけ'],[id,'hap','お風呂のハプニング'],[id,'xmas','聖夜の病棟'],[id,'newyear','病院のお正月'],[id,'hand','手を握る'],[id,'lean','寄り添う'],[id,'xmas_hug','聖夜のハグ'],[id,'hug','ハグ'],[id,'nade','頭をなでる'],[id,'kiss','キス'],[id,'found','見られちゃった'],[id,'bandage','包帯を巻いてもらう'],[id,'shoulder','肩をもんでもらう'],[id,'twoshot','ツーショット'],[id,'whisper','耳打ち'],[id,'hairtie','髪を結ぶ'],[id,'muffler','マフラーを巻く'],[id,'kiss_cheek','頬にキス'],[id,'hightouch','ハイタッチ'],[id,'pinky','指きり'],[id,'poke','ほっぺをつつく'],[id,'palm','手の大きさ比べ'],[id,'forehead','おでこコツン'],[id,'hair','髪に触れる'],[id,'aan','あーん'],[id,'arm','腕を組む'],[id,'backhug','バックハグ'],[id,'kiss_forehead','おでこにキス'],[id,'confess','告白'],[id,'confess_ok','恋人になった日'],[id,'confess_hold','答えられなかった告白'],[id,'reconfess','もう一度の告白'],[id,'yakin','夜勤の夜'],[id,'heart','鼓動'],[id,'lap','膝枕'],[id,'yakin_blanket','毛布をかけ直す'],[id,'yakin_doze','手を握ったままうたた寝'],[id,'yakin_snack','真夜中のおやつ'],[id,'yakin_window','窓辺の夜景'],[id,'yakin_story','読み聞かせ'],[id,'yakin_photo','寝顔を撮られる'],[id,'yakin_dawn','夜勤明けの朝'],[id,'ending','退院の朝'],[id,'selfie','部屋着の写真'],[id,'bathing','お風呂の写真'],[id,'towel','湯上がりの写真'],[id,'dryer','髪を乾かす写真'],[id,'loungewear','おやすみの写真'],[id,'ph_morning','朝の自撮り'],[id,'ph_lunch','お昼の自撮り'],[id,'ph_commute','帰り道の自撮り'],[id,'ph_night','夜道の自撮り'],[id,'ph_rain','雨の日の自撮り'],[id,'ph_snow','雪の日の自撮り'],[id,'ph_xmas','クリスマスの自撮り'],[id,'ph_newyear','初詣の自撮り'],[id,'ph_cafe','休日のカフェ'],[id,'ph_home','休日のおうち'],...Object.keys(END_T).filter(k=>endKeyOk(id,k)).map(k=>[id,id+'_end_'+k,END_T[k]]),[id,id+'_birthday','誕生日'],[id,id+'_promise','約束の場所'],[id,id+'_worry','打ち明けられた悩み'],[id,id+'_yuzuyu','冬至のゆず湯'],[id,id+'_kakizome','書き初め'],[id,id+'_pbday','病室の誕生日'],[id,id+'_countdown','年越しの瞬間'],...Object.keys(PAIRS).filter(k=>k.split('|')[0]===id).map(k=>{const [a,b]=k.split('|');return [a,'talk_'+a+'_'+b,PAIRS[k].t+`（${H[a].d}・${H[b].d}）`,b]}),[id,id+'_sick','看病'],[id,id+'_end_invite','夜の誘い'],[id,id+'_end_hotel','ホテルの夜'],[id,id+'_end_wish','最後のお願い'],[id,id+'_end_pillow','腕枕の夜'],[id,id+'_end_witness','見られてしまった夜'],[id,id+'_end_sorry','ごめんなさい'],[id,id+'_end_farewell','朝のさよなら'])});
+ if(tab==='album'){const all=[];IDS.forEach(id=>{const x=H[id];all.push([id,'meet','出会い'],...x.dates.map(d=>[id,d.cg,d.t]),...x.dates.slice(0,2).map(d=>[id,d.cg+'_l',d.t+'（恋人）']),...LOVER_TOUCH.map(k=>[id,k+'_l',LT[k]+'（恋人）']),[id,'first_kiss','初めてのキス'],[id,'first_hug','恋人になって初めてのハグ'],[id,'found_l','見られちゃった（恋人）'],[id,x.ev.key,x.ev.t],[id,'visit','休日のお見舞い'],[id,'wipe','体拭き'],[id,'wipe2','照れる体拭き'],[id,'wipe3','顔を拭いてもらう'],[id,'bath','入浴介助'],[id,'bath2','足湯'],[id,'bath_last','最後の入浴介助'],[id,'wet','シャワーでびしょ濡れ'],[id,'foam','泡だらけ'],[id,'hap','お風呂のハプニング'],[id,'xmas','聖夜の病棟'],[id,'newyear','病院のお正月'],[id,'hand','手を握る'],[id,'lean','寄り添う'],[id,'xmas_hug','聖夜のハグ'],[id,'hug','ハグ'],[id,'nade','頭をなでる'],[id,'kiss','キス'],[id,'found','見られちゃった'],[id,'bandage','包帯を巻いてもらう'],[id,'shoulder','肩をもんでもらう'],[id,'twoshot','ツーショット'],[id,'whisper','耳打ち'],[id,'hairtie','髪を結ぶ'],[id,'muffler','マフラーを巻く'],[id,'kiss_cheek','頬にキス'],[id,'hightouch','ハイタッチ'],[id,'pinky','指きり'],[id,'poke','ほっぺをつつく'],[id,'palm','手の大きさ比べ'],[id,'forehead','おでこコツン'],[id,'hair','髪に触れる'],[id,'aan','あーん'],[id,'arm','腕を組む'],[id,'backhug','バックハグ'],[id,'kiss_forehead','おでこにキス'],[id,'confess','告白'],[id,'confess_ok','恋人になった日'],[id,'confess_hold','答えられなかった告白'],[id,'reconfess','もう一度の告白'],[id,'yakin','夜勤の夜'],[id,'heart','鼓動'],[id,'lap','膝枕'],[id,'yakin_blanket','毛布をかけ直す'],[id,'yakin_doze','手を握ったままうたた寝'],[id,'yakin_snack','真夜中のおやつ'],[id,'yakin_window','窓辺の夜景'],[id,'yakin_story','読み聞かせ'],[id,'yakin_photo','寝顔を撮られる'],[id,'yakin_dawn','夜勤明けの朝'],[id,'ending','退院の朝'],[id,'selfie','部屋着の写真'],[id,'bathing','お風呂の写真'],[id,'towel','湯上がりの写真'],[id,'dryer','髪を乾かす写真'],[id,'loungewear','おやすみの写真'],[id,'ph_morning','朝の自撮り'],[id,'ph_lunch','お昼の自撮り'],[id,'ph_commute','帰り道の自撮り'],[id,'ph_night','夜道の自撮り'],[id,'ph_rain','雨の日の自撮り'],[id,'ph_snow','雪の日の自撮り'],[id,'ph_xmas','クリスマスの自撮り'],[id,'ph_newyear','初詣の自撮り'],[id,'ph_cafe','休日のカフェ'],[id,'ph_home','休日のおうち'],...Object.keys(END_T).filter(k=>endKeyOk(id,k)).map(k=>[id,id+'_end_'+k,END_T[k]]),[id,id+'_birthday','誕生日'],[id,id+'_promise','約束の場所'],[id,id+'_worry','打ち明けられた悩み'],[id,id+'_yuzuyu','冬至のゆず湯'],[id,id+'_kakizome','書き初め'],[id,id+'_sashiire','手作りの差し入れ'],[id,id+'_countdown','年越しの瞬間'],...Object.keys(PAIRS).filter(k=>k.split('|')[0]===id).map(k=>{const [a,b]=k.split('|');return [a,'talk_'+a+'_'+b,PAIRS[k].t+`（${H[a].d}・${H[b].d}）`,b]}),[id,id+'_sick','看病'],[id,id+'_end_invite','夜の誘い'],[id,id+'_end_hotel','ホテルの夜'],[id,id+'_end_wish','最後のお願い'],[id,id+'_end_pillow','腕枕の夜'],[id,id+'_end_witness','見られてしまった夜'],[id,id+'_end_sorry','ごめんなさい'],[id,id+'_end_farewell','朝のさよなら'])});
   const got=all.filter(a=>S.cg[a[0]+':'+a[1]]||S.free).length;const AF=openPanel.af||(openPanel.af=Object.fromEntries(IDS.map(i=>[i,true])));const shown=all.filter(a=>AF[a[0]]||(a[3]&&AF[a[3]]));
   h+=`<h2>アルバム <small style="font-size:14px">${got}/${all.length}</small></h2>${endList()}${diaryLinks()}<div class="afl">${IDS.map(i=>`<button data-af="${i}" class="${AF[i]?'on':''}">${AF[i]?'✓ ':''}${H[i].name}</button>`).join('')}</div><div class="gal">${shown.map(([id,k,t])=>{const ok=S.cg[id+':'+k]||S.free;
    return `<button ${ok?`data-cg="${id}|${k}|${t}"`:'disabled'}>${ok?`<img src="${P()}/${cgDir(id,k)}/${k}.webp" data-fb="${id}" data-k="${k}" alt=""><span>${H[id].d}：${t}</span>`:(prefs.noHint?`<span>？？？</span>`:`<span class="lk">🔒 ${albumSecret(id,k)?'？？？':H[id].d+'：'+t}</span><small class="hint">💡 ${albumHint(id,k)}</small>`)}</button>`}).join('')}</div>`}
@@ -1993,7 +2035,7 @@ function openPanel(tab){$('#notif')?.classList.remove('on');const p=$('#panel');
   <button class="pbtn" data-dbg="rec">回復度・体力を100にする</button><button class="pbtn" data-dbg="money">所持金 +10,000円</button><button class="pbtn ${S.free?'on':''}" data-dbg="free">ふれあい制限なし・アルバム全開放：${S.free?'ON':'OFF'}</button>
   <button class="pbtn" data-dbg="title">タイトルへ戻る（自動保存済み）</button>`}
  if(tab==='files'){const L=[`背景：${P()}/bg/`,'  '+Object.keys(BGS).filter(k=>k!=='black').map(k=>k+'.webp').join('  ')];
-  IDS.forEach(id=>{const x=H[id];L.push('',`${H[id].name}：${P()}/${id}/`,'  立ち絵：'+EXPR.map(e=>e+'.webp').join('  '),'  私服の立ち絵（任意）：studio_casual/ に idle・talk・happy・shy・surprise・sad・angry・think・wave・walk・lean・mid・crouch.webp（idle だけでも可）','  一枚絵：'+['meet',...x.dates.map(d=>d.cg),x.ev.key,'wipe','bath','wet','foam','xmas','newyear','nade','hand','lean','hug','xmas_hug','kiss','found','bandage','shoulder','twoshot','whisper','hairtie','muffler','kiss_cheek','hightouch','pinky','poke','palm','forehead','hair','aan','arm','backhug','kiss_forehead','confess','confess_ok','confess_hold','reconfess','visit','yakin','heart','lap','yakin_blanket','yakin_doze','yakin_snack','yakin_window','yakin_story','yakin_photo','yakin_dawn','ending','selfie','bathing','towel','dryer','loungewear','ph_morning','ph_lunch','ph_commute','ph_night','ph_rain','ph_snow','ph_xmas','ph_newyear','ph_cafe','ph_home',...Object.keys(END_T).filter(k=>endKeyOk(id,k)).map(k=>id+'_end_'+k),id+'_birthday',id+'_promise',id+'_worry',id+'_yuzuyu',id+'_kakizome',id+'_pbday','shot_promise',...x.dates.map(d=>'shot_'+d.cg),id+'_sick',id+'_countdown',id+'_end_invite',id+'_end_hotel',id+'_end_wish',id+'_end_pillow',id+'_end_witness',id+'_end_sorry',id+'_end_farewell'].map(k=>k+'.webp').join('  '))});
+  IDS.forEach(id=>{const x=H[id];L.push('',`${H[id].name}：${P()}/${id}/`,'  立ち絵：'+EXPR.map(e=>e+'.webp').join('  '),'  私服の立ち絵（任意）：studio_casual/ に idle・talk・happy・shy・surprise・sad・angry・think・wave・walk・lean・mid・crouch.webp（idle だけでも可）','  一枚絵：'+['meet',...x.dates.map(d=>d.cg),x.ev.key,'wipe','bath','wet','foam','xmas','newyear','nade','hand','lean','hug','xmas_hug','kiss','found','bandage','shoulder','twoshot','whisper','hairtie','muffler','kiss_cheek','hightouch','pinky','poke','palm','forehead','hair','aan','arm','backhug','kiss_forehead','confess','confess_ok','confess_hold','reconfess','visit','yakin','heart','lap','yakin_blanket','yakin_doze','yakin_snack','yakin_window','yakin_story','yakin_photo','yakin_dawn','ending','selfie','bathing','towel','dryer','loungewear','ph_morning','ph_lunch','ph_commute','ph_night','ph_rain','ph_snow','ph_xmas','ph_newyear','ph_cafe','ph_home',...Object.keys(END_T).filter(k=>endKeyOk(id,k)).map(k=>id+'_end_'+k),id+'_birthday',id+'_promise',id+'_worry',id+'_yuzuyu',id+'_kakizome',id+'_sashiire','shot_promise',...x.dates.map(d=>'shot_'+d.cg),id+'_sick',id+'_countdown',id+'_end_invite',id+'_end_hotel',id+'_end_wish',id+'_end_pillow',id+'_end_witness',id+'_end_sorry',id+'_end_farewell'].map(k=>k+'.webp').join('  '))});
   L.push('',`共通：${P()}/common/`,'  '+['common_end_normal','common_end_bad','omake',...Object.keys(PAIRS).map(k=>'talk_'+k.replace('|','_'))].map(k=>k+'.webp').join('  '));
   h+=`<h2>画像ファイル一覧</h2><p class="note">index.html と同じ場所に、この名前で置くと自動で差し替わります（実写風は real_img/ に同じ構成で）。立ち絵は透過PNGをwebp化した縦長がおすすめです。</p><div class="files">${L.join('\n')}</div>`}
  p.innerHTML=h;
