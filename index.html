@@ -1201,6 +1201,43 @@ async function askFavor(id){if(used('ask'+id)||stage(id)<1||S.ev['askD'+id]&&S.d
  if(!v){await say(h0(id),fmt(id==='kaori'?'「……そう。無理を言ったわね」':id==='makoto'?'「そっか〜、じゃあ自分で行ってくる！」':id==='mio'?'「……いえ。大丈夫です」':'「はーい、またの機会に〜！」'));gain(id,-3);return}
  S.money-=A.cost;S.hp=Math.max(1,S.hp-5);hud();hideChar();await say('',A.do);showChar(id,'smile');await run(A.th,id);gain(id,12);rtD(id)}
 const h0=id=>H[id].d,rtD=id=>{S.ev['askN'+id]=(S.ev['askN'+id]||0)+1};
+/* ヒロイン同士の取り合い（仲の良い2人が病室で鉢合わせ） */
+const RIVAL={
+ kaori:{claim:'「あら。回診の時間なの。……順番は守ってもらえるかしら」',win:'「……ふふ、ありがとう。あなたは、ちゃんと分かってるわね」',lose:'「……そう。じゃあ、私はあとにするわ。……べつに、気にしてないわよ」'},
+ makoto:{claim:'「ちょっと〜！　今日はあたしが先に来たんだよ！　幼馴染の特権！」',win:'「やった〜！　えへへ、さすが{p}くん！」',lose:'「……ふーん。そっちなんだ。……べつに、いいけど」'},
+ mio:{claim:'「……あの。私も、少しだけ、用事があって……」',win:'「……っ。……ありがとう、ございます」',lose:'「……いえ。私は、また来ます」'},
+ yuzu:{claim:'「え〜！　今日はわたしが先に来たんです！　ちゃんと見てましたよね、{p}くん！」',win:'「えへへ〜、わたしの勝ちです！」',lose:'「……むぅ。わたし、すねちゃいますからね」'}};
+async function rivalry(){if(S.day>=LAST||used('rival')||![1,2,3].includes(S.slot)||S.ev.rivalD&&S.day-S.ev.rivalD<4)return;
+ const c=IDS.filter(i=>S.met[i]&&stage(i)>=2&&avail(i));if(c.length<2||Math.random()>=.15)return;
+ const [a,b]=c.sort((x,y)=>S.aff[y]-S.aff[x]).slice(0,2);use('rival');S.ev.rivalD=S.day;hideCG();hideChar();setBG(roomBG());
+ const pk=[a,b].sort().join('_');if(await hasImg('common','rival_'+pk))showCG('common','rival_'+pk,'鉢合わせ');
+ await say('',`ノックの音がして、${H[a].d}が顔を出した。……と、ほぼ同時に、反対側のドアから${H[b].d}も。`);
+ showChar(a,'surprise');await say(H[a].d,fmt(RIVAL[a].claim));showChar(b,'angry');await say(H[b].d,fmt(RIVAL[b].claim));hideChar();
+ await say('','ふたりの視線が、同時にこちらに向けられた。');
+ const v=await choose('どうする？',[{img:FI(a),face:true,l:`${H[a].name}の話を聞く`,v:a},{img:FI(b),face:true,l:`${H[b].name}の話を聞く`,v:b},{ic:'…',l:'「……三人で話そうよ」',v:'both'}]);
+ S.dis=S.dis||{};const up=(i,n)=>{S.dis[i]=Math.max(0,Math.min(100,(S.dis[i]||0)+n))};
+ if(v==='both'){await say('','ふたりは顔を見合わせて、それから小さく笑った。……なんとか、その場はおさまった。');[a,b].forEach(i=>{gain(i,5);up(i,5)})}
+ else{const w=v,l2=v===a?b:a;showChar(w,'laugh');await say(H[w].d,fmt(RIVAL[w].win));showChar(l2,'sad');await say(H[l2].d,fmt(RIVAL[l2].lose));
+  gain(w,12);up(w,-20);gain(l2,S.lover===l2?-15:-5);up(l2,S.lover===l2?35:20);rt('rival:'+w)}
+ hideCG();hideChar();save()}
+/* 事故の真相（ゲームの後半・一度だけ） */
+const TRUTH=[
+ ['','昼下がり。柚子さんが、小さな男の子の手を引いて病室に入ってきた。うしろには、その子のお母さんらしい人。'],
+ ['h','「{p}くん、少しだけいいですか？　……この子、小児科に入院してる蒼太くんです」','normal'],
+ ['','男の子は、柚子さんのエプロンのうしろに半分隠れながら、ぎゅっと手を握りしめていた。'],
+ ['','「……12月6日。駅前の横断歩道で、自転車で飛び出したの、ぼくなんです」'],
+ ['','お母さんが、深く頭を下げた。あの日、この子は避けた拍子に転んで腕を骨折し、同じ病院の小児科に入院していたのだという。'],
+ ['h','「蒼太くん、ずっと気にしてたんです。お兄ちゃんがぼくをよけてくれたから、ぼくはこれだけで済んだんだって」','sad'],
+ ['','男の子が、くしゃくしゃになった画用紙を差し出した。クレヨンで、自転車と、手を広げた人の絵が描いてある。'],
+ ['','「……たすけてくれて、ありがとう。……ごめんなさい」'],
+ ['','画用紙の端に、大きな字で「ヒーロー」と書いてあった。'],
+ ['h','「……えへへ。{p}くんが入院したのも、わたしたちが出会えたのも、蒼太くんのおかげ、なのかもしれませんね」','love']];
+async function truth(){if(S.ev.truth||S.day<20||S.day>=LAST-1||S.slot!==1||!S.met.yuzu)return;S.ev.truth=1;hideCG();hideChar();setBG(roomBG());
+ if(await hasImg('common','common_truth'))showCG('common','common_truth','あの日の真相');else showChar('yuzu','normal');
+ const v=await (async()=>{await run(TRUTH.slice(0,8),'yuzu');return choose('どう答える？',[{ic:'♪',l:'「痛かったよね。治ってよかった」',v:1},{ic:'✦',l:'「もう、飛び出しちゃだめだぞ」',v:0}])})();
+ await say(S.name,v?'「痛かったよね。……治ってよかった」':'「もう、飛び出しちゃだめだぞ。……約束な」');
+ await say('',v?'男の子の顔が、ぱっと明るくなった。':'男の子は、真剣な顔で、こくりとうなずいた。');await run(TRUTH.slice(8),'yuzu');
+ gain('yuzu',15);IDS.filter(i=>S.met[i]&&i!=='yuzu').forEach(i=>gain(i,3));S.ev.hero=1;toast('🖍 蒼太くんの絵をもらった');rt('truth');hideCG();hideChar();save()}
 /* ========== 主人公の誕生日 ========== */
 const pbdStr=()=>{const b=S.pbd||410;return `${b/100|0}月${b%100}日`};
 // 入院中（12/6〜1/4）に誕生日が来たとき：病院でお祝い
@@ -1232,6 +1269,8 @@ async function advance(){S.slot++;let pen=[];if(S.slot>3){S.slot=0;S.day++;S.low
  await yuzuyu();
  await pbdHospital();
  await sashiire();
+ await truth();
+ await rivalry();
  await kakizome();
  await disVisit();
  await slot()}
