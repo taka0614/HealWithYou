@@ -838,7 +838,11 @@ const NOTI={/* 勤務外のときにだけ出る通知。d＝勤務日の朝・�
 /* LINEが届く日：性格ごと。真琴は2日に1回、香・柚子は3日に1回、澪は4日に1回。恋人と誕生日は毎日
    届く日をずらして、1日に0〜2通に収まるようにしている */
 const MSG_EVERY={makoto:2,kaori:3,yuzu:3,mio:4},MSG_OFF={makoto:0,kaori:0,yuzu:1,mio:3};
-const msgDay=(i,d=S.day)=>S.lover===i||BDAY[i]===d||(d+MSG_OFF[i])%MSG_EVERY[i]===0;
+/* 夜の電話がある日は、その恋人からのLINEは来ない（電話の予定はその日の最初に決める） */
+function callPlan(d=S.day){if(!S.lover||d>=LAST)return false;S.ev.cplan=S.ev.cplan||{};const k=S.lover+':'+d;if(k in S.ev.cplan)return S.ev.cplan[k];
+ const last=Object.keys(S.ev.cplan).filter(x=>S.ev.cplan[x]&&x.startsWith(S.lover+':')).map(x=>+x.split(':')[1]).filter(x=>x<d).sort((a,b)=>b-a)[0];
+ return S.ev.cplan[k]=!(last&&d-last<2)&&Math.random()<.4}
+const msgDay=(i,d=S.day)=>!(S.lover===i&&callPlan(d))&&(S.lover===i||BDAY[i]===d||(d+MSG_OFF[i])%MSG_EVERY[i]===0);
 function notify(){if(used('nt'+S.slot))return;const c=IDS.filter(i=>S.ev['tel'+i]&&msgDay(i)&&!used('msg'+i)&&!avail(i));if(!c.length||Math.random()>=.4)return;
  use('nt'+S.slot);const i=rnd(c),m=rnd(NOTI[i][![0,1,2,3].some(k=>avail(i,S.day,k))?'o':S.slot>=2?'n':'d']).replace('{p}',S.name);let n=$('#notif');
  if(!n){n=document.createElement('div');n.id='notif';$('#game').appendChild(n)}
@@ -1262,7 +1266,7 @@ function callUI(id,mode){let c=$('#callScr');if(!c){c=document.createElement('di
   return new Promise(r=>c.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{c.classList.remove('on');r(x.dataset.c==='1')}))}
  if(mode==='talk'){let sec=0;b.textContent=`📞 ${H[id].d}と通話中　00:00`;b.classList.add('on');$('#box').classList.add('oncall');clearInterval(callTm);callTm=setInterval(()=>{sec+=7;b.textContent=`📞 ${H[id].d}と通話中　${String(sec/60|0).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`},1000)}
  if(mode==='end'){clearInterval(callTm);b.classList.remove('on');$('#box').classList.remove('oncall')}}
-async function nightCall(){const id=S.lover;if(!id||S.slot!==3||S.day>=LAST||used('ncall')||S.ev.ncallD&&S.day-S.ev.ncallD<2||Math.random()>=.4)return;use('ncall');S.ev.ncallD=S.day;
+async function nightCall(){const id=S.lover;if(!id||S.slot!==3||S.day>=LAST||used('ncall')||!callPlan())return;use('ncall');S.ev.ncallD=S.day;
  const C=NCALL[id];hideCG();hideChar();setBG('room_night');await say('','消灯後の病室。……枕元のスマホが、小さく震えた。');se('line');
  const ok=await callUI(id,'ring');
  if(!ok){await say('','着信が切れて、画面に「不在着信」の文字が残った。');S.dis=S.dis||{};S.dis[id]=Math.min(100,(S.dis[id]||0)+10);toast(`📵 ${H[id].d}からの不在着信`);save();return}
